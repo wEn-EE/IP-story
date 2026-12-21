@@ -1,0 +1,29 @@
+{
+  "name": "ip-hua-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "创世新作（IP化）— 世界树架构互动叙事一站式创作与运行平台",
+  "type": "module",
+  "packageManager": "pnpm@12.5.1",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @ip-hua/web dev",
+    "dev:player": "pnpm --filter @ip-hua/player dev",
+    "build": "pnpm -r --workspace-concurrency=1 build",
+    "build:player": "pnpm --filter @ip-hua/player build",
+    "build:web": "pnpm --filter @ip-hua/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "license-scan": "node scripts/license-scan.mjs",
+    "check-boundaries": "node scripts/check-boundaries.mjs",
+    "verify:all": "pnpm typecheck && pnpm test && pnpm license-scan && pnpm check-boundaries && pnpm build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}

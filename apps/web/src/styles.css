@@ -1,0 +1,143 @@
+@import '@xyflow/react/dist/style.css';
+
+:root {
+  --ip-bg-canvas: #f5f0e5;
+  --ip-bg-rail: #ece4d4;
+  --ip-bg-surface: #fbf8f2;
+  --ip-bg-surface-raised: #fffdf8;
+  --ip-stage-bg: #101115;
+  --ip-stage-surface: #181a20;
+  --ip-stage-border: rgba(255, 255, 255, 0.09);
+  --ip-text-primary: #241e19;
+  --ip-text-secondary: #584e43;
+  --ip-text-muted: #7a6f62;
+  --ip-accent-brass: #a5793a;
+  --ip-accent-cinnabar: #b33b2c;
+  --ip-accent-jade: #2c6b5b;
+  --ip-border-subtle: #dfd5c3;
+  --ip-border-strong: #c7b89e;
+  --ip-shadow-card: 0 2px 6px rgba(36, 30, 25, 0.05), 0 10px 26px rgba(36, 30, 25, 0.07);
+  --ip-shadow-card-hover: 0 6px 14px rgba(36, 30, 25, 0.08), 0 18px 38px rgba(36, 30, 25, 0.12);
+  --ip-font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  --ip-font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ip-font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--ip-bg-canvas);
+  color: var(--ip-text-primary);
+  font-family: var(--ip-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 纸上造物微纹理背景，营造纸页纵深与触感（§8） */
+.ip-workbench-bg {
+  background-color: var(--ip-bg-canvas);
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(165, 121, 58, 0.06), transparent 38%),
+    radial-gradient(circle at 88% 82%, rgba(179, 59, 44, 0.05), transparent 42%);
+}
+
+/* Semi Design 主题色微调以贴合纸上造物 */
+body[data-ip-mode="dark"] {
+  --semi-color-bg-0: #0e0f13;
+  --semi-color-bg-1: #14161c;
+  --semi-color-bg-2: #1a1d24;
+  --semi-color-bg-3: #222630;
+  --semi-color-text-0: #efe9dd;
+  --semi-color-text-1: #d4cab9;
+  --semi-color-text-2: #a99f8f;
+  --semi-color-border: rgba(255, 255, 255, 0.12);
+}
+
+body[data-ip-mode="dark"] .semi-tag-white-light {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #efe9dd !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+body[data-ip-mode="dark"] .semi-tag-amber-light {
+  background-color: rgba(212, 166, 90, 0.2) !important;
+  color: #f3d293 !important;
+}
+
+body[data-ip-mode="dark"] .semi-tag-green-light {
+  background-color: rgba(76, 166, 141, 0.22) !important;
+  color: #8ee0c8 !important;
+}
+
+body[data-ip-mode="dark"] .semi-tag-red-light {
+  background-color: rgba(222, 91, 74, 0.24) !important;
+  color: #ffb0a5 !important;
+}
+
+.ip-paper-card {
+  min-width: 0;
+}
+
+.ip-serif {
+  font-family: var(--ip-font-serif);
+}
+
+.ip-mono {
+  font-family: var(--ip-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ip-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ip-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s ease;
+}
+
+.ip-nav-item:hover {
+  background: rgba(165, 121, 58, 0.09);
+  color: var(--ip-text-primary);
+}
+
+.ip-nav-item.active {
+  background: var(--ip-bg-surface-raised);
+  color: var(--ip-accent-cinnabar);
+  border-color: var(--ip-border-strong);
+  box-shadow: 0 2px 8px rgba(36, 30, 25, 0.06);
+  font-weight: 600;
+}
+
+.ip-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ip-scroll::-webkit-scrollbar-thumb {
+  background: var(--ip-border-strong);
+  border-radius: 99px;
+}
+
+.react-flow__node {
+  font-family: var(--ip-font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ip-paper-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}
