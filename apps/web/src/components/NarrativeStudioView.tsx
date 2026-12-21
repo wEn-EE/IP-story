@@ -581,9 +581,9 @@ export const NarrativeStudioView: React.FC = () => {
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, flexWrap: 'wrap', gap: 6 }}>
-                        <div style={{ fontWeight: 700, fontSize: 13 }}>
-                          {isPicked ? '★ 已拍板 · ' : ''}
-                          {cand.title}
+                        <div style={{ fontWeight: 700, fontSize: 13, display: 'flex', alignItems: 'center', gap: 7 }}>
+                          {isPicked && <span className="ip-wax-seal">已拍板</span>}
+                          <span>{cand.title}</span>
                         </div>
                         <div style={{ display: 'flex', gap: 6 }}>
                           <Tag size="small" color={cand.worldCheckPassed ? 'green' : 'red'}>

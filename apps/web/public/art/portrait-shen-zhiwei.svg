@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <defs>
+    <linearGradient id="bgS" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#11131b"/>
+      <stop offset="50%" stop-color="#1b181d"/>
+      <stop offset="100%" stop-color="#0c0d12"/>
+    </linearGradient>
+    <radialGradient id="amberAura" cx="50%" cy="38%" r="54%">
+      <stop offset="0%" stop-color="#f3c574" stop-opacity="0.42"/>
+      <stop offset="45%" stop-color="#a83b2c" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0c0d12" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="foilGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fae4b2"/>
+      <stop offset="45%" stop-color="#c99649"/>
+      <stop offset="100%" stop-color="#7c5622"/>
+    </linearGradient>
+    <linearGradient id="parch" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8eedb"/>
+      <stop offset="100%" stop-color="#d6c19e"/>
+    </linearGradient>
+    <radialGradient id="sealRed" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#e25542"/>
+      <stop offset="65%" stop-color="#a6281c"/>
+      <stop offset="100%" stop-color="#6b150e"/>
+    </radialGradient>
+    <filter id="glowS">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="600" height="800" fill="url(#bgS)"/>
+  <rect width="600" height="800" fill="url(#amberAura)"/>
+
+  <!-- Atmospheric misty rain streaks -->
+  <g stroke="#e8d9be" stroke-opacity="0.16" stroke-width="1.2">
+    <line x1="92" y1="50" x2="52" y2="290"/>
+    <line x1="175" y1="30" x2="132" y2="270"/>
+    <line x1="480" y1="40" x2="432" y2="300"/>
+    <line x1="540" y1="150" x2="496" y2="410"/>
+    <line x1="120" y1="380" x2="78" y2="620"/>
+    <line x1="510" y1="410" x2="466" y2="650"/>
+  </g>
+
+  <!-- Gilded Tarot Arch & Celestial Astrolabe (The High Priestess) -->
+  <g fill="none" stroke="url(#foilGold)">
+    <rect x="26" y="26" width="548" height="748" rx="18" stroke-width="1.6" stroke-opacity="0.65"/>
+    <path d="M56 720 L56 260 A244 244 0 0 1 544 260 L544 720 Z" stroke-width="1.4" stroke-opacity="0.45"/>
+    <circle cx="300" cy="306" r="176" stroke-width="1.6" stroke-opacity="0.55"/>
+    <circle cx="300" cy="306" r="154" stroke-dasharray="4 7" stroke-width="1.2" stroke-opacity="0.55"/>
+    <circle cx="300" cy="306" r="112" stroke-width="1" stroke-opacity="0.35"/>
+    <!-- Sacred geometric crescent & star compass -->
+    <polygon points="300,112 316,154 300,174 284,154" fill="url(#foilGold)" fill-opacity="0.85"/>
+    <path d="M270 158 A36 36 0 1 0 330 158 A28 28 0 1 1 270 158 Z" fill="url(#foilGold)" fill-opacity="0.7" stroke="none"/>
+  </g>
+
+  <!-- Antique Open Manuscript Pages radiating golden fibers -->
+  <g transform="translate(300, 318)" filter="url(#glowS)">
+    <path d="M-162 46 Q-84 8 0 36 Q84 8 162 46 L142 118 Q72 86 0 108 Q-72 86 -142 118 Z" fill="#231f24" stroke="url(#foilGold)" stroke-width="1.6"/>
+    <path d="M-148 34 Q-78 -2 0 26 Q78 -2 148 34 L132 102 Q68 72 0 94 Q-68 72 -132 102 Z" fill="url(#parch)" fill-opacity="0.16" stroke="#f5d89e" stroke-opacity="0.5" stroke-width="1.2"/>
+  </g>
+
+  <!-- Centerpiece Artifact: The Ninth Wax-Sealed Letter + Gilded Hairpin -->
+  <g transform="translate(300, 316) rotate(-7)">
+    <!-- Slender antique brass hairpin piercing behind envelope -->
+    <line x1="-186" y1="-88" x2="190" y2="74" stroke="url(#foilGold)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-188" cy="-89" r="11" fill="url(#sealRed)" stroke="#fae2b0" stroke-width="1.8"/>
+    <circle cx="-188" cy="-89" r="20" fill="none" stroke="#d4a65a" stroke-opacity="0.55" stroke-width="1.2"/>
+
+    <!-- Layered cream Xuan-paper envelope with shadow -->
+    <rect x="-126" y="-82" width="252" height="164" rx="8" fill="#0b0c11" opacity="0.65" transform="translate(8, 12)"/>
+    <rect x="-126" y="-82" width="252" height="164" rx="8" fill="url(#parch)" stroke="#b89056" stroke-width="2.2"/>
+    <rect x="-116" y="-72" width="232" height="144" rx="4" fill="none" stroke="#b89056" stroke-opacity="0.4" stroke-dasharray="4 4"/>
+    <path d="M-124 -78 L0 12 L124 -78" fill="none" stroke="#a8804a" stroke-width="2.2"/>
+    <path d="M-124 78 L-28 0 M124 78 L28 0" fill="none" stroke="#c3a57a" stroke-width="1.4" stroke-opacity="0.6"/>
+
+    <!-- Glossy Cinnabar Wax Seal Stamp -->
+    <circle cx="0" cy="12" r="32" fill="url(#sealRed)" stroke="#fae3b2" stroke-width="2" filter="url(#glowS)"/>
+    <circle cx="0" cy="12" r="22" fill="none" stroke="#f9d2b0" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="3 3"/>
+    <path d="M0 -4 L6 8 L0 26 L-6 8 Z" fill="#fae2b0" opacity="0.9"/>
+  </g>
+
+  <!-- Floating golden firefly sparks & ink petals -->
+  <g fill="#fae1a6" filter="url(#glowS)" opacity="0.85">
+    <circle cx="136" cy="212" r="3.4"/>
+    <circle cx="468" cy="240" r="4"/>
+    <circle cx="176" cy="472" r="2.8"/>
+    <circle cx="436" cy="488" r="3.2"/>
+    <circle cx="300" cy="518" r="2.5"/>
+    <circle cx="215" cy="170" r="2.2"/>
+    <circle cx="392" cy="162" r="2.6"/>
+  </g>
+
+  <!-- Bottom subtle geometric ornament -->
+  <g stroke="url(#foilGold)" stroke-opacity="0.45" fill="none">
+    <line x1="120" y1="538" x2="480" y2="538" stroke-width="1"/>
+    <polygon points="300,528 310,538 300,548 290,538" fill="url(#foilGold)" fill-opacity="0.75"/>
+  </g>
+</svg>

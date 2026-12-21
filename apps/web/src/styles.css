@@ -5,9 +5,9 @@
   --ip-bg-rail: #ece4d4;
   --ip-bg-surface: #fbf8f2;
   --ip-bg-surface-raised: #fffdf8;
-  --ip-stage-bg: #101115;
-  --ip-stage-surface: #181a20;
-  --ip-stage-border: rgba(255, 255, 255, 0.09);
+  --ip-stage-bg: #0e1015;
+  --ip-stage-surface: #171a22;
+  --ip-stage-border: rgba(212, 166, 90, 0.2);
   --ip-text-primary: #241e19;
   --ip-text-secondary: #584e43;
   --ip-text-muted: #7a6f62;
@@ -16,8 +16,8 @@
   --ip-accent-jade: #2c6b5b;
   --ip-border-subtle: #dfd5c3;
   --ip-border-strong: #c7b89e;
-  --ip-shadow-card: 0 2px 6px rgba(36, 30, 25, 0.05), 0 10px 26px rgba(36, 30, 25, 0.07);
-  --ip-shadow-card-hover: 0 6px 14px rgba(36, 30, 25, 0.08), 0 18px 38px rgba(36, 30, 25, 0.12);
+  --ip-shadow-card: 0 2px 8px rgba(36, 30, 25, 0.06), 0 12px 28px rgba(36, 30, 25, 0.08);
+  --ip-shadow-card-hover: 0 8px 20px rgba(36, 30, 25, 0.1), 0 22px 44px rgba(165, 121, 58, 0.16);
   --ip-font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
   --ip-font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --ip-font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, monospace;
@@ -37,15 +37,23 @@ html, body, #root {
   -webkit-font-smoothing: antialiased;
 }
 
-/* 纸上造物微纹理背景，营造纸页纵深与触感（§8） */
+/* 纸上造物微光纹理背景 + 深墨剧场星辉纵深 */
 .ip-workbench-bg {
   background-color: var(--ip-bg-canvas);
   background-image:
-    radial-gradient(circle at 14% 12%, rgba(165, 121, 58, 0.06), transparent 38%),
-    radial-gradient(circle at 88% 82%, rgba(179, 59, 44, 0.05), transparent 42%);
+    radial-gradient(ellipse 68% 45% at 18% 8%, rgba(212, 166, 90, 0.12), transparent 60%),
+    radial-gradient(ellipse 52% 45% at 86% 85%, rgba(179, 59, 44, 0.08), transparent 58%),
+    repeating-linear-gradient(0deg, rgba(36, 30, 25, 0.012) 0px, rgba(36, 30, 25, 0.012) 1px, transparent 1px, transparent 28px);
 }
 
-/* Semi Design 主题色微调以贴合纸上造物 */
+body[data-ip-mode="dark"] .ip-workbench-bg {
+  background-image:
+    radial-gradient(ellipse 65% 48% at 22% 0%, rgba(212, 166, 90, 0.14), transparent 58%),
+    radial-gradient(ellipse 55% 45% at 88% 92%, rgba(222, 91, 74, 0.11), transparent 60%),
+    radial-gradient(ellipse 40% 35% at 50% 45%, rgba(76, 166, 141, 0.06), transparent 65%);
+}
+
+/* Semi Design 深色舞台原生变量联动 */
 body[data-ip-mode="dark"] {
   --semi-color-bg-0: #0e0f13;
   --semi-color-bg-1: #14161c;
@@ -82,6 +90,83 @@ body[data-ip-mode="dark"] .semi-tag-red-light {
   min-width: 0;
 }
 
+/* 古铜鎏金角饰（收藏级角色卡 / 世界树主舞台） */
+.ip-corner-ornament {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 3;
+  border-color: rgba(212, 166, 90, 0.65);
+  border-style: solid;
+  border-width: 0;
+}
+.ip-corner-tl { top: 6px; left: 6px; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 3px; }
+.ip-corner-tr { top: 6px; right: 6px; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 3px; }
+.ip-corner-bl { bottom: 6px; left: 6px; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 3px; }
+.ip-corner-br { bottom: 6px; right: 6px; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 3px; }
+
+/* 炫酷微动效（地图季风流线 / POI黄铜脉冲 / 世界树金脉 / 朱砂印章） */
+@keyframes ip-monsoon-dash {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes ip-beacon-pulse {
+  0% { transform: scale(1); opacity: 0.72; }
+  70% { transform: scale(2.15); opacity: 0; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+
+@keyframes ip-vein-glow {
+  0%, 100% { opacity: 0.55; filter: drop-shadow(0 0 4px rgba(212, 166, 90, 0.35)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 11px rgba(212, 166, 90, 0.75)); }
+}
+
+@keyframes ip-float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.ip-monsoon-flow {
+  animation: ip-monsoon-dash 2.2s linear infinite;
+}
+
+.ip-beacon-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ip-beacon-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.ip-vein-pulse {
+  animation: ip-vein-glow 3.6s ease-in-out infinite;
+}
+
+.ip-float-badge {
+  animation: ip-float-slow 4s ease-in-out infinite;
+}
+
+/* 角色立绘舞台光晕 + 悬浮缩放 */
+.ip-portrait-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #12141b;
+}
+
+.ip-portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  display: block;
+}
+
+.ip-paper-card:hover .ip-portrait-frame img {
+  transform: scale(1.045);
+}
+
 .ip-serif {
   font-family: var(--ip-font-serif);
 }
@@ -105,20 +190,38 @@ body[data-ip-mode="dark"] .semi-tag-red-light {
   font-weight: 500;
   cursor: pointer;
   text-align: left;
-  transition: all 0.16s ease;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ip-nav-item:hover {
-  background: rgba(165, 121, 58, 0.09);
+  background: rgba(165, 121, 58, 0.11);
   color: var(--ip-text-primary);
+  transform: translateX(2px);
 }
 
 .ip-nav-item.active {
   background: var(--ip-bg-surface-raised);
   color: var(--ip-accent-cinnabar);
-  border-color: var(--ip-border-strong);
-  box-shadow: 0 2px 8px rgba(36, 30, 25, 0.06);
-  font-weight: 600;
+  border-color: var(--ip-accent-brass);
+  box-shadow: 0 4px 14px rgba(165, 121, 58, 0.16);
+  font-weight: 700;
+}
+
+/* 朱砂印章样式 */
+.ip-wax-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 9px;
+  border-radius: 4px;
+  border: 1.5px solid #c94433;
+  background: linear-gradient(145deg, #b93c2c 0%, #8f2619 100%);
+  color: #fdf6ec;
+  font-family: var(--ip-font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 8px rgba(179, 59, 44, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .ip-scroll::-webkit-scrollbar {
@@ -136,7 +239,8 @@ body[data-ip-mode="dark"] .semi-tag-red-light {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ip-paper-card {
+  .ip-paper-card, .ip-monsoon-flow, .ip-beacon-ring, .ip-vein-pulse, .ip-float-badge {
+    animation: none !important;
     transition: none !important;
     transform: none !important;
   }

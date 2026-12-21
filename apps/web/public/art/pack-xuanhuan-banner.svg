@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <linearGradient id="bgXuan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#12141a"/>
+      <stop offset="50%" stop-color="#1d1a16"/>
+      <stop offset="100%" stop-color="#0f1115"/>
+    </linearGradient>
+    <radialGradient id="sunGold" cx="50%" cy="42%" r="44%">
+      <stop offset="0%" stop-color="#f3c66c" stop-opacity="0.5"/>
+      <stop offset="52%" stop-color="#a83626" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0f1115" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldPeak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8c37c"/>
+      <stop offset="100%" stop-color="#221e1b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgXuan)"/>
+  <rect width="1200" height="675" fill="url(#sunGold)"/>
+
+  <!-- Celestial Astrolabe Rings -->
+  <g fill="none" stroke="#d4a65a" stroke-opacity="0.48">
+    <circle cx="600" cy="290" r="195" stroke-width="2"/>
+    <circle cx="600" cy="290" r="158" stroke-dasharray="6 8" stroke-width="1.4"/>
+    <circle cx="600" cy="290" r="245" stroke-opacity="0.24" stroke-width="1"/>
+  </g>
+  <circle cx="600" cy="290" r="68" fill="#b33b2c" opacity="0.82"/>
+
+  <!-- Layered Ink-Gold Mountain Peaks -->
+  <path d="M0 675 L0 470 L180 310 L350 450 L540 265 L730 440 L940 295 L1200 465 L1200 675 Z" fill="#181920" stroke="#c99b52" stroke-opacity="0.4" stroke-width="1.6"/>
+  <path d="M0 675 L140 480 L340 530 L600 365 L860 520 L1080 430 L1200 545 L1200 675 Z" fill="#101218" stroke="#e4bc75" stroke-opacity="0.5" stroke-width="1.8"/>
+
+  <!-- Floating bamboo slips / sword-light gold trails -->
+  <g fill="#f2d291" opacity="0.72">
+    <rect x="210" y="180" width="10" height="58" rx="3" transform="rotate(-18 210 180)"/>
+    <rect x="975" y="170" width="10" height="64" rx="3" transform="rotate(22 975 170)"/>
+    <rect x="330" y="130" width="8" height="44" rx="3" transform="rotate(-8 330 130)"/>
+    <rect x="850" y="135" width="8" height="48" rx="3" transform="rotate(14 850 135)"/>
+  </g>
+</svg>

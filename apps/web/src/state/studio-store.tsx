@@ -122,7 +122,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     new AiGatewayAdapter({}, { tokenMeter: meterRef.current, workUid: project.work.uid }),
   );
 
-  const [activeTab, setActiveTab] = useState<StudioTab>('narrative');
+  const [activeTab, setActiveTab] = useState<StudioTab>('tree');
   const [selectedUid, setSelectedUid] = useState<UID | null>(project.narrativeGraph.nodes[0]?.uid ?? null);
   const [leftRailCollapsed, setLeftRailCollapsed] = useState(false);
   const [activeSkinId, setActiveSkinId] = useState('pack-female-modern-orthodox-premium');

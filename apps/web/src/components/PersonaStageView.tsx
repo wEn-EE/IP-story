@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Button, Input, Select, Slider, Switch, Tag, TextArea, Toast } from '@douyinfe/semi-ui';
-import { Dice5, Download, Plus, Sparkles, Upload, UserPlus } from 'lucide-react';
+import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts';
+import { Download, ImagePlus, Plus, Sparkles, Upload, UserPlus } from 'lucide-react';
 import type { EmotionState, PersonaCard, UID } from '@ip-hua/contracts';
 import {
   createUid,
@@ -15,11 +16,23 @@ import {
   importTavernCardToPersona,
   parseTavernPngCharaChunk,
 } from '@ip-hua/adapters';
-import { DualChannelInput, PaperCard, UidChip } from '@ip-hua/ui';
+import { ART_ASSET_MAP } from '@ip-hua/design-tokens';
+import { DiceStageWidget, DualChannelInput, PaperCard, UidChip } from '@ip-hua/ui';
 import { useStudio } from '../state/studio-store.js';
 
 const MALE_QUICK_TAGS = ['天降猛男', '屌丝', '废柴逆袭', '稳健流', '幕后黑手', '铁血硬汉', '反套路算盘精'];
 const FEMALE_QUICK_TAGS = ['清冷', '白切黑', '钓系', '温柔刀', '破碎感', '大女主', '事业批', '忠犬', '理智派'];
+
+const EMOTION_AURA: Record<EmotionState, { color: string; label: string }> = {
+  calm: { color: '#4ca68d', label: '沉静' },
+  curious: { color: '#58a6d8', label: '试探' },
+  guarded: { color: '#d4a65a', label: '戒备' },
+  warm: { color: '#e69b5c', label: '温煦' },
+  anxious: { color: '#9c7cd8', label: '焦灼' },
+  angry: { color: '#de5b4a', label: '暴怒' },
+  grieving: { color: '#7c8ea6', label: '哀恸' },
+  determined: { color: '#c74433', label: '决意' },
+};
 
 export const PersonaStageView: React.FC = () => {
   const {
@@ -31,14 +44,18 @@ export const PersonaStageView: React.FC = () => {
     assistantMarket,
     summaryEngine,
     aiGateway,
+    mountSystem,
     markGoldenStep,
+    bumpRev,
   } = useStudio();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const portraitUploadRef = useRef<HTMLInputElement>(null);
   const [humanTouched, setHumanTouched] = useState<Set<string>>(() => new Set());
   const [rehearsalSeed, setRehearsalSeed] = useState(101);
   const [lastBeat, setLastBeat] = useState<PersonaBeatOutcome | null>(null);
   const [customTagInput, setCustomTagInput] = useState('');
+  const [customPortraits, setCustomPortraits] = useState<Record<string, string>>({});
 
   const activePersona: PersonaCard | undefined = useMemo(() => {
     const found = project.personas.find((p) => p.uid === selectedUid);
@@ -49,6 +66,16 @@ export const PersonaStageView: React.FC = () => {
     () => (activePersona ? summaryEngine.summarizePersona(activePersona) : null),
     [activePersona, summaryEngine],
   );
+
+  const defaultPack = mountSystem.listPacks({ packKind: 'skin' }).find((p) => p.id === 'pack-female-modern-orthodox-premium');
+
+  const getPortraitUrl = (p: PersonaCard, idx: number): string => {
+    if (customPortraits[p.uid]) return customPortraits[p.uid];
+    const slot = defaultPack?.artSlots.find((s) => s.slotId === p.deep.identity.avatarSlot);
+    if (slot?.mountedUrl) return slot.mountedUrl;
+    const fallbacks = [ART_ASSET_MAP.portraitProtagonist, ART_ASSET_MAP.portraitFoil, ART_ASSET_MAP.portraitAlly];
+    return fallbacks[idx % fallbacks.length];
+  };
 
   const patchPersona = (fn: (p: PersonaCard) => void, touchedPath?: string) => {
     if (!activePersona) return;
@@ -69,7 +96,7 @@ export const PersonaStageView: React.FC = () => {
       prev.personas.push({
         uid: newUid,
         work: prev.work.uid,
-        depthMode: 'normal',
+        depthMode: 'deep',
         expressive: {
           archetypeTags: ['待定原型'],
           sliders: { anger: 5, trust: 10, ambition: 10, caution: 10, empathy: 10 },
@@ -165,6 +192,26 @@ export const PersonaStageView: React.FC = () => {
     Toast.success(`已无损导入酒馆角色「${persona.deep.identity.name}」`);
   };
 
+  const handleUploadCustomPortrait = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !activePersona) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      setCustomPortraits((prev) => ({ ...prev, [activePersona.uid]: dataUrl }));
+      if (activePersona.deep.identity.avatarSlot && defaultPack) {
+        try {
+          mountSystem.mountArtAsset(defaultPack.id, activePersona.deep.identity.avatarSlot, dataUrl);
+          bumpRev();
+        } catch {
+          // ignore if custom slot id not in default pack
+        }
+      }
+      Toast.success(`已将本地立绘热挂载到角色「${activePersona.deep.identity.name}」！`);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const toggleArchetypeTag = (tag: string) => {
     if (!activePersona) return;
     patchPersona((p) => {
@@ -175,20 +222,36 @@ export const PersonaStageView: React.FC = () => {
     }, 'expressive.archetypeTags');
   };
 
+  const activeIdx = activePersona ? Math.max(0, project.personas.findIndex((p) => p.uid === activePersona.uid)) : 0;
+  const activeAura = activePersona ? EMOTION_AURA[activePersona.deep.emotion.current] ?? EMOTION_AURA.calm : EMOTION_AURA.calm;
+  const bigFiveRadar = activePersona
+    ? [
+        { dim: '开放 O', score: activePersona.deep.bigFive.O },
+        { dim: '尽责 C', score: activePersona.deep.bigFive.C },
+        { dim: '外向 E', score: activePersona.deep.bigFive.E },
+        { dim: '宜人 A', score: activePersona.deep.bigFive.A },
+        { dim: '神经 N', score: activePersona.deep.bigFive.N },
+      ]
+    : [];
+
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div style={{ display: 'grid', gap: 18 }}>
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
         <div>
           <h2 className="ip-serif" style={{ margin: 0, fontSize: 22 }}>
-            人设卡舞台（伪 3D 展示 · 男频/女频自由标签共存 · XState 情绪状态机）
+            人设卡聚光灯舞台（伪 3D 收藏卡 · 大五雷达 · XState 黄铜骰试演 · 立绘热挂载）
           </h2>
           <div style={{ fontSize: 12, color: 'var(--ip-text-muted)' }}>
-            不强制创作者表达方式：滑杆/常用 Tag/MBTI/星座/塔罗/男频粗粝词与深度大五人格共用同一 Schema
+            男频粗粝词与女频 MBTI/星座/塔罗并存，支持一键上传自定义 PNG/WebP 立绘热替换
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <input ref={fileInputRef} type="file" accept=".png" style={{ display: 'none' }} onChange={handleImportTavernPng} />
+          <input ref={portraitUploadRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleUploadCustomPortrait} />
+          <Button size="small" icon={<ImagePlus size={14} />} onClick={() => portraitUploadRef.current?.click()}>
+            替换当前角色立绘
+          </Button>
           <Button size="small" icon={<Upload size={14} />} onClick={() => fileInputRef.current?.click()}>
             导入酒馆 PNG 卡
           </Button>
@@ -201,39 +264,96 @@ export const PersonaStageView: React.FC = () => {
         </div>
       </div>
 
-      {/* Stage Roster (Pseudo-3D Paper Cards) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 14 }}>
-        {project.personas.map((p) => {
+      {/* Stage Roster: Collector-Grade Full-Bleed Pseudo-3D Portrait Cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 14 }}>
+        {project.personas.map((p, idx) => {
           const selected = p.uid === activePersona?.uid;
+          const aura = EMOTION_AURA[p.deep.emotion.current] ?? EMOTION_AURA.calm;
           return (
             <PaperCard
               key={p.uid}
               tilt
-              elevated={selected}
+              darkStage
+              ornate
               accent={selected ? 'cinnabar' : 'none'}
-              padding={14}
-              style={{ cursor: 'pointer' }}
+              padding={9}
+              style={{
+                cursor: 'pointer',
+                boxShadow: selected ? `0 12px 32px rgba(0,0,0,0.45), 0 0 0 2px ${aura.color}` : undefined,
+              }}
               onClick={() => setSelectedUid(p.uid)}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <Tag size="small" color={p.depthMode === 'deep' ? 'amber' : 'grey'}>
-                  {p.depthMode === 'deep' ? '深度人设' : '普通模式'}
-                </Tag>
-                <span style={{ fontSize: 11, color: 'var(--ip-accent-jade)' }}>情绪: {p.deep.emotion.current}</span>
-              </div>
-              <div className="ip-serif" style={{ fontSize: 18, fontWeight: 700 }}>
-                {p.deep.identity.name}
-              </div>
-              <div style={{ fontSize: 12, color: 'var(--ip-text-muted)', margin: '2px 0 8px' }}>
-                {p.deep.identity.role} · {p.deep.identity.occupation || p.deep.identity.age}
+              <div className="ip-portrait-frame" style={{ aspectRatio: '3 / 4', marginBottom: 8 }}>
+                <img src={getPortraitUrl(p, idx)} alt={p.deep.identity.name} />
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 8,
+                    left: 8,
+                    right: 8,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: 10,
+                      fontWeight: 700,
+                      padding: '2px 8px',
+                      borderRadius: 999,
+                      background: 'rgba(14,15,21,0.78)',
+                      border: `1px solid ${aura.color}`,
+                      color: aura.color,
+                    }}
+                  >
+                    ● {aura.label} · {p.deep.emotion.current}
+                  </span>
+                  {p.expressive.mbti && (
+                    <span
+                      style={{
+                        fontSize: 10,
+                        fontWeight: 700,
+                        padding: '2px 7px',
+                        borderRadius: 999,
+                        background: 'rgba(212,166,90,0.28)',
+                        color: '#fae3b0',
+                      }}
+                    >
+                      {p.expressive.mbti}
+                    </span>
+                  )}
+                </div>
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 'auto 0 0 0',
+                    padding: '26px 10px 8px',
+                    background: 'linear-gradient(180deg, transparent 0%, rgba(12,13,19,0.92) 72%)',
+                  }}
+                >
+                  <div className="ip-serif" style={{ fontSize: 18, fontWeight: 700, color: '#fbf5ea' }}>
+                    {p.deep.identity.name}
+                  </div>
+                  <div style={{ fontSize: 11, color: '#cabfa9' }}>
+                    {p.deep.identity.role} · {p.deep.identity.occupation || p.deep.identity.age}
+                  </div>
+                </div>
               </div>
               <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                {p.expressive.mbti && <Tag size="small" color="violet">{p.expressive.mbti}</Tag>}
-                {p.expressive.zodiac && <Tag size="small" color="blue">{p.expressive.zodiac}</Tag>}
                 {p.expressive.archetypeTags.slice(0, 3).map((t) => (
-                  <Tag key={t} size="small" color="white">
+                  <span
+                    key={t}
+                    style={{
+                      fontSize: 10,
+                      padding: '1px 7px',
+                      borderRadius: 99,
+                      background: 'rgba(255,255,255,0.08)',
+                      color: '#dfd5c3',
+                    }}
+                  >
                     {t}
-                  </Tag>
+                  </span>
                 ))}
               </div>
             </PaperCard>
@@ -241,18 +361,107 @@ export const PersonaStageView: React.FC = () => {
         })}
       </div>
 
+      {/* Spotlight Theater Header for Active Character: Portrait + Big-Five Radar + 3D Brass Dice */}
+      {activePersona && (
+        <PaperCard tilt={false} darkStage ornate padding={18}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 18, alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+              <div
+                className="ip-portrait-frame"
+                style={{
+                  width: 112,
+                  height: 148,
+                  flexShrink: 0,
+                  border: `2px solid ${activeAura.color}`,
+                  boxShadow: `0 0 24px ${activeAura.color}44`,
+                }}
+              >
+                <img src={getPortraitUrl(activePersona, activeIdx)} alt={activePersona.deep.identity.name} />
+              </div>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span className="ip-serif" style={{ fontSize: 22, fontWeight: 700, color: '#faf3e6' }}>
+                    {activePersona.deep.identity.name}
+                  </span>
+                  <span className="ip-wax-seal">{activeAura.label}</span>
+                </div>
+                <div style={{ fontSize: 12, color: '#cfc4b2', margin: '4px 0 8px' }}>
+                  {activePersona.deep.temperamentBase || activePersona.expressive.freeformBio.slice(0, 48)}
+                </div>
+                <UidChip uid={activePersona.uid} label="角色 UID" onJump={jumpToUid} compact />
+              </div>
+            </div>
+
+            {/* Live Big-Five Radar Chart */}
+            <div style={{ height: 155 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart data={bigFiveRadar}>
+                  <PolarGrid stroke="rgba(212, 166, 90, 0.25)" />
+                  <PolarAngleAxis dataKey="dim" tick={{ fill: '#e8dcc6', fontSize: 11 }} />
+                  <Radar dataKey="score" stroke="#d4a65a" fill="#d4a65a" fillOpacity={0.35} />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* 3D Brass State-Machine Dice Theatre */}
+            <div style={{ display: 'grid', gap: 8 }}>
+              <DiceStageWidget
+                seed={rehearsalSeed}
+                rollValue={lastBeat?.diceEvent.rollValue}
+                label={lastBeat ? `命中意图：${lastBeat.intent} (${lastBeat.emotionState})` : '点击黄铜骰试演下一节拍'}
+                onRoll={() => runRehearsal()}
+              />
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <Button size="small" type="primary" theme="solid" onClick={() => runRehearsal()}>
+                  掷骰试演（同输入不同种子）
+                </Button>
+                <Button size="small" onClick={() => runRehearsal('PROVOKE')}>
+                  激怒 PROVOKE
+                </Button>
+                <Button size="small" onClick={() => runRehearsal('DISCOVER')}>
+                  线索 DISCOVER
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {lastBeat && (
+            <div
+              style={{
+                marginTop: 14,
+                padding: '12px 14px',
+                borderRadius: 10,
+                background: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(212, 166, 90, 0.28)',
+                fontSize: 13,
+              }}
+            >
+              <div style={{ fontSize: 11, color: '#bfb4a2', marginBottom: 4 }}>
+                XState 情绪状态: <b style={{ color: '#f5d696' }}>{lastBeat.emotionState}</b> · 意图:{' '}
+                <b style={{ color: '#f5d696' }}>{lastBeat.intent}</b> · seed={lastBeat.diceEvent.seed} · roll=
+                {lastBeat.diceEvent.rollValue.toFixed(3)}（0 Token）
+              </div>
+              <div className="ip-serif" style={{ lineHeight: 1.75, color: '#f4ede1' }}>
+                <div>{lastBeat.actionLine}</div>
+                <div style={{ color: '#f18c7d', marginTop: 4 }}>{lastBeat.dialogueLine}</div>
+              </div>
+              <div style={{ marginTop: 6, fontSize: 11, color: '#a99f8f' }}>
+                全部候选权重可溯源：{lastBeat.diceEvent.candidates.map((c) => `${c.label}(${c.weight.toFixed(1)})`).join(' · ')}
+              </div>
+            </div>
+          )}
+        </PaperCard>
+      )}
+
       {/* Active Character Detail Stage */}
       {activePersona && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
           {/* Left: Procedural + Deep/Normal Inspector */}
           <PaperCard tilt={false} padding={20}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span className="ip-serif" style={{ fontSize: 20, fontWeight: 700 }}>
-                  {activePersona.deep.identity.name}
-                </span>
-                <UidChip uid={activePersona.uid} label="角色 UID" onJump={jumpToUid} compact />
-              </div>
+              <span className="ip-serif" style={{ fontSize: 18, fontWeight: 700 }}>
+                属性精调 · {activePersona.deep.identity.name}
+              </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
                 <span>普通</span>
                 <Switch
@@ -350,7 +559,7 @@ export const PersonaStageView: React.FC = () => {
               </div>
             </div>
 
-            {/* 0-20 Sliders (explicitly matches user prompt: 把人物愤怒调到20最高档) */}
+            {/* 0-20 Sliders */}
             <div style={{ marginBottom: 14 }}>
               <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>程序性性格与情绪滑杆（0–20 档，实时驱动状态机骰子权重）</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
@@ -386,20 +595,20 @@ export const PersonaStageView: React.FC = () => {
               </div>
             </div>
 
-            {/* Deep Mode Section: Big Five + Trauma + Motivation + Resources + Speech */}
+            {/* Deep Mode Section */}
             {activePersona.depthMode === 'deep' && (
               <div style={{ borderTop: '1px dashed var(--ip-border-strong)', paddingTop: 14, display: 'grid', gap: 10 }}>
                 <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--ip-accent-brass)' }}>
-                  深度人设侧面与底面（大五人格 · 性格底色 · 创伤动机 · 资源处境 · 语言风格）
+                  深度人设侧面与底面（大五人格实时联动上方雷达图）
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8 }}>
                   {(
                     [
-                      ['O', '开放性 O'],
-                      ['C', '尽责性 C'],
-                      ['E', '外向性 E'],
-                      ['A', '宜人性 A'],
-                      ['N', '神经质 N'],
+                      ['O', '开放 O'],
+                      ['C', '尽责 C'],
+                      ['E', '外向 E'],
+                      ['A', '宜人 A'],
+                      ['N', '神经 N'],
                     ] as const
                   ).map(([dim, label]) => (
                     <div key={dim} style={{ fontSize: 11 }}>
@@ -450,79 +659,38 @@ export const PersonaStageView: React.FC = () => {
             )}
           </PaperCard>
 
-          {/* Right: Dual-Channel Extractor + XState Rehearsal + Mounted AI Assistant */}
+          {/* Right: Dual-Channel Extractor + Mounted AI Assistant + Summary */}
           <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
-            {/* Dual-Channel Input */}
             <DualChannelInput
               title="人设双通道拆解（输入小传 → 自动抽取结构化属性）"
               onExtract={(text, useLlm) => extractPersonaFromText({ text, llm: aiGateway, useLlm })}
               onApplyCandidates={handleApplyExtracted}
             />
 
-            {/* XState Emotion & State-Machine Dice Rehearsal */}
-            <PaperCard tilt={false} accent="jade" padding={16}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <div style={{ fontWeight: 700, fontSize: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Dice5 size={16} style={{ color: 'var(--ip-accent-jade)' }} />
-                  XState 状态机行为随机试演（0 Token）
-                </div>
-                <Select
-                  size="small"
-                  value={activePersona.deep.emotion.current}
-                  onChange={(v) => patchPersona((p) => { p.deep.emotion.current = v as EmotionState; })}
-                  optionList={['calm', 'curious', 'guarded', 'warm', 'anxious', 'angry', 'grieving', 'determined'].map((e) => ({
-                    label: e,
-                    value: e,
-                  }))}
-                />
-              </div>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-                <Button size="small" type="primary" theme="solid" onClick={() => runRehearsal()}>
-                  掷骰试演（同输入不同种子）
-                </Button>
-                <Button size="small" onClick={() => runRehearsal('PROVOKE')}>
-                  触发激怒 PROVOKE
-                </Button>
-                <Button size="small" onClick={() => runRehearsal('DISCOVER')}>
-                  发现线索 DISCOVER
-                </Button>
-                <Button size="small" onClick={() => runRehearsal('COMFORT')}>
-                  安抚缓和 COMFORT
-                </Button>
-              </div>
-              {lastBeat && (
-                <div style={{ padding: 12, borderRadius: 10, background: 'var(--ip-bg-surface-raised)', fontSize: 13 }}>
-                  <div style={{ fontSize: 11, color: 'var(--ip-text-muted)', marginBottom: 4 }}>
-                    状态: <b>{lastBeat.emotionState}</b> · 意图: <b>{lastBeat.intent}</b> · seed={lastBeat.diceEvent.seed} · roll={lastBeat.diceEvent.rollValue.toFixed(3)}
-                  </div>
-                  <div className="ip-serif" style={{ lineHeight: 1.75 }}>
-                    <div>{lastBeat.actionLine}</div>
-                    <div style={{ color: 'var(--ip-accent-cinnabar)', marginTop: 4 }}>{lastBeat.dialogueLine}</div>
-                  </div>
-                  <div style={{ marginTop: 8, fontSize: 11, color: 'var(--ip-text-muted)' }}>
-                    全部候选权重（可溯源）：
-                    {lastBeat.diceEvent.candidates.map((c) => `${c.label}(${c.weight.toFixed(1)})`).join(' · ')}
-                  </div>
-                </div>
-              )}
-            </PaperCard>
-
-            {/* Mount AI Assistant + Version-bound Summary */}
             <PaperCard tilt={false} padding={16}>
               <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <Sparkles size={14} style={{ color: 'var(--ip-accent-brass)' }} />
-                为角色挂载 AI 扮演助手
+                为角色挂载 AI 扮演助手 & 情绪预设
               </div>
-              <Select
-                style={{ width: '100%', marginBottom: 12 }}
-                placeholder="选择助手增强角色扮演…"
-                value={activePersona.mountedAssistantUid ?? ''}
-                onChange={(v) => patchPersona((p) => { p.mountedAssistantUid = v ? (v as UID) : undefined; })}
-                optionList={[
-                  { label: '（仅使用状态机 0 Token 驱动）', value: '' },
-                  ...assistantMarket.listAssistants().map((a) => ({ label: `${a.name} · v${a.version}`, value: a.uid })),
-                ]}
-              />
+              <div style={{ display: 'grid', gap: 8, marginBottom: 12 }}>
+                <Select
+                  style={{ width: '100%' }}
+                  placeholder="选择助手增强角色扮演…"
+                  value={activePersona.mountedAssistantUid ?? ''}
+                  onChange={(v) => patchPersona((p) => { p.mountedAssistantUid = v ? (v as UID) : undefined; })}
+                  optionList={[
+                    { label: '（仅使用状态机 0 Token 驱动）', value: '' },
+                    ...assistantMarket.listAssistants().map((a) => ({ label: `${a.name} · v${a.version}`, value: a.uid })),
+                  ]}
+                />
+                <Select
+                  style={{ width: '100%' }}
+                  prefix="情绪态"
+                  value={activePersona.deep.emotion.current}
+                  onChange={(v) => patchPersona((p) => { p.deep.emotion.current = v as EmotionState; })}
+                  optionList={Object.entries(EMOTION_AURA).map(([k, val]) => ({ label: `${val.label} (${k})`, value: k }))}
+                />
+              </div>
 
               {boundSummary && (
                 <div style={{ padding: 10, borderRadius: 8, background: 'var(--ip-bg-surface-raised)', fontSize: 12 }}>

@@ -8,8 +8,9 @@ import { PaperCard, UidChip } from '@ip-hua/ui';
 import { useStudio } from '../state/studio-store.js';
 
 export const MapEditorView: React.FC = () => {
-  const { project, selectedUid, setSelectedUid, jumpToUid, updateProject, markGoldenStep } = useStudio();
+  const { project, selectedUid, setSelectedUid, jumpToUid, updateProject, markGoldenStep, activeSkinId } = useStudio();
   const mapDoc = project.mapDoc;
+  const isDark = activeSkinId === 'pack-dark-ink-theater';
 
   const [tool, setTool] = useState<'select' | 'add-poi' | 'draw-route'>('select');
   const [mapTheme, setMapTheme] = useState<'eastern-archipelago' | 'modern-harbor' | 'continental-empire'>('eastern-archipelago');
@@ -145,10 +146,10 @@ export const MapEditorView: React.FC = () => {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
         <div>
           <h2 className="ip-serif" style={{ margin: 0, fontSize: 22 }}>
-            世界地图编辑器（1 秒程序生成 · Stage 1 Azgaar 桥接 · 地理学深度 · 地点↔节点跳转）
+            星盘堪舆地图编辑器（1 秒程序生成 · Stage 1 Azgaar 桥接 · 地理学深度 · 地点↔节点跳转）
           </h2>
           <div style={{ fontSize: 12, color: 'var(--ip-text-muted)' }}>
-            D38/D41 不自研重引擎：分层矢量化 60fps 画布 + 季风/洋流/生态/城乡建筑深度 + Azgaar iframe 与 JSON 导入桥
+            鎏金星盘航海图风格 · 动态季风流线 · 黄铜脉冲信标 · 季风/洋流/生态/城乡建筑地理深度
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -188,10 +189,10 @@ export const MapEditorView: React.FC = () => {
         </PaperCard>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))', gap: 16 }}>
-          {/* Interactive Layered Vector Map Canvas */}
-          <PaperCard tilt={false} padding={12}>
+          {/* Interactive Illuminated Cartographer Map Canvas */}
+          <PaperCard tilt={false} ornate padding={12}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
-              <div style={{ display: 'flex', gap: 6 }}>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 <Button size="small" type={tool === 'select' ? 'primary' : 'tertiary'} onClick={() => setTool('select')}>
                   选择 / 跳转
                 </Button>
@@ -229,27 +230,61 @@ export const MapEditorView: React.FC = () => {
               onClick={handleSvgClick}
               style={{
                 width: '100%',
-                height: 490,
-                borderRadius: 10,
-                background: mapDoc.style.seaColor,
-                border: '1px solid var(--ip-border-strong)',
+                height: 500,
+                borderRadius: 12,
+                background: isDark ? '#0e131d' : '#c6d6dc',
+                border: `1.5px solid ${isDark ? 'rgba(212,166,90,0.4)' : '#b49b72'}`,
+                boxShadow: isDark
+                  ? 'inset 0 0 60px rgba(0,0,0,0.75)'
+                  : 'inset 0 0 48px rgba(45, 58, 66, 0.25)',
                 cursor: tool === 'select' ? 'default' : 'crosshair',
                 display: 'block',
               }}
             >
-              {/* Subtle parchment grid */}
+              <defs>
+                <radialGradient id="oceanGlow" cx="50%" cy="48%" r="65%">
+                  <stop offset="0%" stopColor={isDark ? '#182436' : '#dce7ea'} />
+                  <stop offset="100%" stopColor={isDark ? '#0b1019' : '#b2c6cf'} />
+                </radialGradient>
+                <filter id="landShadow" x="-10%" y="-10%" width="125%" height="125%">
+                  <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor={isDark ? '#000000' : '#4a3d2b'} floodOpacity="0.32" />
+                </filter>
+                <filter id="brassGlow">
+                  <feGaussianBlur stdDeviation="2.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <pattern id="waveHatch" width="44" height="22" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M0 11 Q 11 6, 22 11 T 44 11"
+                    fill="none"
+                    stroke={isDark ? 'rgba(212,166,90,0.08)' : 'rgba(55,80,92,0.12)'}
+                    strokeWidth="1"
+                  />
+                </pattern>
+              </defs>
+
+              {/* Atmospheric Ocean Gradient + Subtle Sea Waves */}
+              <rect width={mapDoc.width} height={mapDoc.height} fill="url(#oceanGlow)" />
+              <rect width={mapDoc.width} height={mapDoc.height} fill="url(#waveHatch)" />
+
+              {/* Astrolabe Latitude/Longitude Rings & Grid */}
               {mapDoc.style.gridVisible && (
-                <g stroke="rgba(36,30,25,0.08)" strokeWidth="1">
+                <g stroke={isDark ? 'rgba(212,166,90,0.12)' : 'rgba(92,74,48,0.14)'} strokeWidth="0.9" fill="none">
                   {Array.from({ length: 10 }, (_, i) => (
-                    <line key={`v${i}`} x1={i * 100} y1={0} x2={i * 100} y2={mapDoc.height} />
+                    <line key={`v${i}`} x1={i * 100} y1={0} x2={i * 100} y2={mapDoc.height} strokeDasharray="3 6" />
                   ))}
                   {Array.from({ length: 7 }, (_, i) => (
-                    <line key={`h${i}`} x1={0} y1={i * 100} x2={mapDoc.width} y2={i * 100} />
+                    <line key={`h${i}`} x1={0} y1={i * 100} x2={mapDoc.width} y2={i * 100} strokeDasharray="3 6" />
                   ))}
+                  <circle cx={mapDoc.width / 2} cy={mapDoc.height / 2} r={240} strokeDasharray="6 6" />
+                  <circle cx={mapDoc.width / 2} cy={mapDoc.height / 2} r={340} strokeOpacity="0.55" />
                 </g>
               )}
 
-              {/* Regions / Political & Terrain Layer */}
+              {/* Regions / Illuminated Landmasses with Multi-ring Coastal Ripples */}
               {isLayerVisible('political') &&
                 mapDoc.regions.map((reg) => {
                   const pts = reg.polygon.map((pt) => `${pt.x},${pt.y}`).join(' ');
@@ -257,20 +292,33 @@ export const MapEditorView: React.FC = () => {
                   const cy = reg.polygon.reduce((s, p) => s + p.y, 0) / Math.max(1, reg.polygon.length);
                   return (
                     <g key={reg.uid}>
+                      {/* Outer coastal halo ripple */}
                       <polygon
                         points={pts}
-                        fill={reg.color}
-                        fillOpacity={0.82}
-                        stroke="#7a6445"
+                        fill="none"
+                        stroke={isDark ? 'rgba(212,166,90,0.22)' : 'rgba(255,252,244,0.65)'}
+                        strokeWidth={10}
+                        strokeLinejoin="round"
+                      />
+                      {/* Landmass body */}
+                      <polygon
+                        points={pts}
+                        fill={isDark ? '#1e222e' : reg.color}
+                        fillOpacity={isDark ? 0.9 : 0.88}
+                        stroke={isDark ? '#d4a65a' : '#7b613d'}
                         strokeWidth={2}
+                        strokeLinejoin="round"
+                        filter="url(#landShadow)"
                       />
                       <text
                         x={cx}
-                        y={cy}
+                        y={cy - 4}
                         textAnchor="middle"
-                        fontSize="15"
+                        fontSize="16"
                         fontWeight="700"
-                        fill="#3a3026"
+                        fontFamily="var(--ip-font-serif)"
+                        fill={isDark ? '#f3dfb8' : '#2f2419'}
+                        letterSpacing="2"
                         style={{ pointerEvents: 'none' }}
                       >
                         {reg.name}
@@ -278,10 +326,10 @@ export const MapEditorView: React.FC = () => {
                       {mapDoc.depthMode === 'deep' && (
                         <text
                           x={cx}
-                          y={cy + 18}
+                          y={cy + 16}
                           textAnchor="middle"
                           fontSize="11"
-                          fill="#5b4e40"
+                          fill={isDark ? '#b8a88d' : '#584736'}
                           style={{ pointerEvents: 'none' }}
                         >
                           {reg.biome} · {reg.climateZone}
@@ -291,19 +339,22 @@ export const MapEditorView: React.FC = () => {
                   );
                 })}
 
-              {/* Climate / Monsoon & Routes Features */}
+              {/* Animated Monsoon Currents & Story Routes */}
               {mapDoc.features.map((feat) => {
                 if (!isLayerVisible(feat.layerId)) return null;
                 const d = feat.points.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`).join(' ');
+                const isClimate = feat.layerId === 'climate';
                 return (
                   <g key={feat.id}>
                     <path
                       d={d}
                       fill="none"
-                      stroke={feat.color || '#9c3d2c'}
-                      strokeWidth={feat.layerId === 'climate' ? 3 : 2.5}
-                      strokeDasharray={feat.props.dashed || feat.layerId === 'climate' ? '8 5' : undefined}
+                      stroke={isClimate ? (isDark ? '#5eb5df' : '#2d7aa6') : (isDark ? '#e46858' : feat.color || '#a93728')}
+                      strokeWidth={isClimate ? 3 : 2.6}
+                      strokeDasharray={isClimate ? '10 8' : feat.props.dashed ? '8 6' : undefined}
                       strokeLinecap="round"
+                      className={isClimate ? 'ip-monsoon-flow' : undefined}
+                      filter={isClimate ? 'url(#brassGlow)' : undefined}
                     />
                   </g>
                 );
@@ -314,13 +365,13 @@ export const MapEditorView: React.FC = () => {
                 <polyline
                   points={routeDraft.map((p) => `${p.x},${p.y}`).join(' ')}
                   fill="none"
-                  stroke="#b33b2c"
+                  stroke="#de5b4a"
                   strokeWidth={3}
-                  strokeDasharray="4 4"
+                  strokeDasharray="5 5"
                 />
               )}
 
-              {/* POIs */}
+              {/* Pulsing Brass & Cinnabar Beacon POIs */}
               {isLayerVisible('poi') &&
                 mapDoc.pois.map((poi) => {
                   const isSel = poi.uid === activePoi?.uid;
@@ -334,25 +385,64 @@ export const MapEditorView: React.FC = () => {
                         setSelectedUid(poi.uid);
                       }}
                     >
+                      {(isSel || boundCount > 0) && (
+                        <circle
+                          cx={poi.x}
+                          cy={poi.y}
+                          r={isSel ? 13 : 10}
+                          fill="none"
+                          stroke={isSel ? '#de5b4a' : '#d4a65a'}
+                          strokeWidth={2}
+                          className="ip-beacon-ring"
+                        />
+                      )}
                       <circle
                         cx={poi.x}
                         cy={poi.y}
-                        r={isSel ? 11 : 8}
-                        fill={isSel ? '#b33b2c' : '#241e19'}
+                        r={isSel ? 9.5 : 7}
+                        fill={isSel ? '#b33b2c' : isDark ? '#d4a65a' : '#241e19'}
                         stroke="#fffdf8"
-                        strokeWidth={2.5}
+                        strokeWidth={2.2}
+                        filter="url(#brassGlow)"
                       />
-                      <text x={poi.x + 14} y={poi.y + 4} fontSize="13" fontWeight="700" fill="#1e1914">
+                      <rect
+                        x={poi.x + 12}
+                        y={poi.y - 12}
+                        width={Math.max(88, poi.name.length * 13 + (boundCount > 0 ? 30 : 12))}
+                        height={24}
+                        rx={6}
+                        fill={isDark ? 'rgba(16, 19, 28, 0.88)' : 'rgba(251, 248, 242, 0.92)'}
+                        stroke={isSel ? '#b33b2c' : isDark ? 'rgba(212,166,90,0.45)' : '#c7b89e'}
+                        strokeWidth={1}
+                      />
+                      <text
+                        x={poi.x + 20}
+                        y={poi.y + 4}
+                        fontSize="12"
+                        fontWeight="700"
+                        fill={isDark ? '#f3eadc' : '#241e19'}
+                      >
                         {poi.name}
-                        {boundCount > 0 ? ` 🔗${boundCount}` : ''}
+                        {boundCount > 0 ? ` · 🔗${boundCount}` : ''}
                       </text>
                     </g>
                   );
                 })}
+
+              {/* Ornate Brass Compass Rose */}
+              <g transform="translate(918, 540)" opacity={0.85}>
+                <circle r="38" fill={isDark ? 'rgba(14,17,24,0.8)' : 'rgba(251,248,242,0.82)'} stroke="#b68b4c" strokeWidth="1.5" />
+                <circle r="30" fill="none" stroke="#b68b4c" strokeDasharray="2 4" strokeWidth="1" />
+                <polygon points="0,-28 6,-4 0,0 -6,-4" fill="#b33b2c" />
+                <polygon points="0,28 6,4 0,0 -6,4" fill="#a5793a" />
+                <polygon points="-28,0 -4,-6 0,0 -4,6" fill="#a5793a" />
+                <polygon points="28,0 4,-6 0,0 4,6" fill="#a5793a" />
+                <text x="0" y="-32" textAnchor="middle" fontSize="9" fontWeight="700" fill={isDark ? '#f3d293' : '#6c4c1e'}>N</text>
+              </g>
             </svg>
 
             {/* Layer Toggle Strip */}
-            <div style={{ display: 'flex', gap: 10, marginTop: 10, flexWrap: 'wrap', alignItems: 'center', fontSize: 12 }}>
+            <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap', alignItems: 'center', fontSize: 12 }}>
               <span style={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 <Layers size={13} /> 图层：
               </span>

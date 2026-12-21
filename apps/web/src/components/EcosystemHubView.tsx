@@ -152,15 +152,16 @@ export const EcosystemHubView: React.FC = () => {
                     </div>
 
                     {pack.artSlots.length > 0 && (
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 10 }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
                         {pack.artSlots.slice(0, 2).map((slot) => (
                           <div key={slot.slotId} style={{ textAlign: 'center', fontSize: 10, color: 'var(--ip-text-muted)' }}>
-                            <img
-                              src={slot.mountedUrl || slot.placeholderSvg}
-                              alt={slot.slotId}
-                              style={{ width: '100%', height: 68, objectFit: 'cover', borderRadius: 6, border: '1px solid var(--ip-border-subtle)' }}
-                            />
-                            <div>{slot.slotId}</div>
+                            <div className="ip-portrait-frame" style={{ height: 112, border: '1px solid var(--ip-border-strong)' }}>
+                              <img
+                                src={slot.mountedUrl || slot.placeholderSvg}
+                                alt={slot.slotId}
+                              />
+                            </div>
+                            <div style={{ marginTop: 3 }}>{slot.slotId}</div>
                           </div>
                         ))}
                       </div>

@@ -59,6 +59,8 @@ const StudioShell: React.FC = () => {
     commerce,
     syncStatus,
     goldenStepsDone,
+    activeSkinId,
+    mountPack,
   } = useStudio();
 
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -173,14 +175,50 @@ const StudioShell: React.FC = () => {
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          {/* 1-Click Live Skin Switcher (纸上造物 / 墨玉夜剧场 / 玄铁竹简) */}
+          <div
+            style={{
+              display: 'inline-flex',
+              padding: 2,
+              borderRadius: 999,
+              background: 'var(--ip-bg-surface)',
+              border: '1px solid var(--ip-border-strong)',
+              gap: 2,
+            }}
+          >
+            {[
+              { id: 'pack-female-modern-orthodox-premium', label: '宣笺' },
+              { id: 'pack-dark-ink-theater', label: '墨玉夜' },
+              { id: 'pack-male-eastern-xuanhuan', label: '玄铁' },
+            ].map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => mountPack(s.id)}
+                style={{
+                  border: 'none',
+                  borderRadius: 999,
+                  padding: '3px 9px',
+                  fontSize: 11,
+                  fontWeight: activeSkinId === s.id ? 700 : 500,
+                  cursor: 'pointer',
+                  background: activeSkinId === s.id ? 'var(--ip-accent-cinnabar)' : 'transparent',
+                  color: activeSkinId === s.id ? '#fffdf8' : 'var(--ip-text-secondary)',
+                  transition: 'all 0.18s ease',
+                }}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
           <Button
             size="small"
             icon={<Command size={13} />}
             onClick={() => setPaletteOpen(true)}
             style={{ background: 'var(--ip-bg-surface-raised)' }}
           >
-            全局多线头检索 / UID 跳转 (Ctrl+K)
+            检索 / 跳转 (Ctrl+K)
           </Button>
           <Tag color="green" size="small">
             点数 {points.total}

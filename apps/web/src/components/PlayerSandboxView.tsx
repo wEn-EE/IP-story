@@ -22,7 +22,8 @@ import {
   importAuthorPackageZip,
   InkNarrativeRuntime,
 } from '@ip-hua/adapters';
-import { PaperCard } from '@ip-hua/ui';
+import { ART_ASSET_MAP } from '@ip-hua/design-tokens';
+import { DiceStageWidget, PaperCard } from '@ip-hua/ui';
 import { useStudio } from '../state/studio-store.js';
 
 export const PlayerSandboxView: React.FC = () => {
@@ -184,44 +185,68 @@ export const PlayerSandboxView: React.FC = () => {
 
       {/* Interactive Player Stage + Security Isolation Self-Test */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
-        <PaperCard tilt={false} accent="cinnabar" padding={20}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              <Tag color="green">play:// 隔离沙箱</Tag>
-              <Tag color="amber">{playMode === 'roleplay' ? '代入模式' : '观看模式'}</Tag>
+        <PaperCard tilt={false} ornate accent="cinnabar" padding={0}>
+          {/* Cinematic Rainy Linjiang Stage Banner */}
+          <div
+            style={{
+              height: 148,
+              backgroundImage: `linear-gradient(180deg, rgba(12,14,20,0.28) 0%, rgba(12,14,20,0.88) 100%), url(${ART_ASSET_MAP.stageLinjiang})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              padding: '14px 20px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                <span className="ip-wax-seal">play:// 隔离剧场</span>
+                <Tag color="amber">{playMode === 'roleplay' ? '代入模式' : '观看模式'}</Tag>
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <Button
+                  size="small"
+                  icon={playMode === 'roleplay' ? <Eye size={13} /> : <UserCheck size={13} />}
+                  onClick={() => setPlayMode((m) => (m === 'roleplay' ? 'watch' : 'roleplay'))}
+                >
+                  切至{playMode === 'roleplay' ? '观看' : '代入'}
+                </Button>
+                <Button size="small" type="primary" icon={<Dice5 size={13} />} onClick={rollPlayDice}>
+                  掷骰推进
+                </Button>
+                <Button size="small" icon={<Play size={13} />} onClick={verifyInkRuntime}>
+                  inkjs 校验
+                </Button>
+                <Button
+                  size="small"
+                  icon={<RotateCcw size={13} />}
+                  onClick={() => setCurrentNodeUid(project.narrativeGraph.entryNodeUid ?? project.narrativeGraph.nodes[0]?.uid)}
+                >
+                  重开
+                </Button>
+              </div>
             </div>
-            <div style={{ display: 'flex', gap: 6 }}>
-              <Button
-                size="small"
-                icon={playMode === 'roleplay' ? <Eye size={13} /> : <UserCheck size={13} />}
-                onClick={() => setPlayMode((m) => (m === 'roleplay' ? 'watch' : 'roleplay'))}
-              >
-                切至{playMode === 'roleplay' ? '观看' : '代入'}
-              </Button>
-              <Button size="small" type="primary" icon={<Dice5 size={13} />} onClick={rollPlayDice}>
-                掷骰推进
-              </Button>
-              <Button size="small" icon={<Play size={13} />} onClick={verifyInkRuntime}>
-                inkjs 校验
-              </Button>
-              <Button
-                size="small"
-                icon={<RotateCcw size={13} />}
-                onClick={() => setCurrentNodeUid(project.narrativeGraph.entryNodeUid ?? project.narrativeGraph.nodes[0]?.uid)}
-              >
-                重开
-              </Button>
+            <div>
+              <div style={{ fontSize: 11, color: '#d8cbb4' }}>
+                {currentNode?.storyTimeLabel} · Canon: {currentNode?.canonLevel}
+              </div>
+              <h3 className="ip-serif" style={{ margin: '2px 0 0', fontSize: 21, color: '#faf4e8' }}>
+                {currentNode?.title}
+              </h3>
             </div>
           </div>
 
+          <div style={{ padding: 20 }}>
           {currentNode && (
             <div>
-              <div style={{ fontSize: 12, color: 'var(--ip-text-muted)' }}>
-                {currentNode.storyTimeLabel} · Canon: {currentNode.canonLevel}
+              <div style={{ marginBottom: 14 }}>
+                <DiceStageWidget
+                  seed={playSeed}
+                  label="点击黄铜状态机骰子推进当前剧情"
+                  onRoll={rollPlayDice}
+                />
               </div>
-              <h3 className="ip-serif" style={{ margin: '6px 0 10px', fontSize: 20 }}>
-                {currentNode.title}
-              </h3>
               <div className="ip-serif" style={{ whiteSpace: 'pre-wrap', lineHeight: 1.9, fontSize: 15, marginBottom: 16 }}>
                 {currentNode.body || currentNode.summary}
               </div>
@@ -275,6 +300,7 @@ export const PlayerSandboxView: React.FC = () => {
             {playLog.slice(0, 4).map((l, i) => (
               <div key={i}>{l}</div>
             ))}
+          </div>
           </div>
         </PaperCard>
 
