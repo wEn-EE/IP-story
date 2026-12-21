@@ -8,7 +8,7 @@ import { useStudio } from '../state/studio-store.js';
 
 export const RelationTimelineView: React.FC = () => {
   const { project, jumpToUid, updateProject, activeSkinId } = useStudio();
-  const isDark = activeSkinId === 'pack-dark-ink-theater';
+  const isDark = activeSkinId !== 'pack-female-modern-orthodox-premium';
 
   const [fromUid, setFromUid] = useState<string>(project.personas[0]?.uid ?? '');
   const [toUid, setToUid] = useState<string>(project.personas[1]?.uid ?? '');

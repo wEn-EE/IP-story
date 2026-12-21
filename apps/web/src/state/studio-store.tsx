@@ -220,6 +220,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       root.style.setProperty(k, v);
     }
     document.body.setAttribute('data-ip-mode', tokens.mode);
+    document.body.setAttribute('data-ip-skin', tokens.id);
     if (tokens.mode === 'dark') {
       document.body.setAttribute('theme-mode', 'dark');
     } else {

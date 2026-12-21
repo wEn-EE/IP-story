@@ -64,7 +64,7 @@ export const TreeHomeView: React.FC = () => {
           style={{
             position: 'relative',
             minHeight: 320,
-            backgroundImage: `linear-gradient(102deg, rgba(11, 12, 18, 0.92) 0%, rgba(14, 16, 24, 0.72) 52%, rgba(14, 16, 24, 0.36) 100%), url(${ART_ASSET_MAP.worldTreeHero})`,
+            backgroundImage: `linear-gradient(102deg, rgba(11, 14, 19, 0.9) 0%, rgba(14, 18, 24, 0.68) 52%, rgba(14, 18, 24, 0.32) 100%), url(${activeSkinId === 'pack-male-eastern-xuanhuan' ? ART_ASSET_MAP.bannerXuanhuan : ART_ASSET_MAP.worldTreeHero})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center 35%',
             padding: '28px 30px',

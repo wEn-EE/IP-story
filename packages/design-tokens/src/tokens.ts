@@ -88,22 +88,25 @@ export const DARK_INK_THEATER: PaperCraftTokens = {
 export const MALE_EASTERN_XUANHUAN: PaperCraftTokens = {
   ...PAPER_CRAFT_DEFAULT,
   id: 'pack-male-eastern-xuanhuan',
-  name: '玄铁竹简 · 东方玄幻',
-  mode: 'light',
-  bgCanvas: '#f0ece2',
-  bgRail: '#e4ded0',
-  bgSurface: '#f9f6ef',
-  bgSurfaceRaised: '#fdfbf6',
-  stageBg: '#111216',
-  stageSurface: '#1a1c22',
-  textPrimary: '#1f1d1b',
-  textSecondary: '#4d473f',
-  textMuted: '#736b61',
-  accentBrass: '#996c2e',
-  accentCinnabar: '#a82f22',
-  accentJade: '#266356',
-  borderSubtle: '#d6cebe',
-  borderStrong: '#b5a992',
+  name: '玄铁青岚 · 东方玄幻',
+  mode: 'dark',
+  bgCanvas: '#0f181b', // 玄铁青墨底（与宣笺暖纸、墨玉炭黑彻底区分）
+  bgRail: '#142126',
+  bgSurface: '#19292f',
+  bgSurfaceRaised: '#20343b',
+  stageBg: '#0b1215',
+  stageSurface: '#152328',
+  stageBorder: 'rgba(56, 199, 163, 0.28)',
+  textPrimary: '#eaf5f1',
+  textSecondary: '#b6d0c9',
+  textMuted: '#7ea299',
+  accentBrass: '#eab958', // 熔金古铜
+  accentCinnabar: '#e85d35', // 炽焰丹砂
+  accentJade: '#38c7a3', // 灵玉青岚
+  borderSubtle: 'rgba(56, 199, 163, 0.16)',
+  borderStrong: 'rgba(234, 185, 88, 0.42)',
+  shadowCard: '0 4px 16px rgba(3, 10, 14, 0.48), 0 0 0 1px rgba(56, 199, 163, 0.14)',
+  shadowCardHover: '0 14px 36px rgba(3, 10, 14, 0.65), 0 0 0 1px rgba(56, 199, 163, 0.42), 0 0 24px rgba(56, 199, 163, 0.16)',
 };
 
 export const THEME_TOKEN_MAP: Record<string, PaperCraftTokens> = {

@@ -53,6 +53,25 @@ body[data-ip-mode="dark"] .ip-workbench-bg {
     radial-gradient(ellipse 40% 35% at 50% 45%, rgba(76, 166, 141, 0.06), transparent 65%);
 }
 
+/* 玄铁青岚（东方玄幻）专属灵玉青辉与熔金锻火氛围 */
+body[data-ip-skin="pack-male-eastern-xuanhuan"] .ip-workbench-bg {
+  background-image:
+    radial-gradient(ellipse 70% 50% at 16% 5%, rgba(56, 199, 163, 0.18), transparent 60%),
+    radial-gradient(ellipse 58% 48% at 86% 88%, rgba(232, 93, 53, 0.16), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 52% 40%, rgba(234, 185, 88, 0.08), transparent 65%);
+}
+
+body[data-ip-skin="pack-male-eastern-xuanhuan"] {
+  --semi-color-bg-0: #0f181b;
+  --semi-color-bg-1: #142126;
+  --semi-color-bg-2: #19292f;
+  --semi-color-bg-3: #20343b;
+  --semi-color-text-0: #eaf5f1;
+  --semi-color-text-1: #c2dad3;
+  --semi-color-text-2: #88aba2;
+  --semi-color-border: rgba(56, 199, 163, 0.22);
+}
+
 /* Semi Design 深色舞台原生变量联动 */
 body[data-ip-mode="dark"] {
   --semi-color-bg-0: #0e0f13;

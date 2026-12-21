@@ -10,7 +10,17 @@ import { useStudio } from '../state/studio-store.js';
 export const MapEditorView: React.FC = () => {
   const { project, selectedUid, setSelectedUid, jumpToUid, updateProject, markGoldenStep, activeSkinId } = useStudio();
   const mapDoc = project.mapDoc;
-  const isDark = activeSkinId === 'pack-dark-ink-theater';
+  const [mapPalette, setMapPalette] = useState<'auto' | 'astrolabe-night' | 'jade-scroll' | 'parchment'>('auto');
+  const resolvedPalette =
+    mapPalette === 'auto'
+      ? activeSkinId === 'pack-male-eastern-xuanhuan'
+        ? 'jade-scroll'
+        : activeSkinId === 'pack-dark-ink-theater'
+          ? 'astrolabe-night'
+          : 'parchment'
+      : mapPalette;
+  const isDark = resolvedPalette !== 'parchment';
+  const isJade = resolvedPalette === 'jade-scroll';
 
   const [tool, setTool] = useState<'select' | 'add-poi' | 'draw-route'>('select');
   const [mapTheme, setMapTheme] = useState<'eastern-archipelago' | 'modern-harbor' | 'continental-empire'>('eastern-archipelago');
@@ -209,7 +219,19 @@ export const MapEditorView: React.FC = () => {
                 )}
               </div>
 
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12 }}>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, flexWrap: 'wrap' }}>
+                <Select
+                  size="small"
+                  value={mapPalette}
+                  onChange={(v) => setMapPalette(v as typeof mapPalette)}
+                  style={{ width: 132 }}
+                  optionList={[
+                    { label: '图面: 跟随皮肤', value: 'auto' },
+                    { label: '星盘黑金夜图', value: 'astrolabe-night' },
+                    { label: '山海玄铁青绿', value: 'jade-scroll' },
+                    { label: '古卷羊皮宣纸', value: 'parchment' },
+                  ]}
+                />
                 <span>普通</span>
                 <Switch
                   size="small"
@@ -243,8 +265,8 @@ export const MapEditorView: React.FC = () => {
             >
               <defs>
                 <radialGradient id="oceanGlow" cx="50%" cy="48%" r="65%">
-                  <stop offset="0%" stopColor={isDark ? '#182436' : '#dce7ea'} />
-                  <stop offset="100%" stopColor={isDark ? '#0b1019' : '#b2c6cf'} />
+                  <stop offset="0%" stopColor={isJade ? '#143033' : isDark ? '#192336' : '#dce7ea'} />
+                  <stop offset="100%" stopColor={isJade ? '#0a1619' : isDark ? '#0b0f18' : '#b2c6cf'} />
                 </radialGradient>
                 <filter id="landShadow" x="-10%" y="-10%" width="125%" height="125%">
                   <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor={isDark ? '#000000' : '#4a3d2b'} floodOpacity="0.32" />
@@ -260,7 +282,7 @@ export const MapEditorView: React.FC = () => {
                   <path
                     d="M0 11 Q 11 6, 22 11 T 44 11"
                     fill="none"
-                    stroke={isDark ? 'rgba(212,166,90,0.08)' : 'rgba(55,80,92,0.12)'}
+                    stroke={isJade ? 'rgba(56,199,163,0.12)' : isDark ? 'rgba(212,166,90,0.09)' : 'rgba(55,80,92,0.12)'}
                     strokeWidth="1"
                   />
                 </pattern>
@@ -270,17 +292,55 @@ export const MapEditorView: React.FC = () => {
               <rect width={mapDoc.width} height={mapDoc.height} fill="url(#oceanGlow)" />
               <rect width={mapDoc.width} height={mapDoc.height} fill="url(#waveHatch)" />
 
-              {/* Astrolabe Latitude/Longitude Rings & Grid */}
+              {/* Astrolabe Outer Celestial Ring & Meridian Arcs (天干星盘堪舆环) */}
               {mapDoc.style.gridVisible && (
-                <g stroke={isDark ? 'rgba(212,166,90,0.12)' : 'rgba(92,74,48,0.14)'} strokeWidth="0.9" fill="none">
+                <g stroke={isJade ? 'rgba(56,199,163,0.22)' : isDark ? 'rgba(212,166,90,0.2)' : 'rgba(135,102,52,0.2)'} strokeWidth="1" fill="none">
                   {Array.from({ length: 10 }, (_, i) => (
-                    <line key={`v${i}`} x1={i * 100} y1={0} x2={i * 100} y2={mapDoc.height} strokeDasharray="3 6" />
+                    <line key={`v${i}`} x1={i * 100} y1={0} x2={i * 100} y2={mapDoc.height} strokeDasharray="3 6" strokeOpacity="0.55" />
                   ))}
                   {Array.from({ length: 7 }, (_, i) => (
-                    <line key={`h${i}`} x1={0} y1={i * 100} x2={mapDoc.width} y2={i * 100} strokeDasharray="3 6" />
+                    <line key={`h${i}`} x1={0} y1={i * 100} x2={mapDoc.width} y2={i * 100} strokeDasharray="3 6" strokeOpacity="0.55" />
                   ))}
-                  <circle cx={mapDoc.width / 2} cy={mapDoc.height / 2} r={240} strokeDasharray="6 6" />
-                  <circle cx={mapDoc.width / 2} cy={mapDoc.height / 2} r={340} strokeOpacity="0.55" />
+                  <circle cx={mapDoc.width / 2} cy={mapDoc.height / 2} r={215} strokeDasharray="6 6" />
+                  <circle cx={mapDoc.width / 2} cy={mapDoc.height / 2} r={290} strokeWidth="1.4" />
+                  <circle cx={mapDoc.width / 2} cy={mapDoc.height / 2} r={298} strokeDasharray="2 10" strokeWidth="3.5" strokeOpacity="0.5" />
+                  {/* 8-direction Bagua / Compass meridian rays */}
+                  {Array.from({ length: 8 }, (_, k) => {
+                    const ang = (k * Math.PI) / 4;
+                    return (
+                      <line
+                        key={`ray-${k}`}
+                        x1={mapDoc.width / 2 + Math.cos(ang) * 215}
+                        y1={mapDoc.height / 2 + Math.sin(ang) * 215}
+                        x2={mapDoc.width / 2 + Math.cos(ang) * 290}
+                        y2={mapDoc.height / 2 + Math.sin(ang) * 290}
+                        strokeOpacity="0.65"
+                      />
+                    );
+                  })}
+                  {['子·北', '卯·东', '午·南', '酉·西'].map((dir, i) => {
+                    const pos = [
+                      { x: mapDoc.width / 2, y: 24 },
+                      { x: mapDoc.width - 28, y: mapDoc.height / 2 + 4 },
+                      { x: mapDoc.width / 2, y: mapDoc.height - 14 },
+                      { x: 28, y: mapDoc.height / 2 + 4 },
+                    ][i];
+                    return (
+                      <text
+                        key={dir}
+                        x={pos.x}
+                        y={pos.y}
+                        textAnchor="middle"
+                        fontSize="11"
+                        fontWeight="700"
+                        fontFamily="var(--ip-font-serif)"
+                        fill={isJade ? '#57dfc0' : isDark ? '#e6c27a' : '#7b5e34'}
+                        stroke="none"
+                      >
+                        {dir}
+                      </text>
+                    );
+                  })}
                 </g>
               )}
 
@@ -303,10 +363,10 @@ export const MapEditorView: React.FC = () => {
                       {/* Landmass body */}
                       <polygon
                         points={pts}
-                        fill={isDark ? '#1e222e' : reg.color}
-                        fillOpacity={isDark ? 0.9 : 0.88}
-                        stroke={isDark ? '#d4a65a' : '#7b613d'}
-                        strokeWidth={2}
+                        fill={isJade ? '#1a3536' : isDark ? '#1e222e' : reg.color}
+                        fillOpacity={isDark ? 0.92 : 0.88}
+                        stroke={isJade ? '#38c7a3' : isDark ? '#d4a65a' : '#7b613d'}
+                        strokeWidth={2.2}
                         strokeLinejoin="round"
                         filter="url(#landShadow)"
                       />

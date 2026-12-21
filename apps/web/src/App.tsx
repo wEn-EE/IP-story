@@ -36,7 +36,7 @@ const NAV_ITEMS: Array<{ key: StudioTab; label: string; group: string; icon: Rea
   { key: 'narrative', label: '叙事树 · 平行N稿', group: '枝干创作域', icon: <GitBranch size={15} /> },
   { key: 'persona', label: '人设卡舞台', group: '枝干创作域', icon: <Users size={15} /> },
   { key: 'world', label: '世界观 · 世界书', group: '枝干创作域', icon: <BookOpen size={15} /> },
-  { key: 'map', label: '世界地图编辑器', group: '枝干创作域', icon: <MapIcon size={15} /> },
+  { key: 'map', label: '星盘堪舆地图', group: '枝干创作域', icon: <MapIcon size={15} /> },
   { key: 'relation-timeline', label: '关系网 · 双时序年表', group: '枝干创作域', icon: <Network size={15} /> },
   { key: 'history-ledger', label: '历史树 · 存档与台账', group: '主干韧皮部', icon: <History size={15} /> },
   { key: 'player-export', label: '玩家试玩 · 发布导出', group: '果实与生态', icon: <PlayCircle size={15} /> },
@@ -188,18 +188,21 @@ const StudioShell: React.FC = () => {
             }}
           >
             {[
-              { id: 'pack-female-modern-orthodox-premium', label: '宣笺' },
-              { id: 'pack-dark-ink-theater', label: '墨玉夜' },
-              { id: 'pack-male-eastern-xuanhuan', label: '玄铁' },
+              { id: 'pack-female-modern-orthodox-premium', label: '宣笺', dot: '#efe4cf' },
+              { id: 'pack-dark-ink-theater', label: '墨玉夜', dot: '#d4a65a' },
+              { id: 'pack-male-eastern-xuanhuan', label: '玄铁青岚', dot: '#38c7a3' },
             ].map((s) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => mountPack(s.id)}
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
                   border: 'none',
                   borderRadius: 999,
-                  padding: '3px 9px',
+                  padding: '3px 10px',
                   fontSize: 11,
                   fontWeight: activeSkinId === s.id ? 700 : 500,
                   cursor: 'pointer',
@@ -208,6 +211,15 @@ const StudioShell: React.FC = () => {
                   transition: 'all 0.18s ease',
                 }}
               >
+                <span
+                  style={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: '50%',
+                    background: s.dot,
+                    border: '1px solid rgba(0,0,0,0.25)',
+                  }}
+                />
                 {s.label}
               </button>
             ))}

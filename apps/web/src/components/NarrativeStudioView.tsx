@@ -65,7 +65,7 @@ export const NarrativeStudioView: React.FC = () => {
     markGoldenStep,
     activeSkinId,
   } = useStudio();
-  const isDark = activeSkinId === 'pack-dark-ink-theater';
+  const isDark = activeSkinId !== 'pack-female-modern-orthodox-premium';
 
   const [parallelN, setParallelN] = useState(3);
   const [polisherUid, setPolisherUid] = useState<string>(
