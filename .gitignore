@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+.vite/
+*.local
+.env
+.env.*
+!.env.example
+sbom.json
+playwright-report/
+test-results/
+.DS_Store
+Thumbs.db
