@@ -63,7 +63,9 @@ export const NarrativeStudioView: React.FC = () => {
     pickCandidateInPool,
     assistantMarket,
     markGoldenStep,
+    activeSkinId,
   } = useStudio();
+  const isDark = activeSkinId === 'pack-dark-ink-theater';
 
   const [parallelN, setParallelN] = useState(3);
   const [polisherUid, setPolisherUid] = useState<string>(
@@ -109,28 +111,40 @@ export const NarrativeStudioView: React.FC = () => {
           position: n.position,
           data: {
             label: (
-              <div style={{ textAlign: 'left', minWidth: 180 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, opacity: 0.8, marginBottom: 3 }}>
-                  <span>{NODE_KIND_LABEL[n.kind]}</span>
-                  <span style={{ color: CANON_COLORS[n.canonLevel], fontWeight: 700 }}>{n.canonLevel}</span>
+              <div style={{ textAlign: 'left', minWidth: 185 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, opacity: 0.9, marginBottom: 4 }}>
+                  <span style={{ color: isDark ? '#d4a65a' : '#6a5f53', fontWeight: 600 }}>{NODE_KIND_LABEL[n.kind]}</span>
+                  <span style={{ color: isDark ? '#7fd6be' : CANON_COLORS[n.canonLevel], fontWeight: 700 }}>{n.canonLevel}</span>
                 </div>
-                <div style={{ fontWeight: 700, fontSize: 12, lineHeight: 1.35 }}>{n.title}</div>
-                <div style={{ fontSize: 10, color: '#6a5f53', marginTop: 3 }}>{n.storyTimeLabel}</div>
+                <div style={{ fontWeight: 700, fontSize: 12.5, lineHeight: 1.38, color: isDark ? '#f6f0e4' : '#241e19' }}>{n.title}</div>
+                <div style={{ fontSize: 10, color: isDark ? '#a99f8f' : '#6a5f53', marginTop: 4 }}>{n.storyTimeLabel}</div>
               </div>
             ),
           },
           style: {
-            background: isSelected ? '#fffdf8' : '#f7f2e8',
-            border: `${isSelected ? 2 : 1}px solid ${isSelected ? '#b33b2c' : CANON_COLORS[n.canonLevel]}`,
-            borderRadius: 10,
-            padding: '8px 10px',
-            boxShadow: isSelected ? '0 8px 20px rgba(179,59,44,0.18)' : '0 3px 10px rgba(0,0,0,0.06)',
-            color: '#241e19',
-            width: 215,
+            background: isDark
+              ? isSelected
+                ? 'linear-gradient(145deg, #272b3a 0%, #1a1d28 100%)'
+                : 'linear-gradient(145deg, #1b1e29 0%, #13151e 100%)'
+              : isSelected
+                ? '#fffdf8'
+                : '#f7f2e8',
+            border: `${isSelected ? 2 : 1.5}px solid ${isSelected ? '#de5b4a' : isDark ? 'rgba(212, 166, 90, 0.55)' : CANON_COLORS[n.canonLevel]}`,
+            borderRadius: 11,
+            padding: '9px 11px',
+            boxShadow: isSelected
+              ? isDark
+                ? '0 10px 26px rgba(222, 91, 74, 0.28), 0 0 0 1px rgba(222, 91, 74, 0.4)'
+                : '0 8px 20px rgba(179,59,44,0.18)'
+              : isDark
+                ? '0 6px 18px rgba(0, 0, 0, 0.45)'
+                : '0 3px 10px rgba(0,0,0,0.06)',
+            color: isDark ? '#f6f0e4' : '#241e19',
+            width: 222,
           },
         };
       }),
-    [project.narrativeGraph.nodes, activeNode?.uid],
+    [project.narrativeGraph.nodes, activeNode?.uid, isDark],
   );
 
   const flowEdges: FlowEdge[] = useMemo(
@@ -140,11 +154,14 @@ export const NarrativeStudioView: React.FC = () => {
         source: e.from,
         target: e.to,
         label: e.label,
-        animated: e.canonLevel !== 'canonical',
-        style: { stroke: CANON_COLORS[e.canonLevel], strokeWidth: 2 },
-        labelStyle: { fontSize: 11, fill: '#4f453a', fontWeight: 600 },
+        animated: e.canonLevel !== 'canonical' || isDark,
+        style: { stroke: isDark ? '#d4a65a' : CANON_COLORS[e.canonLevel], strokeWidth: 2 },
+        labelStyle: { fontSize: 11, fill: isDark ? '#f2e6cf' : '#4f453a', fontWeight: 600 },
+        labelBgStyle: { fill: isDark ? '#181b25' : '#fbf8f2', fillOpacity: 0.92, stroke: isDark ? 'rgba(212,166,90,0.35)' : '#dfd5c3' },
+        labelBgPadding: [6, 3] as [number, number],
+        labelBgBorderRadius: 6,
       })),
-    [project.narrativeGraph.edges],
+    [project.narrativeGraph.edges, isDark],
   );
 
   const handleAddNode = (kind: NarrativeNodeKind) => {
@@ -294,17 +311,26 @@ export const NarrativeStudioView: React.FC = () => {
       </div>
 
       {/* Interactive ReactFlow Graph Canvas */}
-      <PaperCard tilt={false} padding={0} style={{ height: 340, overflow: 'hidden', position: 'relative' }}>
-        <ReactFlow
-          nodes={flowNodes}
-          edges={flowEdges}
-          fitView
-          onNodeClick={(_, n) => setSelectedUid(n.id as UID)}
-        >
-          <Background gap={20} color="#d6cab4" />
-          <Controls />
-          <MiniMap nodeStrokeWidth={3} zoomable pannable />
-        </ReactFlow>
+      <PaperCard tilt={false} padding={0} style={{ height: 370, overflow: 'hidden', position: 'relative' }}>
+        <div style={{ width: '100%', height: 370, background: isDark ? '#0e1017' : '#f7f2e8' }}>
+          <ReactFlow
+            nodes={flowNodes}
+            edges={flowEdges}
+            fitView
+            onNodeClick={(_, n) => setSelectedUid(n.id as UID)}
+          >
+            <Background gap={22} color={isDark ? 'rgba(212, 166, 90, 0.22)' : '#cfc2ab'} />
+            <Controls />
+            <MiniMap
+              nodeStrokeWidth={3}
+              nodeColor={isDark ? '#d4a65a' : '#a5793a'}
+              maskColor={isDark ? 'rgba(10, 12, 18, 0.72)' : 'rgba(245, 240, 229, 0.65)'}
+              style={{ background: isDark ? '#141722' : '#fbf8f2', border: '1px solid var(--ip-border-strong)' }}
+              zoomable
+              pannable
+            />
+          </ReactFlow>
+        </div>
         {diagnostics.length > 0 && (
           <div
             style={{
@@ -312,20 +338,23 @@ export const NarrativeStudioView: React.FC = () => {
               top: 10,
               right: 10,
               maxWidth: 320,
-              background: 'rgba(251,248,242,0.94)',
+              background: isDark ? 'rgba(24, 27, 37, 0.94)' : 'rgba(251, 248, 242, 0.95)',
+              color: 'var(--ip-text-primary)',
               border: '1px solid var(--ip-border-strong)',
-              borderRadius: 8,
-              padding: '8px 10px',
+              borderRadius: 10,
+              padding: '9px 12px',
               fontSize: 11,
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.24)',
+              backdropFilter: 'blur(8px)',
               zIndex: 5,
             }}
           >
-            <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+            <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4, color: 'var(--ip-accent-brass)' }}>
               <AlertTriangle size={13} style={{ color: 'var(--ip-accent-brass)' }} />
               结构程序性校验（0 Token · {diagnostics.length} 条提示）
             </div>
             {diagnostics.slice(0, 3).map((d, idx) => (
-              <div key={idx} style={{ color: 'var(--ip-text-secondary)', marginTop: 2 }}>
+              <div key={idx} style={{ color: 'var(--ip-text-secondary)', marginTop: 2, lineHeight: 1.45 }}>
                 • {d.message}
               </div>
             ))}

@@ -123,7 +123,7 @@ export const PaperCard: React.FC<PaperCardProps> = ({
         </>
       )}
 
-      <div style={{ position: 'relative', zIndex: 1 }}>{children}</div>
+      <div style={{ position: 'relative', zIndex: 1, height: '100%' }}>{children}</div>
     </div>
   );
 };

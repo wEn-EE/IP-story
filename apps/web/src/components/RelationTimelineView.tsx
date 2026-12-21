@@ -7,7 +7,8 @@ import { PaperCard, UidChip } from '@ip-hua/ui';
 import { useStudio } from '../state/studio-store.js';
 
 export const RelationTimelineView: React.FC = () => {
-  const { project, jumpToUid, updateProject } = useStudio();
+  const { project, jumpToUid, updateProject, activeSkinId } = useStudio();
+  const isDark = activeSkinId === 'pack-dark-ink-theater';
 
   const [fromUid, setFromUid] = useState<string>(project.personas[0]?.uid ?? '');
   const [toUid, setToUid] = useState<string>(project.personas[1]?.uid ?? '');
@@ -131,8 +132,16 @@ export const RelationTimelineView: React.FC = () => {
                     strokeWidth={Math.max(1.5, Math.abs(rel.intensity) / 3)}
                     strokeDasharray={rel.secret ? '6 4' : undefined}
                   />
-                  <rect x={mx - 54} y={my - 11} width={108} height={20} rx={6} fill="#fbf8f2" stroke="#d5c6ad" />
-                  <text x={mx} y={my + 3} textAnchor="middle" fontSize="10" fill="#3c3329">
+                  <rect
+                    x={mx - 58}
+                    y={my - 11}
+                    width={116}
+                    height={20}
+                    rx={6}
+                    fill={isDark ? '#1a1e2a' : '#fbf8f2'}
+                    stroke={isDark ? 'rgba(212,166,90,0.45)' : '#d5c6ad'}
+                  />
+                  <text x={mx} y={my + 3} textAnchor="middle" fontSize="10" fill={isDark ? '#efe6d5' : '#3c3329'}>
                     {rel.secret ? '🔒 ' : ''}
                     {rel.relationType.slice(0, 9)}
                   </text>
@@ -141,11 +150,18 @@ export const RelationTimelineView: React.FC = () => {
             })}
             {nodePositions.map(({ persona, x, y }) => (
               <g key={persona.uid} style={{ cursor: 'pointer' }} onClick={() => jumpToUid(persona.uid)}>
-                <circle cx={x} cy={y} r={30} fill="#fbf8f2" stroke="#a5793a" strokeWidth={2.5} />
-                <text x={x} y={y - 2} textAnchor="middle" fontSize="13" fontWeight="700" fill="#241e19">
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={32}
+                  fill={isDark ? '#1e2230' : '#fbf8f2'}
+                  stroke={isDark ? '#d4a65a' : '#a5793a'}
+                  strokeWidth={2.5}
+                />
+                <text x={x} y={y - 2} textAnchor="middle" fontSize="13" fontWeight="700" fill={isDark ? '#f8f1e4' : '#241e19'}>
                   {persona.deep.identity.name}
                 </text>
-                <text x={x} y={y + 13} textAnchor="middle" fontSize="9" fill="#7a6f62">
+                <text x={x} y={y + 13} textAnchor="middle" fontSize="9" fill={isDark ? '#b5a996' : '#7a6f62'}>
                   {persona.deep.identity.role.slice(0, 5)}
                 </text>
               </g>
