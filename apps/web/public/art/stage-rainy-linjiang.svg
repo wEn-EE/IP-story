@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <linearGradient id="skyRain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d1018"/>
+      <stop offset="55%" stop-color="#192130"/>
+      <stop offset="100%" stop-color="#12141c"/>
+    </linearGradient>
+    <radialGradient id="lanternWarm" cx="30%" cy="62%" r="36%">
+      <stop offset="0%" stop-color="#f5b85b" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#b33b2c" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#12141c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="skylineGlow" cx="76%" cy="46%" r="38%">
+      <stop offset="0%" stop-color="#4e8ca8" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0d1018" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#skyRain)"/>
+  <rect width="1200" height="675" fill="url(#lanternWarm)"/>
+  <rect width="1200" height="675" fill="url(#skylineGlow)"/>
+
+  <!-- Distant modern riverfront towers -->
+  <g fill="#151b28" opacity="0.88">
+    <rect x="760" y="160" width="56" height="300"/>
+    <rect x="830" y="120" width="68" height="340"/>
+    <rect x="915" y="190" width="52" height="270"/>
+    <rect x="985" y="140" width="76" height="320"/>
+    <rect x="1080" y="210" width="64" height="250"/>
+  </g>
+  <!-- Lit tower windows -->
+  <g fill="#e8c37c" opacity="0.45">
+    <rect x="845" y="150" width="38" height="4"/>
+    <rect x="845" y="168" width="38" height="4"/>
+    <rect x="1000" y="175" width="44" height="4"/>
+    <rect x="1000" y="198" width="44" height="4"/>
+    <rect x="774" y="210" width="28" height="4"/>
+  </g>
+
+  <!-- Old Jiangnan Bookstore & Republic Arcade Silhouette -->
+  <path d="M0 675 L0 260 L110 215 L240 245 L390 210 L515 268 L515 675 Z" fill="#131218"/>
+  <path d="M90 215 Q240 175 405 210 L435 235 L60 235 Z" fill="#1d1a20" stroke="#a5793a" stroke-opacity="0.4" stroke-width="1.5"/>
+  <!-- Glowing warm bookstore doorway & hanging red-brass lantern -->
+  <rect x="276" y="340" width="118" height="175" rx="6" fill="#f3c575" opacity="0.32"/>
+  <rect x="292" y="356" width="86" height="145" rx="4" fill="#ffe1a3" opacity="0.48"/>
+  <ellipse cx="428" cy="316" rx="18" ry="26" fill="#c94331" stroke="#f5d18c" stroke-width="1.5"/>
+  <ellipse cx="428" cy="316" rx="46" ry="46" fill="#f5a84b" opacity="0.18"/>
+
+  <!-- Wet cobblestone riverfront reflections -->
+  <rect x="0" y="515" width="1200" height="160" fill="#0d1016" opacity="0.88"/>
+  <g opacity="0.35">
+    <ellipse cx="335" cy="585" rx="90" ry="12" fill="#f2b85c"/>
+    <ellipse cx="428" cy="610" rx="52" ry="8" fill="#d94f3a"/>
+    <ellipse cx="865" cy="575" rx="110" ry="10" fill="#5e9eb8"/>
+    <ellipse cx="1020" cy="605" rx="86" ry="8" fill="#e6bd74"/>
+  </g>
+
+  <!-- Diagonal rain mist lines -->
+  <g stroke="#dce5ec" stroke-opacity="0.16" stroke-width="1.2">
+    <line x1="180" y1="40" x2="110" y2="340"/>
+    <line x1="360" y1="20" x2="290" y2="310"/>
+    <line x1="620" y1="50" x2="550" y2="360"/>
+    <line x1="880" y1="30" x2="810" y2="340"/>
+    <line x1="1080" y1="60" x2="1010" y2="370"/>
+  </g>
+</svg>

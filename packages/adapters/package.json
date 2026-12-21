@@ -1,0 +1,27 @@
+{
+  "name": "@ip-hua/adapters",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ip-hua/contracts": "workspace:*",
+    "@ip-hua/core": "workspace:*",
+    "dompurify": "^3.2.4",
+    "elkjs": "^0.12.2",
+    "idb": "^8.0.2",
+    "inkjs": "^2.4.0",
+    "jszip": "^3.10.1",
+    "minisearch": "^7.1.2",
+    "papaparse": "^5.5.2",
+    "pinyin-pro": "^3.26.0"
+  },
+  "devDependencies": {
+    "@types/dompurify": "^3.2.0",
+    "@types/papaparse": "^5.3.15"
+  }
+}

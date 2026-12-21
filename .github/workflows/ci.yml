@@ -1,0 +1,30 @@
+name: CI Gates (IP化 / 创世新作)
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Unit & Contract & Isolation Tests
+        run: pnpm test
+      - name: License Scan & SBOM & MPL/EPL Isolation
+        run: pnpm license-scan
+      - name: Anti-Frankenstein Boundary Check
+        run: pnpm check-boundaries
+      - name: Build Player & Web
+        run: pnpm build

@@ -1,0 +1,284 @@
+@import '@xyflow/react/dist/style.css';
+
+:root {
+  --ip-bg-canvas: #f5f0e5;
+  --ip-bg-rail: #ece4d4;
+  --ip-bg-surface: #fbf8f2;
+  --ip-bg-surface-raised: #fffdf8;
+  --ip-stage-bg: #0e1015;
+  --ip-stage-surface: #171a22;
+  --ip-stage-border: rgba(212, 166, 90, 0.2);
+  --ip-text-primary: #241e19;
+  --ip-text-secondary: #584e43;
+  --ip-text-muted: #7a6f62;
+  --ip-accent-brass: #a5793a;
+  --ip-accent-cinnabar: #b33b2c;
+  --ip-accent-jade: #2c6b5b;
+  --ip-border-subtle: #dfd5c3;
+  --ip-border-strong: #c7b89e;
+  --ip-shadow-card: 0 2px 8px rgba(36, 30, 25, 0.06), 0 12px 28px rgba(36, 30, 25, 0.08);
+  --ip-shadow-card-hover: 0 8px 20px rgba(36, 30, 25, 0.1), 0 22px 44px rgba(165, 121, 58, 0.16);
+  --ip-font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  --ip-font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --ip-font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--ip-bg-canvas);
+  color: var(--ip-text-primary);
+  font-family: var(--ip-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 纸上造物微光纹理背景 + 深墨剧场星辉纵深 */
+.ip-workbench-bg {
+  background-color: var(--ip-bg-canvas);
+  background-image:
+    radial-gradient(ellipse 68% 45% at 18% 8%, rgba(212, 166, 90, 0.12), transparent 60%),
+    radial-gradient(ellipse 52% 45% at 86% 85%, rgba(179, 59, 44, 0.08), transparent 58%),
+    repeating-linear-gradient(0deg, rgba(36, 30, 25, 0.012) 0px, rgba(36, 30, 25, 0.012) 1px, transparent 1px, transparent 28px);
+}
+
+body[data-ip-mode="dark"] .ip-workbench-bg {
+  background-image:
+    radial-gradient(ellipse 65% 48% at 22% 0%, rgba(212, 166, 90, 0.14), transparent 58%),
+    radial-gradient(ellipse 55% 45% at 88% 92%, rgba(222, 91, 74, 0.11), transparent 60%),
+    radial-gradient(ellipse 40% 35% at 50% 45%, rgba(76, 166, 141, 0.06), transparent 65%);
+}
+
+/* 玄铁青岚（东方玄幻）专属灵玉青辉与熔金锻火氛围 */
+body[data-ip-skin="pack-male-eastern-xuanhuan"] .ip-workbench-bg {
+  background-image:
+    radial-gradient(ellipse 70% 50% at 16% 5%, rgba(56, 199, 163, 0.18), transparent 60%),
+    radial-gradient(ellipse 58% 48% at 86% 88%, rgba(232, 93, 53, 0.16), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 52% 40%, rgba(234, 185, 88, 0.08), transparent 65%);
+}
+
+body[data-ip-skin="pack-male-eastern-xuanhuan"] {
+  --semi-color-bg-0: #0f181b;
+  --semi-color-bg-1: #142126;
+  --semi-color-bg-2: #19292f;
+  --semi-color-bg-3: #20343b;
+  --semi-color-text-0: #eaf5f1;
+  --semi-color-text-1: #c2dad3;
+  --semi-color-text-2: #88aba2;
+  --semi-color-border: rgba(56, 199, 163, 0.22);
+}
+
+/* Semi Design 深色舞台原生变量联动 */
+body[data-ip-mode="dark"] {
+  --semi-color-bg-0: #0e0f13;
+  --semi-color-bg-1: #14161c;
+  --semi-color-bg-2: #1a1d24;
+  --semi-color-bg-3: #222630;
+  --semi-color-text-0: #efe9dd;
+  --semi-color-text-1: #d4cab9;
+  --semi-color-text-2: #a99f8f;
+  --semi-color-border: rgba(255, 255, 255, 0.12);
+}
+
+body[data-ip-mode="dark"] .semi-tag-white-light {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #efe9dd !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+body[data-ip-mode="dark"] .semi-tag-amber-light {
+  background-color: rgba(212, 166, 90, 0.2) !important;
+  color: #f3d293 !important;
+}
+
+body[data-ip-mode="dark"] .semi-tag-green-light {
+  background-color: rgba(76, 166, 141, 0.22) !important;
+  color: #8ee0c8 !important;
+}
+
+body[data-ip-mode="dark"] .semi-tag-red-light {
+  background-color: rgba(222, 91, 74, 0.24) !important;
+  color: #ffb0a5 !important;
+}
+
+.ip-paper-card {
+  min-width: 0;
+}
+
+/* 古铜鎏金角饰（收藏级角色卡 / 世界树主舞台） */
+.ip-corner-ornament {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 3;
+  border-color: rgba(212, 166, 90, 0.65);
+  border-style: solid;
+  border-width: 0;
+}
+.ip-corner-tl { top: 6px; left: 6px; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 3px; }
+.ip-corner-tr { top: 6px; right: 6px; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 3px; }
+.ip-corner-bl { bottom: 6px; left: 6px; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 3px; }
+.ip-corner-br { bottom: 6px; right: 6px; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 3px; }
+
+/* 炫酷微动效（地图季风流线 / POI黄铜脉冲 / 世界树金脉 / 朱砂印章） */
+@keyframes ip-monsoon-dash {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes ip-beacon-pulse {
+  0% { transform: scale(1); opacity: 0.72; }
+  70% { transform: scale(2.15); opacity: 0; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+
+@keyframes ip-vein-glow {
+  0%, 100% { opacity: 0.55; filter: drop-shadow(0 0 4px rgba(212, 166, 90, 0.35)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 11px rgba(212, 166, 90, 0.75)); }
+}
+
+@keyframes ip-float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.ip-monsoon-flow {
+  animation: ip-monsoon-dash 2.2s linear infinite;
+}
+
+.ip-beacon-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ip-beacon-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.ip-vein-pulse {
+  animation: ip-vein-glow 3.6s ease-in-out infinite;
+}
+
+.ip-float-badge {
+  animation: ip-float-slow 4s ease-in-out infinite;
+}
+
+/* 角色立绘舞台光晕 + 悬浮缩放 */
+.ip-portrait-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #12141b;
+}
+
+.ip-portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  display: block;
+}
+
+.ip-paper-card:hover .ip-portrait-frame img {
+  transform: scale(1.045);
+}
+
+.ip-serif {
+  font-family: var(--ip-font-serif);
+}
+
+.ip-mono {
+  font-family: var(--ip-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ip-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ip-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ip-nav-item:hover {
+  background: rgba(165, 121, 58, 0.11);
+  color: var(--ip-text-primary);
+  transform: translateX(2px);
+}
+
+.ip-nav-item.active {
+  background: var(--ip-bg-surface-raised);
+  color: var(--ip-accent-cinnabar);
+  border-color: var(--ip-accent-brass);
+  box-shadow: 0 4px 14px rgba(165, 121, 58, 0.16);
+  font-weight: 700;
+}
+
+/* 朱砂印章样式 */
+.ip-wax-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 9px;
+  border-radius: 4px;
+  border: 1.5px solid #c94433;
+  background: linear-gradient(145deg, #b93c2c 0%, #8f2619 100%);
+  color: #fdf6ec;
+  font-family: var(--ip-font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 8px rgba(179, 59, 44, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.ip-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ip-scroll::-webkit-scrollbar-thumb {
+  background: var(--ip-border-strong);
+  border-radius: 99px;
+}
+
+.react-flow__node {
+  font-family: var(--ip-font-sans);
+}
+
+body[data-ip-mode="dark"] .react-flow__controls {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(212, 166, 90, 0.3);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+body[data-ip-mode="dark"] .react-flow__controls-button {
+  background: #181c28 !important;
+  color: #efe9dd !important;
+  fill: #efe9dd !important;
+  border-bottom: 1px solid rgba(212, 166, 90, 0.2) !important;
+}
+
+body[data-ip-mode="dark"] .react-flow__controls-button:hover {
+  background: #252b3d !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ip-paper-card, .ip-monsoon-flow, .ip-beacon-ring, .ip-vein-pulse, .ip-float-badge {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@ip-hua/web",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite --port 5173",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@douyinfe/semi-ui": "^2.105.2",
+    "@ip-hua/adapters": "workspace:*",
+    "@ip-hua/contracts": "workspace:*",
+    "@ip-hua/core": "workspace:*",
+    "@ip-hua/design-tokens": "workspace:*",
+    "@ip-hua/ui": "workspace:*",
+    "@xyflow/react": "^12.4.4",
+    "lucide-react": "^0.475.0",
+    "motion": "^12.4.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^2.15.1",
+    "vis-data": "^7.1.9",
+    "vis-timeline": "^7.7.3"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.1.0"
+  }
+}
