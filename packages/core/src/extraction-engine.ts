@@ -177,14 +177,25 @@ export async function extractPersonaFromText(params: {
     });
   };
 
-  const nameMatch = text.match(/(?:姓名|名字|名叫|叫作|主角|角色)[：:\s]*([\u4e00-\u9fa5A-Za-z·]{2,8})/);
-  if (nameMatch) pushCand('deep.identity.name', '角色姓名', nameMatch[1], 0.92, nameMatch[0]);
+  // Eval D5: 支持古典「叫做“孙悟空”/赐名/法名」+「角色名叫陆燃」不吞前缀
+  const nameMatch = text.match(
+    /(?:角色名叫|主角名叫|姓名[是为]?|名字[是为]?|名叫|叫做|叫作|赐名|法名|自号|主角[是为]?|角色[是为]?)[：:\s“「"‘]*([\u4e00-\u9fa5A-Za-z·]{2,8})[”」"’]?/,
+  );
+  if (nameMatch) {
+    const cleanName = nameMatch[1].replace(/^(?:名叫|叫做|叫作|名为)/, '').trim();
+    if (cleanName.length >= 2) pushCand('deep.identity.name', '角色姓名', cleanName, 0.93, nameMatch[0]);
+  }
 
   const ageMatch = text.match(/(\d{1,3})\s*岁/);
   if (ageMatch) pushCand('deep.identity.age', '年龄', `${ageMatch[1]}岁`, 0.95, ageMatch[0]);
 
-  const occMatch = text.match(/(?:职业|身份|是个|是一名|身为)[：:\s]*([\u4e00-\u9fa5]{2,12})/);
-  if (occMatch) pushCand('deep.identity.occupation', '职业/身份', occMatch[1], 0.88, occMatch[0]);
+  const occMatch = text.match(/(?:职业|身份|是个|是一名|身为)[：:\s]*(?:是|为)?([\u4e00-\u9fa5]{2,12})/);
+  if (occMatch) {
+    const cleanOcc = occMatch[1].replace(/^(?:一名|一个|是|为)/, '').replace(/的$/, '').trim();
+    if (cleanOcc.length >= 2 && !/天地生成/.test(cleanOcc)) {
+      pushCand('deep.identity.occupation', '职业/身份', cleanOcc, 0.88, occMatch[0]);
+    }
+  }
 
   const mbtiMatch = text.match(MBTI_REGEX);
   if (mbtiMatch) pushCand('expressive.mbti', 'MBTI', mbtiMatch[1].toUpperCase(), 0.96, mbtiMatch[0]);
@@ -216,13 +227,13 @@ export async function extractPersonaFromText(params: {
     pushCand('deep.emotion.current', '当前情绪状态', 'calm', 0.86, m);
   }
 
-  const traumaMatch = text.match(/(?:创伤|阴影|失去|背叛|童年|当年)[^。！？\n]{2,40}/);
+  const traumaMatch = text.match(/(?:创伤|阴影|失去|背叛|童年|当年)[^，,。！？；\n]{2,34}/);
   if (traumaMatch) pushCand('deep.trauma', '核心创伤', traumaMatch[0].trim(), 0.86, traumaMatch[0]);
 
-  const motivMatch = text.match(/(?:为了|想要|执念|目的|目标|渴望)[^。！？\n]{2,36}/);
+  const motivMatch = text.match(/(?:为了|想要|执念|目的|目标|渴望)[^，,。！？；\n]{2,32}/);
   if (motivMatch) pushCand('deep.motivation', '核心动机', motivMatch[0].trim(), 0.88, motivMatch[0]);
 
-  const speechMatch = text.match(/(?:说话|口吻|语气|语调)[^。！？\n]{2,28}/);
+  const speechMatch = text.match(/(?:说话|口吻|语气|语调)[^，,。！？；\n]{2,26}/);
   if (speechMatch) pushCand('deep.speechStyle', '语言风格', speechMatch[0].trim(), 0.85, speechMatch[0]);
 
   let usedLlm = false;
@@ -646,7 +657,7 @@ export function decomposeNovelToWorldTree(options: DecomposeNovelOptions): Novel
     maxChapters = 30,
   } = options;
 
-  const trimmed = rawText.trim();
+  const trimmed = rawText.replace(/\r\n?/g, '\n').trim();
   const chapters = splitIntoChapters(trimmed, maxChapters);
   const effectiveChapters: ParsedChapter[] =
     chapters.length > 0

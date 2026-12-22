@@ -14,3 +14,6 @@ export * from './commerce-engine.js';
 export * from './mount-system.js';
 export * from './project-templates.js';
 export * from './capsule-host.js';
+export * from './screenplay-engine.js';
+export * from './solvability-solver.js';
+export * from './ui-profiles.js';

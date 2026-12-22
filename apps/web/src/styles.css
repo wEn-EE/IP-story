@@ -282,3 +282,27 @@ body[data-ip-mode="dark"] .react-flow__controls-button:hover {
     transform: none !important;
   }
 }
+
+/* D73 L1 动效分级控制：lite 去除廉价循环漂浮，off 全局静默 */
+body[data-ip-anim="lite"] .ip-float-badge,
+body[data-ip-anim="lite"] .ip-vein-pulse {
+  animation: none !important;
+}
+
+body[data-ip-anim="off"] *,
+body[data-ip-anim="off"] *::before,
+body[data-ip-anim="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* D73 L1 密度微调 */
+body[data-ip-density="compact"] .ip-nav-item {
+  padding: 6px 9px;
+  font-size: 12px;
+}
+
+body[data-ip-density="spacious"] .ip-nav-item {
+  padding: 10px 12px;
+  font-size: 13.5px;
+}

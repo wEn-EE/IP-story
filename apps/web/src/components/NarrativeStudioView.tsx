@@ -18,16 +18,20 @@ import {
   Check,
   Download,
   FileUp,
+  Film,
   Flag,
   GitBranch,
   GitFork,
+  Layers,
   LayoutGrid,
   ListTree,
+  Lock,
   Maximize2,
   Network,
   Plus,
   ScanSearch,
   Scissors,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
@@ -35,9 +39,14 @@ import {
 import type { CanonLevel, NarrativeEdge, NarrativeFormat, NarrativeNode, NarrativeNodeKind, UID } from '@ip-hua/contracts';
 import {
   JOURNEY_TO_THE_WEST_SAMPLE,
+  captureNodeEntitySnapshots,
   createUid,
   decomposeNovelToWorldTree,
+  narrativeGraphToScreenplayIR,
+  runSolvabilitySolver,
   scanAiFlavor,
+  screenplayToFdxXml,
+  screenplayToFountain,
   scrubAiFlavorProcedural,
   validateNarrativeAndTimeline,
 } from '@ip-hua/core';
@@ -89,12 +98,18 @@ const NarrativeStudioInner: React.FC = () => {
     assistantMarket,
     markGoldenStep,
     activeSkinId,
+    engineSlotUids,
+    setEngineSlotUid,
+    offlineTestLock,
+    setOfflineTestLock,
   } = useStudio();
   const isDark = activeSkinId !== 'pack-female-modern-orthodox-premium';
 
   const novelFileRef = useRef<HTMLInputElement>(null);
 
-  const [viewMode, setViewMode] = useState<'graph' | 'outline'>('graph');
+  const [viewMode, setViewMode] = useState<'graph' | 'outline' | 'screenplay'>('graph');
+  const [solverExpanded, setSolverExpanded] = useState(false);
+  const [expandedChainIds, setExpandedChainIds] = useState<Record<string, boolean>>({});
   const [chapterFilter, setChapterFilter] = useState<string>('ALL');
   const [layoutDir, setLayoutDir] = useState<'RIGHT' | 'DOWN'>('RIGHT');
   const [selectedEdgeUid, setSelectedEdgeUid] = useState<UID | null>(null);
@@ -159,6 +174,30 @@ const NarrativeStudioInner: React.FC = () => {
   const diagnostics = useMemo(
     () => validateNarrativeAndTimeline(project.narrativeGraph, project.timeline),
     [project.narrativeGraph, project.timeline],
+  );
+
+  const solvability = useMemo(
+    () =>
+      runSolvabilitySolver({
+        workUid: project.work.uid,
+        graph: project.narrativeGraph,
+        personas: project.personas,
+        loreEntries: project.loreEntries,
+        timeline: project.timeline,
+      }),
+    [project.work.uid, project.narrativeGraph, project.personas, project.loreEntries, project.timeline],
+  );
+
+  const liveScreenplayIR = useMemo(
+    () =>
+      narrativeGraphToScreenplayIR({
+        workUid: project.work.uid,
+        title: project.work.title,
+        graph: project.narrativeGraph,
+        personas: project.personas,
+        pois: project.mapDoc.pois,
+      }),
+    [project.work.uid, project.work.title, project.narrativeGraph, project.personas, project.mapDoc.pois],
   );
 
   const aiFlavorReport = useMemo(() => scanAiFlavor(activeNode?.body ?? ''), [activeNode?.body]);
@@ -557,10 +596,11 @@ const NarrativeStudioInner: React.FC = () => {
         }));
         prev.narrativeGraph.nodes.push(...shiftedNodes);
         prev.narrativeGraph.edges.push(...laidOutGraph.edges);
-        if (activeNode && shiftedNodes[0]) {
+        const anchorUid = activeNode?.uid ?? prev.narrativeGraph.entryNodeUid ?? prev.narrativeGraph.nodes[0]?.uid;
+        if (anchorUid && shiftedNodes[0]) {
           prev.narrativeGraph.edges.push({
             uid: createUid('edge'),
-            from: activeNode.uid,
+            from: anchorUid,
             to: shiftedNodes[0].uid,
             label: `接入拆解篇章：${novelPreview.chapters[0]?.chapterTag ?? '新篇章'}`,
             weight: 1,
@@ -666,6 +706,22 @@ const NarrativeStudioInner: React.FC = () => {
           >
             分回大纲树视图
           </Button>
+          <Button
+            size="small"
+            type={viewMode === 'screenplay' ? 'primary' : 'tertiary'}
+            icon={<Film size={13} />}
+            onClick={() => setViewMode('screenplay')}
+          >
+            标准剧本视图 ({liveScreenplayIR.estimatedPages}页)
+          </Button>
+          <Tag
+            color={solvability.passed ? 'green' : 'red'}
+            style={{ cursor: 'pointer' }}
+            onClick={() => setSolverExpanded((v) => !v)}
+          >
+            <ShieldCheck size={11} style={{ verticalAlign: -1, marginRight: 3 }} />
+            求解器 {solvability.score}/100 ({solvability.reachableNodes}/{solvability.totalNodes}可达)
+          </Tag>
 
           {chapterTags.length > 0 && (
             <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginLeft: 6 }}>
@@ -700,8 +756,140 @@ const NarrativeStudioInner: React.FC = () => {
         </span>
       </div>
 
-      {/* Main Canvas OR Chapter Outline Tree View */}
-      {viewMode === 'graph' ? (
+      {/* Solvability Solver Expandable Report (D69 / §12) */}
+      {solverExpanded && (
+        <PaperCard tilt={false} accent={solvability.passed ? 'jade' : 'cinnabar'} padding={14}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 6 }}>
+            <div style={{ fontWeight: 700, fontSize: 13 }}>
+              零 Token 可解性求解器报告（D69）：可达 {solvability.reachableNodes}/{solvability.totalNodes} 节点 · 结局可达 {solvability.reachableEndingUids.length}/{solvability.endingNodeUids.length} · 证人路径 {solvability.witnessPath.length} 步
+            </div>
+            <Button size="small" onClick={() => setSolverExpanded(false)}>收起</Button>
+          </div>
+          {solvability.issues.length === 0 ? (
+            <div style={{ fontSize: 12, color: 'var(--ip-accent-jade)' }}>✓ 全图拓扑连通、无不可达孤儿、无知识边界矛盾，可直接发布试玩！</div>
+          ) : (
+            <div style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+              {solvability.issues.map((iss, idx) => (
+                <div key={idx} style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <Tag size="small" color={iss.severity === 'error' ? 'red' : iss.severity === 'warning' ? 'amber' : 'blue'}>
+                    {iss.code}
+                  </Tag>
+                  <span>{iss.message}</span>
+                  {iss.nodeUid && <UidChip uid={iss.nodeUid} label="定位节点" onJump={jumpToUid} compact />}
+                </div>
+              ))}
+            </div>
+          )}
+        </PaperCard>
+      )}
+
+      {/* Main Canvas OR Chapter Outline Tree OR Live Standard Screenplay View */}
+      {viewMode === 'screenplay' ? (
+        <PaperCard tilt={false} accent="brass" padding={18}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+            <div>
+              <div className="ip-serif" style={{ fontWeight: 700, fontSize: 16 }}>
+                标准剧本实时视图（ScreenplayIR · 主线 {liveScreenplayIR.elements.filter((e) => e.kind === 'slug').length} 场 + 平行分支 {liveScreenplayIR.altScenes.length} 场 · 约 {liveScreenplayIR.estimatedPages} 页）
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--ip-text-muted)' }}>
+                分支叙事树自动编译为标准电影/短剧剧本格式，未选支线以 ALT 分支场次完整保留（D76）
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <Button
+                size="small"
+                type="primary"
+                icon={<Download size={13} />}
+                onClick={() => {
+                  const blob = new Blob([screenplayToFountain(liveScreenplayIR)], { type: 'text/plain;charset=utf-8' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `${project.work.title}.fountain`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                  Toast.success('已导出标准 Fountain (.fountain) 剧本！');
+                }}
+              >
+                导出 .fountain
+              </Button>
+              <Button
+                size="small"
+                icon={<Download size={13} />}
+                onClick={() => {
+                  const blob = new Blob([screenplayToFdxXml(liveScreenplayIR)], { type: 'application/xml;charset=utf-8' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `${project.work.title}.fdx`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                  Toast.success('已导出 Final Draft (.fdx) 标准剧本！');
+                }}
+              >
+                导出 .fdx
+              </Button>
+            </div>
+          </div>
+          <div
+            className="ip-scroll"
+            style={{
+              maxHeight: 440,
+              overflowY: 'auto',
+              padding: '20px 28px',
+              borderRadius: 10,
+              background: 'var(--ip-bg-surface-raised)',
+              border: '1px solid var(--ip-border-subtle)',
+              fontFamily: 'var(--ip-font-mono)',
+              fontSize: 13,
+              lineHeight: 1.75,
+            }}
+          >
+            {liveScreenplayIR.elements.map((el) => {
+              if (el.kind === 'slug') {
+                return (
+                  <div key={el.id} style={{ fontWeight: 700, marginTop: 16, marginBottom: 6, color: 'var(--ip-accent-cinnabar)', borderBottom: '1px dashed var(--ip-border-subtle)', paddingBottom: 3 }}>
+                    {el.text}
+                  </div>
+                );
+              }
+              if (el.kind === 'character') {
+                return <div key={el.id} style={{ textAlign: 'center', fontWeight: 700, marginTop: 10, color: 'var(--ip-accent-brass)' }}>{el.text}</div>;
+              }
+              if (el.kind === 'paren') {
+                return <div key={el.id} style={{ textAlign: 'center', fontSize: 11, color: 'var(--ip-text-muted)' }}>{el.text}</div>;
+              }
+              if (el.kind === 'dialogue') {
+                return <div key={el.id} style={{ maxWidth: 480, margin: '0 auto 8px', textAlign: 'left' }}>{el.text}</div>;
+              }
+              if (el.kind === 'transition') {
+                return <div key={el.id} style={{ textAlign: 'right', fontWeight: 700, fontSize: 12, color: 'var(--ip-text-muted)', margin: '8px 0' }}>{el.text}</div>;
+              }
+              if (el.kind === 'beat') {
+                return <div key={el.id} style={{ padding: '4px 10px', borderRadius: 6, background: 'rgba(165,121,58,0.12)', fontSize: 11, margin: '6px 0' }}>{el.text}</div>;
+              }
+              return <div key={el.id} style={{ marginBottom: 6 }}>{el.text}</div>;
+            })}
+            {liveScreenplayIR.altScenes.length > 0 && (
+              <div style={{ marginTop: 18, paddingTop: 12, borderTop: '2px solid var(--ip-border-strong)' }}>
+                <div style={{ fontWeight: 700, color: 'var(--ip-accent-jade)', marginBottom: 8 }}>
+                  === 平行分支备选场次 (ALT SCENES · {liveScreenplayIR.altScenes.length} 场) ===
+                </div>
+                {liveScreenplayIR.altScenes.map((alt) => (
+                  <div key={alt.sourceNodeUid} style={{ marginBottom: 12, padding: 10, borderRadius: 8, background: 'var(--ip-bg-surface)', border: '1px dashed var(--ip-border-strong)' }}>
+                    <div style={{ fontWeight: 700, fontSize: 12, color: 'var(--ip-accent-brass)', marginBottom: 4 }}>
+                      [ALT] {alt.branchLabel}
+                    </div>
+                    {alt.elements.slice(0, 6).map((e) => (
+                      <div key={e.id} style={{ fontSize: 12 }}>{e.text}</div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </PaperCard>
+      ) : viewMode === 'graph' ? (
         <PaperCard tilt={false} padding={0} style={{ height: 400, overflow: 'hidden', position: 'relative' }}>
           <div style={{ width: '100%', height: 400, background: isDark ? '#0e1017' : '#f7f2e8' }}>
             <ReactFlow
@@ -1091,6 +1279,65 @@ const NarrativeStudioInner: React.FC = () => {
               </Button>
             </div>
 
+            {/* D70: Node Entity Snapshot Collection */}
+            <div
+              style={{
+                marginBottom: 12,
+                padding: 10,
+                borderRadius: 10,
+                background: 'var(--ip-bg-surface-raised)',
+                border: '1px solid var(--ip-border-subtle)',
+                fontSize: 11,
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, flexWrap: 'wrap', gap: 6 }}>
+                <span style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Layers size={13} style={{ color: 'var(--ip-accent-brass)' }} />
+                  节点独立实体快照集（D70 · {activeNode.entitySnapshots?.length ?? 0} 个实体）
+                </span>
+                <Button
+                  size="small"
+                  onClick={() => {
+                    const snaps = captureNodeEntitySnapshots({
+                      node: activeNode,
+                      personas: project.personas,
+                      loreEntries: project.loreEntries,
+                      factions: project.factions,
+                      mapDoc: project.mapDoc,
+                      previousSnapshots: activeNode.entitySnapshots,
+                    });
+                    updateProject((p) => {
+                      const nd = p.narrativeGraph.nodes.find((x) => x.uid === activeNode.uid);
+                      if (nd) nd.entitySnapshots = snaps;
+                      return p;
+                    }, `采集节点实体快照集（${snaps.length} 实体）`);
+                    Toast.success(`已为「${activeNode.title}」采集 ${snaps.length} 份独立实体快照`);
+                  }}
+                >
+                  刷新实体快照
+                </Button>
+              </div>
+              {activeNode.entitySnapshots && activeNode.entitySnapshots.length > 0 ? (
+                <div style={{ display: 'grid', gap: 4 }}>
+                  {activeNode.entitySnapshots.map((sn) => (
+                    <div key={sn.uid} style={{ display: 'flex', justifyContent: 'space-between', gap: 6, padding: '4px 7px', borderRadius: 6, background: 'var(--ip-bg-surface)' }}>
+                      <span>
+                        <Tag size="small" color={sn.kind === 'character' ? 'amber' : sn.kind === 'place' ? 'green' : 'blue'}>{sn.kind}</Tag>{' '}
+                        <b>{sn.entityName}</b> · {sn.stateSummary}
+                      </span>
+                      <span className="ip-mono" style={{ color: 'var(--ip-text-muted)' }}>
+                        {sn.deltaNotes.join(' / ')}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ color: 'var(--ip-text-muted)' }}>
+                  点击「刷新实体快照」或在右侧生成/拍板分支时自动记录本节点全部相关人物、地点、事物与势力的独立快照。
+                </div>
+              )}
+            </div>
+
             {/* 确定性 AI 味扫描面板（零 Token，带行号与建议 D56） */}
             <div
               style={{
@@ -1215,12 +1462,11 @@ const NarrativeStudioInner: React.FC = () => {
               </div>
             )}
 
+            {/* D72 Four-Engine Slot Mounting + D77 Offline Deduction Lock */}
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: '130px 1fr auto',
-                gap: 10,
-                alignItems: 'center',
+                gap: 8,
                 padding: 10,
                 borderRadius: 10,
                 background: 'var(--ip-bg-surface-raised)',
@@ -1228,20 +1474,54 @@ const NarrativeStudioInner: React.FC = () => {
                 marginBottom: 14,
               }}
             >
-              <div>
-                <div style={{ fontSize: 11, color: 'var(--ip-text-muted)' }}>平行稿数 N = {parallelN}</div>
-                <Slider min={1} max={5} step={1} value={parallelN} onChange={(v) => setParallelN(Number(v))} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, fontSize: 11 }}>
+                <span style={{ fontWeight: 700, color: 'var(--ip-accent-brass)' }}>
+                  D72 四引擎助手挂载槽（挂载即替换该引擎风格/策略）
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Lock size={11} style={{ color: offlineTestLock ? 'var(--ip-accent-cinnabar)' : 'var(--ip-text-muted)' }} />
+                  独立推演禁搜锁（D77 测二）
+                  <Switch size="small" checked={offlineTestLock} onChange={setOfflineTestLock} />
+                </span>
               </div>
-              <Select
-                size="small"
-                value={polisherUid}
-                onChange={(v) => setPolisherUid(String(v))}
-                optionList={polisherOptions}
-                placeholder="选择润色助手"
-              />
-              <Button type="primary" theme="solid" icon={<Sparkles size={15} />} loading={generating} onClick={handleGenerate}>
-                生成平行 {parallelN} 稿
-              </Button>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 6 }}>
+                {(
+                  [
+                    ['persona', '①人物槽'],
+                    ['narrative', '②叙事槽'],
+                    ['worldview', '③世界观槽'],
+                    ['polish', '④文笔槽'],
+                  ] as const
+                ).map(([slotKey, label]) => (
+                  <Select
+                    key={slotKey}
+                    size="small"
+                    placeholder={label}
+                    value={engineSlotUids[slotKey] ?? ''}
+                    onChange={(v) => {
+                      const val = v ? (String(v) as UID) : undefined;
+                      setEngineSlotUid(slotKey, val);
+                      if (slotKey === 'polish') setPolisherUid(val ?? '');
+                    }}
+                    optionList={[
+                      { label: `${label}：默认内置`, value: '' },
+                      ...polisherOptions,
+                    ]}
+                  />
+                ))}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr auto', gap: 10, alignItems: 'center' }}>
+                <div>
+                  <div style={{ fontSize: 11, color: 'var(--ip-text-muted)' }}>平行分支数 N = {parallelN}</div>
+                  <Slider min={1} max={5} step={1} value={parallelN} onChange={(v) => setParallelN(Number(v))} />
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--ip-text-muted)' }}>
+                  体量标尺：300–2500 字/支 · 多轮变化链 + 实体快照差分
+                </div>
+                <Button type="primary" theme="solid" icon={<Sparkles size={15} />} loading={generating} onClick={handleGenerate}>
+                  生成平行 {parallelN} 支
+                </Button>
+              </div>
             </div>
 
             {!latestPool ? (
@@ -1278,7 +1558,15 @@ const NarrativeStudioInner: React.FC = () => {
                           {isPicked && <span className="ip-wax-seal">已拍板</span>}
                           <span>{cand.title}</span>
                         </div>
-                        <div style={{ display: 'flex', gap: 6 }}>
+                        <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                          {cand.wordCount !== undefined && (
+                            <Tag size="small" color={cand.lenCheck ? 'green' : 'amber'}>
+                              {cand.wordCount}字{cand.lenCheck ? ' ✓' : ''}
+                            </Tag>
+                          )}
+                          {cand.changeChain && (
+                            <Tag size="small" color="blue">{cand.changeChain.genre}</Tag>
+                          )}
                           <Tag size="small" color={cand.worldCheckPassed ? 'green' : 'red'}>
                             世界观{cand.worldCheckPassed ? '通过' : '告警'}
                           </Tag>
@@ -1292,9 +1580,43 @@ const NarrativeStudioInner: React.FC = () => {
                       <TextArea
                         className="ip-serif"
                         value={draftVal}
-                        autosize={{ minRows: 3, maxRows: 8 }}
+                        autosize={{ minRows: 4, maxRows: 10 }}
                         onChange={(v) => setEditingDraftText((prev) => ({ ...prev, [cand.id]: v }))}
                       />
+
+                      {/* Collapsible ChangeChain Dual-Track Trace (Inner Monologue + Overt + StateEffects) */}
+                      {cand.changeChain && cand.changeChain.beats.length > 0 && (
+                        <div style={{ marginTop: 6 }}>
+                          <Button
+                            size="small"
+                            theme="borderless"
+                            onClick={() =>
+                              setExpandedChainIds((prev) => ({ ...prev, [cand.id]: !prev[cand.id] }))
+                            }
+                          >
+                            {expandedChainIds[cand.id]
+                              ? '▾ 收起多轮实体变化链（ChangeChain）'
+                              : `▸ 展开多轮实体变化链（${cand.changeChain.beats.length} 拍 · 含内心独白与快照差分）`}
+                          </Button>
+                          {expandedChainIds[cand.id] && (
+                            <div style={{ marginTop: 4, padding: 8, borderRadius: 8, background: 'var(--ip-bg-surface)', fontSize: 11, display: 'grid', gap: 6 }}>
+                              {cand.changeChain.beats.map((b, bi) => (
+                                <div key={bi} style={{ paddingBottom: 5, borderBottom: '1px dashed var(--ip-border-subtle)' }}>
+                                  <div>
+                                    <b>R{b.round} · {b.actorName}</b> [{b.emotionBefore}→{b.emotionAfter}] · {b.intentLabel}
+                                  </div>
+                                  <div style={{ color: 'var(--ip-accent-brass)', fontStyle: 'italic' }}>{b.innerMonologue}</div>
+                                  {b.stateEffects.length > 0 && (
+                                    <div className="ip-mono" style={{ color: 'var(--ip-accent-jade)' }}>
+                                      状态差分：{b.stateEffects.map((e) => `${e.field}: ${e.before}→${e.after}`).join('；')}
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
 
                       <div style={{ marginTop: 6, fontSize: 11, color: 'var(--ip-text-muted)', display: 'grid', gap: 2 }}>
                         {cand.engineTrace.map((st, idx) => (
@@ -1317,19 +1639,28 @@ const NarrativeStudioInner: React.FC = () => {
                           >
                             {stitchSelectedIds.includes(cand.id) ? '✓ 已加入缝合' : '+ 勾选缝合'}
                           </Button>
-                          <span style={{ fontSize: 11, fontFamily: 'var(--ip-font-mono)', color: 'var(--ip-text-muted)' }}>
-                            {cand.id.slice(-10)}
-                          </span>
                         </div>
-                        <Button
-                          size="small"
-                          type={isPicked ? 'tertiary' : 'primary'}
-                          theme="solid"
-                          icon={<Check size={14} />}
-                          onClick={() => pickCandidateInPool(latestPool.uid, cand.id, draftVal)}
-                        >
-                          {isPicked ? '重新以此改写定稿' : '挑选此稿拍板（其余自动留档）'}
-                        </Button>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          <Button
+                            size="small"
+                            onClick={() =>
+                              pickCandidateInPool(latestPool.uid, cand.id, draftVal, undefined, {
+                                spawnNextSnapshotNode: true,
+                              })
+                            }
+                          >
+                            选此支并派生下节点快照
+                          </Button>
+                          <Button
+                            size="small"
+                            type={isPicked ? 'tertiary' : 'primary'}
+                            theme="solid"
+                            icon={<Check size={14} />}
+                            onClick={() => pickCandidateInPool(latestPool.uid, cand.id, draftVal)}
+                          >
+                            {isPicked ? '重新以此定稿' : '拍板写入本节点'}
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   );

@@ -1,9 +1,10 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Button, Input, Select, Slider, Switch, Tag, TextArea, Toast } from '@douyinfe/semi-ui';
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts';
-import { Download, ImagePlus, Plus, Sparkles, Trash2, Upload, UserPlus, Zap } from 'lucide-react';
+import { Brain, Download, Eye, ImagePlus, Mic, Plus, Shield, Sparkles, Trash2, Upload, UserPlus, Zap } from 'lucide-react';
 import type { EmotionState, PersonaCard, UID } from '@ip-hua/contracts';
 import {
+  computePersonaIntentDistribution,
   createUid,
   evaluatePersonaBeat,
   extractPersonaFromText,
@@ -59,6 +60,8 @@ export const PersonaStageView: React.FC = () => {
   const [newTriggerEvent, setNewTriggerEvent] = useState('BETRAYED');
   const [newTriggerTo, setNewTriggerTo] = useState<EmotionState>('angry');
   const [newTriggerDelta, setNewTriggerDelta] = useState(5);
+  const [beliefProbeInput, setBeliefProbeInput] = useState('');
+  const [newMemoryText, setNewMemoryText] = useState('');
 
   const activePersona: PersonaCard | undefined = useMemo(() => {
     const found = project.personas.find((p) => p.uid === selectedUid);
@@ -128,14 +131,14 @@ export const PersonaStageView: React.FC = () => {
     setSelectedUid(newUid);
   };
 
-  const runRehearsal = (trigger?: 'PROVOKE' | 'SUSPECT' | 'DISCOVER' | 'COMFORT') => {
+  const runRehearsal = (trigger?: 'PROVOKE' | 'SUSPECT' | 'DISCOVER' | 'COMFORT', customContext?: string) => {
     if (!activePersona) return;
     const nextSeed = rehearsalSeed + 29;
     setRehearsalSeed(nextSeed);
     const beat = evaluatePersonaBeat({
       persona: activePersona,
       nodeUid: project.narrativeGraph.nodes[0]?.uid ?? activePersona.uid,
-      sceneContext: activePersona.deep.situation || '舞台即兴试演',
+      sceneContext: customContext || activePersona.deep.situation || '舞台即兴试演',
       seed: nextSeed,
       triggerEvent: trigger,
     });
@@ -255,6 +258,11 @@ export const PersonaStageView: React.FC = () => {
         { dim: '神经 N', score: activePersona.deep.bigFive.N },
       ]
     : [];
+
+  const intentDistribution = useMemo(
+    () => (activePersona ? computePersonaIntentDistribution(activePersona) : []),
+    [activePersona],
+  );
 
   return (
     <div style={{ display: 'grid', gap: 18 }}>
@@ -383,32 +391,40 @@ export const PersonaStageView: React.FC = () => {
         })}
       </div>
 
-      {/* Spotlight Theater Header for Active Character: Portrait + Big-Five Radar + 3D Brass Dice */}
+      {/* D74 Full-Stage Character Big Card (人物大卡：大立绘 + 五维雷达 + 全属性 12 维概率场 + 内心/外显双轨试演) */}
       {activePersona && (
-        <PaperCard tilt={false} darkStage ornate padding={18}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 18, alignItems: 'center' }}>
-            <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+        <PaperCard tilt={false} darkStage ornate padding={22}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 20, alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
               <div
                 className="ip-portrait-frame"
                 style={{
-                  width: 112,
-                  height: 148,
+                  width: 148,
+                  height: 198,
                   flexShrink: 0,
                   border: `2px solid ${activeAura.color}`,
-                  boxShadow: `0 0 24px ${activeAura.color}44`,
+                  boxShadow: `0 0 28px ${activeAura.color}44`,
                 }}
               >
                 <img src={getPortraitUrl(activePersona, activeIdx)} alt={activePersona.deep.identity.name} />
               </div>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span className="ip-serif" style={{ fontSize: 22, fontWeight: 700, color: '#faf3e6' }}>
+                  <span className="ip-serif" style={{ fontSize: 26, fontWeight: 700, color: '#faf3e6' }}>
                     {activePersona.deep.identity.name}
                   </span>
                   <span className="ip-wax-seal">{activeAura.label}</span>
+                  {activePersona.expressive.mbti && (
+                    <Tag size="small" color="amber">{activePersona.expressive.mbti}</Tag>
+                  )}
                 </div>
-                <div style={{ fontSize: 12, color: '#cfc4b2', margin: '4px 0 8px' }}>
-                  {activePersona.deep.temperamentBase || activePersona.expressive.freeformBio.slice(0, 48)}
+                <div style={{ fontSize: 12, color: '#d8cbb4', margin: '6px 0 8px', lineHeight: 1.55 }}>
+                  {activePersona.deep.temperamentBase || activePersona.expressive.freeformBio.slice(0, 60)}
+                </div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, fontSize: 11, color: '#b7ac9a' }}>
+                  <span>🎙 自称：{activePersona.deep.voiceFingerprint?.selfAddress || '我'}</span>
+                  <span>· 🧠 已知 {activePersona.deep.beliefs?.knows.length ?? 0} / 未知 {activePersona.deep.beliefs?.unknown.length ?? 0}</span>
+                  <span>· 📜 记忆 {activePersona.deep.memories?.length ?? 0} 条</span>
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                   <UidChip uid={activePersona.uid} label="角色 UID" onJump={jumpToUid} compact />
@@ -427,15 +443,35 @@ export const PersonaStageView: React.FC = () => {
               </div>
             </div>
 
-            {/* Live Big-Five Radar Chart */}
-            <div style={{ height: 155 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <RadarChart data={bigFiveRadar}>
-                  <PolarGrid stroke="rgba(212, 166, 90, 0.25)" />
-                  <PolarAngleAxis dataKey="dim" tick={{ fill: '#e8dcc6', fontSize: 11 }} />
-                  <Radar dataKey="score" stroke="#d4a65a" fill="#d4a65a" fillOpacity={0.35} />
-                </RadarChart>
-              </ResponsiveContainer>
+            {/* Live Big-Five Radar + Real-Time 12-Intent Full-Attribute Probability Field */}
+            <div style={{ display: 'grid', gap: 8 }}>
+              <div style={{ height: 145 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <RadarChart data={bigFiveRadar}>
+                    <PolarGrid stroke="rgba(212, 166, 90, 0.25)" />
+                    <PolarAngleAxis dataKey="dim" tick={{ fill: '#e8dcc6', fontSize: 11 }} />
+                    <Radar dataKey="score" stroke="#d4a65a" fill="#d4a65a" fillOpacity={0.35} />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
+              <div style={{ padding: '8px 10px', borderRadius: 8, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(212,166,90,0.2)' }}>
+                <div style={{ fontSize: 10, color: '#d4a65a', fontWeight: 700, marginBottom: 5 }}>
+                  全属性综合状态机 12 维意图概率场（实时响应大五/滑杆/MBTI/标签/能力）
+                </div>
+                <div style={{ display: 'grid', gap: 4 }}>
+                  {intentDistribution.slice(0, 5).map((item) => (
+                    <div key={item.intent} style={{ fontSize: 10, color: '#e8dfd0' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>{item.label}</span>
+                        <span className="ip-mono">{Math.round(item.probability * 100)}%</span>
+                      </div>
+                      <div style={{ height: 4, borderRadius: 99, background: 'rgba(255,255,255,0.1)', overflow: 'hidden', marginTop: 2 }}>
+                        <div style={{ height: '100%', width: `${Math.min(100, item.probability * 260)}%`, background: 'linear-gradient(90deg, #d4a65a, #de5b4a)' }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
 
             {/* 3D Brass State-Machine Dice Theatre */}
@@ -443,18 +479,41 @@ export const PersonaStageView: React.FC = () => {
               <DiceStageWidget
                 seed={rehearsalSeed}
                 rollValue={lastBeat?.diceEvent.rollValue}
-                label={lastBeat ? `命中意图：${lastBeat.intent} (${lastBeat.emotionState})` : '点击黄铜骰试演下一节拍'}
+                label={lastBeat ? `命中：${lastBeat.intentLabel} (${lastBeat.emotionState})` : '点击黄铜骰试演全属性状态机'}
                 onRoll={() => runRehearsal()}
               />
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 <Button size="small" type="primary" theme="solid" onClick={() => runRehearsal()}>
-                  掷骰试演（同输入不同种子）
+                  全属性掷骰试演
                 </Button>
-                <Button size="small" onClick={() => runRehearsal('PROVOKE')}>
+                <Button
+                  size="small"
+                  style={{ background: 'rgba(255,255,255,0.1)', color: '#f5efe4', border: '1px solid rgba(212,166,90,0.35)' }}
+                  onClick={() => runRehearsal('PROVOKE')}
+                >
                   激怒 PROVOKE
                 </Button>
-                <Button size="small" onClick={() => runRehearsal('DISCOVER')}>
+                <Button
+                  size="small"
+                  style={{ background: 'rgba(255,255,255,0.1)', color: '#f5efe4', border: '1px solid rgba(212,166,90,0.35)' }}
+                  onClick={() => runRehearsal('DISCOVER')}
+                >
                   线索 DISCOVER
+                </Button>
+              </div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <Input
+                  size="small"
+                  placeholder="知识边界实测：输入角色不知情的秘密发问…"
+                  value={beliefProbeInput}
+                  onChange={setBeliefProbeInput}
+                />
+                <Button
+                  size="small"
+                  style={{ background: 'rgba(76,166,141,0.22)', color: '#a5edd6', border: '1px solid rgba(76,166,141,0.45)' }}
+                  onClick={() => runRehearsal('SUSPECT', beliefProbeInput || activePersona.deep.beliefs?.unknown?.[0] || '试探未知秘密')}
+                >
+                  测边界
                 </Button>
               </div>
             </div>
@@ -471,18 +530,30 @@ export const PersonaStageView: React.FC = () => {
                 fontSize: 13,
               }}
             >
-              <div style={{ fontSize: 11, color: '#bfb4a2', marginBottom: 4 }}>
-                XState 情绪状态: <b style={{ color: '#f5d696' }}>{lastBeat.emotionState}</b> · 意图:{' '}
-                <b style={{ color: '#f5d696' }}>{lastBeat.intent}</b> · seed={lastBeat.diceEvent.seed} · roll=
-                {lastBeat.diceEvent.rollValue.toFixed(3)}（0 Token）
+              <div style={{ fontSize: 11, color: '#bfb4a2', marginBottom: 5, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <span>情绪: <b style={{ color: '#f5d696' }}>{lastBeat.emotionBefore} → {lastBeat.emotionState}</b></span>
+                <span>· 意图: <b style={{ color: '#f5d696' }}>{lastBeat.intentLabel}</b></span>
+                <span>· 题材域: <b style={{ color: '#8ee0c8' }}>{lastBeat.genre}</b></span>
+                <span>· seed={lastBeat.diceEvent.seed} · roll={lastBeat.diceEvent.rollValue.toFixed(3)}（12 维全属性 0 Token）</span>
+              </div>
+              {lastBeat.beliefNotes.length > 0 && (
+                <div style={{ padding: '5px 8px', borderRadius: 6, background: 'rgba(76,166,141,0.18)', color: '#8ee0c8', fontSize: 11, marginBottom: 6 }}>
+                  🛡 {lastBeat.beliefNotes.join('；')}
+                </div>
+              )}
+              <div style={{ fontSize: 12, color: '#e6c88a', fontStyle: 'italic', marginBottom: 6 }}>
+                <Eye size={12} style={{ verticalAlign: -2, marginRight: 4 }} />
+                {lastBeat.innerMonologue}
               </div>
               <div className="ip-serif" style={{ lineHeight: 1.75, color: '#f4ede1' }}>
                 <div>{lastBeat.actionLine}</div>
                 <div style={{ color: '#f18c7d', marginTop: 4 }}>{lastBeat.dialogueLine}</div>
               </div>
-              <div style={{ marginTop: 6, fontSize: 11, color: '#a99f8f' }}>
-                全部候选权重可溯源：{lastBeat.diceEvent.candidates.map((c) => `${c.label}(${c.weight.toFixed(1)})`).join(' · ')}
-              </div>
+              {lastBeat.stateEffects.length > 0 && (
+                <div className="ip-mono" style={{ marginTop: 6, fontSize: 11, color: '#8ee0c8' }}>
+                  触发实体快照差分：{lastBeat.stateEffects.map((e) => `${e.field} (${e.before} → ${e.after})`).join(' · ')}
+                </div>
+              )}
             </div>
           )}
         </PaperCard>
@@ -737,6 +808,153 @@ export const PersonaStageView: React.FC = () => {
                   autosize={{ minRows: 2, maxRows: 4 }}
                   onChange={(v) => patchPersona((p) => { p.deep.samples = v.split('\n').filter(Boolean); })}
                 />
+
+                {/* §4 人物活化机制：①语言指纹 + ④知识边界三本账 + ②记忆层 */}
+                <div style={{ padding: 12, borderRadius: 10, background: 'var(--ip-bg-surface-raised)', border: '1px solid var(--ip-accent-brass)', display: 'grid', gap: 10 }}>
+                  <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--ip-accent-brass)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Brain size={14} /> 人物活化机制 v2：语言指纹 · 知识边界三本账 · 记忆层（防 OOC 闭环）
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
+                    <Input
+                      size="small"
+                      prefix={<Mic size={11} />}
+                      placeholder="自称（如 俺老孙 / 本座 / 我）"
+                      value={activePersona.deep.voiceFingerprint?.selfAddress ?? ''}
+                      onChange={(v) =>
+                        patchPersona((p) => {
+                          p.deep.voiceFingerprint = {
+                            selfAddress: v,
+                            catchphrases: p.deep.voiceFingerprint?.catchphrases ?? [],
+                            tabooWords: p.deep.voiceFingerprint?.tabooWords ?? [],
+                            rhythm: p.deep.voiceFingerprint?.rhythm ?? 'measured',
+                          };
+                        })
+                      }
+                    />
+                    <Input
+                      size="small"
+                      prefix="口头禅"
+                      placeholder="逗号分隔"
+                      value={(activePersona.deep.voiceFingerprint?.catchphrases ?? []).join(', ')}
+                      onChange={(v) =>
+                        patchPersona((p) => {
+                          p.deep.voiceFingerprint = {
+                            selfAddress: p.deep.voiceFingerprint?.selfAddress ?? '我',
+                            catchphrases: v.split(/[,，]/).map((s) => s.trim()).filter(Boolean),
+                            tabooWords: p.deep.voiceFingerprint?.tabooWords ?? [],
+                            rhythm: p.deep.voiceFingerprint?.rhythm ?? 'measured',
+                          };
+                        })
+                      }
+                    />
+                    <Input
+                      size="small"
+                      prefix="禁说词"
+                      placeholder="台词自动过滤"
+                      value={(activePersona.deep.voiceFingerprint?.tabooWords ?? []).join(', ')}
+                      onChange={(v) =>
+                        patchPersona((p) => {
+                          p.deep.voiceFingerprint = {
+                            selfAddress: p.deep.voiceFingerprint?.selfAddress ?? '我',
+                            catchphrases: p.deep.voiceFingerprint?.catchphrases ?? [],
+                            tabooWords: v.split(/[,，]/).map((s) => s.trim()).filter(Boolean),
+                            rhythm: p.deep.voiceFingerprint?.rhythm ?? 'measured',
+                          };
+                        })
+                      }
+                    />
+                  </div>
+
+                  {/* Knowledge Boundary 3-Ledger */}
+                  <div style={{ display: 'grid', gap: 6 }}>
+                    <div style={{ fontSize: 11, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <Shield size={12} style={{ color: 'var(--ip-accent-jade)' }} />
+                      知识边界三本账（角色「不知道」的秘密严禁进其台词，问起时自动拒答不泄密！）
+                    </div>
+                    <Input
+                      size="small"
+                      prefix="已知真相"
+                      placeholder="角色明确知道的情报（逗号分隔）"
+                      value={(activePersona.deep.beliefs?.knows ?? []).join(', ')}
+                      onChange={(v) =>
+                        patchPersona((p) => {
+                          p.deep.beliefs = {
+                            knows: v.split(/[,，]/).map((s) => s.trim()).filter(Boolean),
+                            unknown: p.deep.beliefs?.unknown ?? [],
+                            falseBeliefs: p.deep.beliefs?.falseBeliefs ?? [],
+                          };
+                        })
+                      }
+                    />
+                    <Input
+                      size="small"
+                      prefix="绝不知情"
+                      placeholder="角色不知道的秘密（如：紧箍咒咒语, 真正凶手）"
+                      value={(activePersona.deep.beliefs?.unknown ?? []).join(', ')}
+                      onChange={(v) =>
+                        patchPersona((p) => {
+                          p.deep.beliefs = {
+                            knows: p.deep.beliefs?.knows ?? [],
+                            unknown: v.split(/[,，]/).map((s) => s.trim()).filter(Boolean),
+                            falseBeliefs: p.deep.beliefs?.falseBeliefs ?? [],
+                          };
+                        })
+                      }
+                    />
+                    <Input
+                      size="small"
+                      prefix="主观误信"
+                      placeholder="角色信以为真但实际错误的认知（制造戏剧反讽）"
+                      value={(activePersona.deep.beliefs?.falseBeliefs ?? []).join(', ')}
+                      onChange={(v) =>
+                        patchPersona((p) => {
+                          p.deep.beliefs = {
+                            knows: p.deep.beliefs?.knows ?? [],
+                            unknown: p.deep.beliefs?.unknown ?? [],
+                            falseBeliefs: v.split(/[,，]/).map((s) => s.trim()).filter(Boolean),
+                          };
+                        })
+                      }
+                    />
+                  </div>
+
+                  {/* Memory Bank */}
+                  <div style={{ display: 'grid', gap: 6 }}>
+                    <div style={{ fontSize: 11, fontWeight: 600 }}>角色记忆库（{activePersona.deep.memories?.length ?? 0} 条）</div>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <Input size="small" placeholder="新增角色核心记忆事件…" value={newMemoryText} onChange={setNewMemoryText} />
+                      <Button
+                        size="small"
+                        onClick={() => {
+                          if (!newMemoryText.trim()) return;
+                          patchPersona((p) => {
+                            const prev = p.deep.memories ?? [];
+                            p.deep.memories = [...prev, { id: `mem_${Date.now()}`, summary: newMemoryText.trim(), salience: 8 }];
+                          });
+                          setNewMemoryText('');
+                        }}
+                      >
+                        + 记入
+                      </Button>
+                    </div>
+                    {(activePersona.deep.memories ?? []).map((m, mi) => (
+                      <div key={m.id} style={{ fontSize: 11, padding: '4px 8px', borderRadius: 6, background: 'var(--ip-bg-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span>• {m.summary}（显著度 {m.salience}/10）</span>
+                        <Button
+                          size="small"
+                          theme="borderless"
+                          type="danger"
+                          icon={<Trash2 size={11} />}
+                          onClick={() =>
+                            patchPersona((p) => {
+                              p.deep.memories = (p.deep.memories ?? []).filter((_, idx) => idx !== mi);
+                            })
+                          }
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
                 {/* Custom XState Emotion Trigger Builder */}
                 <div style={{ padding: 10, borderRadius: 10, background: 'var(--ip-bg-surface-raised)', border: '1px solid var(--ip-border-subtle)' }}>

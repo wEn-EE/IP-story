@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ChangeChainSchema } from './entity-snapshot.js';
 import { UidSchema } from './uid.js';
 
 export const EngineTraceStepSchema = z.object({
@@ -25,6 +26,10 @@ export const CandidateDraftSchema = z.object({
   worldCheckPassed: z.boolean().default(true),
   worldCheckNotes: z.array(z.string()).default([]),
   modelUsed: z.string().optional(),
+  /** D71: 分支体量校验（300–2500 字）与实体变化链 */
+  wordCount: z.number().int().nonnegative().optional(),
+  lenCheck: z.boolean().optional(),
+  changeChain: ChangeChainSchema.optional(),
   createdAt: z.string(),
 });
 export type CandidateDraft = z.infer<typeof CandidateDraftSchema>;

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Input, Modal, Select, Slider, Switch, Tag, TextArea, Toast } from '@douyinfe/semi-ui';
 import { BookOpen, Download, Landmark, Plus, Search, ShieldAlert, Trash2, Upload } from 'lucide-react';
 import type { CanonLevel, FactionPoliticalEconomy, LoreEntry, UID } from '@ip-hua/contracts';
@@ -10,7 +10,18 @@ import { useStudio } from '../state/studio-store.js';
 export const WorldLoreView: React.FC = () => {
   const { project, selectedUid, setSelectedUid, jumpToUid, updateProject, aiGateway, markGoldenStep } = useStudio();
 
-  const [probeText, setProbeText] = useState('沈知微在梅雨夜拆开第九封火漆信，想起九年前旧书楼的失火案。');
+  const [probeText, setProbeText] = useState(
+    () => project.narrativeGraph.nodes[0]?.body?.slice(0, 80) || project.loreEntries[0]?.keys.join('、') || '输入任意剧情片段测试世界书触发与规则校验',
+  );
+
+  // Eval D10: Keep default worldbook probe text synchronized when switching projects (never stale across works!)
+  useEffect(() => {
+    const sample =
+      project.narrativeGraph.nodes[0]?.body?.slice(0, 90) ||
+      project.loreEntries.slice(0, 2).flatMap((l) => l.keys).join('、') ||
+      project.work.title;
+    setProbeText(sample);
+  }, [project.work.uid]);
   const [tavernModalOpen, setTavernModalOpen] = useState(false);
   const [tavernJsonText, setTavernJsonText] = useState('');
   const [activeFactionUid, setActiveFactionUid] = useState<UID | null>(project.factions[0]?.uid ?? null);

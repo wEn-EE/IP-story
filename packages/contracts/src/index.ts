@@ -16,3 +16,7 @@ export * from './commerce.js';
 export * from './community.js';
 export * from './capsule.js';
 export * from './mcp.js';
+export * from './entity-snapshot.js';
+export * from './screenplay.js';
+export * from './ui-profile.js';
+export * from './room.js';

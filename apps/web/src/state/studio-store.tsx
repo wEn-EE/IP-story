@@ -2,16 +2,12 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { Toast } from '@douyinfe/semi-ui';
 import type {
   CandidatePool,
-  DualTimelineEvent,
-  FactionPoliticalEconomy,
-  LoreEntry,
-  MapDocument,
   MountablePack,
-  NarrativeEdge,
-  NarrativeNode,
-  PersonaCard,
-  RelationEdge,
+  SceneProfileId,
   UID,
+  UiAnimTier,
+  UiDensity,
+  UiProfile,
 } from '@ip-hua/contracts';
 import {
   AssistantMarketEngine,
@@ -23,10 +19,13 @@ import {
   SummaryEngine,
   TokenMeter,
   VersionDagEngine,
+  captureNodeEntitySnapshots,
   commitCandidatePick,
   createUid,
+  getUiProfile,
   plantWorldTree,
   runFourEnginePipeline,
+  type EngineSlotMounts,
   type ProjectWorkspaceData,
 } from '@ip-hua/core';
 import {
@@ -50,6 +49,13 @@ export type StudioTab =
   | 'assistants'
   | 'ecosystem';
 
+export interface EngineSlotUidMap {
+  persona?: UID;
+  narrative?: UID;
+  worldview?: UID;
+  polish?: UID;
+}
+
 export interface StudioContextValue {
   project: ProjectWorkspaceData;
   activeTab: StudioTab;
@@ -59,6 +65,25 @@ export interface StudioContextValue {
   jumpToUid: (uid: UID) => void;
   leftRailCollapsed: boolean;
   setLeftRailCollapsed: (v: boolean) => void;
+
+  // D73: UI Profile Grading + L1/L2/L3 Appearance Controls
+  activeProfileId: SceneProfileId;
+  activeProfile: UiProfile;
+  setActiveProfileId: (id: SceneProfileId) => void;
+  uiDensity: UiDensity;
+  setUiDensity: (d: UiDensity) => void;
+  uiAnimTier: UiAnimTier;
+  setUiAnimTier: (t: UiAnimTier) => void;
+
+  // D75: Global First-Class Port Center Modal
+  portCenterOpen: boolean;
+  setPortCenterOpen: (v: boolean) => void;
+
+  // D72: Four-Engine Slot Mounting + D77 Offline Deduction Lock
+  engineSlotUids: EngineSlotUidMap;
+  setEngineSlotUid: (slot: keyof EngineSlotUidMap, uid?: UID) => void;
+  offlineTestLock: boolean;
+  setOfflineTestLock: (v: boolean) => void;
 
   // Core engines (single source of truth across entire app)
   store: ContentAddressedStore;
@@ -82,6 +107,7 @@ export interface StudioContextValue {
   savedProjects: Array<{ uid: string; title: string; updatedAt: string }>;
   switchProject: (workUid: string) => Promise<void>;
   deleteSavedProject: (workUid: string) => Promise<void>;
+  forkCurrentProject: (customTitle?: string) => void;
 
   // Project mutations (all auto-commit & sync CAS/search/idb)
   updateProject: (updater: (prev: ProjectWorkspaceData) => ProjectWorkspaceData, commitMessage?: string) => void;
@@ -90,16 +116,22 @@ export interface StudioContextValue {
   rollbackToVersion: (versionUid: UID) => void;
   manualCheckpoint: (message: string, branch?: string) => void;
 
-  // Core loop: Four-Engine Pipeline -> Parallel N Drafts -> Pick & ProcessArchive
+  // Core loop: Four-Engine Pipeline -> Parallel N Drafts (300-2500w) -> Pick -> EntitySnapshot Chain
   generateCandidatesForNode: (nodeUid: UID, n?: number, polisherUid?: UID) => Promise<CandidatePool>;
-  pickCandidateInPool: (poolUid: UID, candidateId: UID, editedText?: string, reason?: string) => void;
+  pickCandidateInPool: (
+    poolUid: UID,
+    candidateId: UID,
+    editedText?: string,
+    reason?: string,
+    options?: { spawnNextSnapshotNode?: boolean },
+  ) => void;
 
   // Mountable skins & packs
   activeSkinId: string;
   mountPack: (packId: string) => void;
   updateAiGatewayConfig: (patch: Partial<AiGatewayConfig>) => void;
 
-  // Golden path progress tracker (§15 10 steps)
+  // Golden path progress tracker (§15 10 steps — persisted in IndexedDB KV!)
   goldenStepsDone: Set<string>;
   markGoldenStep: (stepKey: string) => void;
   syncStatus: 'saved' | 'saving';
@@ -132,18 +164,58 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [selectedUid, setSelectedUid] = useState<UID | null>(project.narrativeGraph.nodes[0]?.uid ?? null);
   const [leftRailCollapsed, setLeftRailCollapsed] = useState(false);
   const [activeSkinId, setActiveSkinId] = useState('pack-female-modern-orthodox-premium');
+  const [activeProfileId, setActiveProfileIdState] = useState<SceneProfileId>('all');
+  const [uiDensity, setUiDensityState] = useState<UiDensity>('standard');
+  const [uiAnimTier, setUiAnimTierState] = useState<UiAnimTier>('lite');
+  const [portCenterOpen, setPortCenterOpen] = useState(false);
+  const [offlineTestLock, setOfflineTestLock] = useState(false);
+  const [engineSlotUids, setEngineSlotUids] = useState<EngineSlotUidMap>(() => {
+    const list = assistantRef.current.listAssistants();
+    return {
+      narrative: list.find((a) => a.role === 'narrative-director')?.uid,
+      polish: list.find((a) => a.role === 'style-polisher')?.uid,
+    };
+  });
+
   const [rev, setRev] = useState(0);
   const [syncStatus, setSyncStatus] = useState<'saved' | 'saving'>('saved');
   const [goldenStepsDone, setGoldenStepsDone] = useState<Set<string>>(() => new Set(['plant', 'style']));
   const [savedProjects, setSavedProjects] = useState<Array<{ uid: string; title: string; updatedAt: string }>>([]);
 
+  const activeProfile = useMemo(() => getUiProfile(activeProfileId), [activeProfileId]);
   const bumpRev = useCallback(() => setRev((r) => r + 1), []);
+
+  const setActiveProfileId = useCallback((id: SceneProfileId) => {
+    setActiveProfileIdState(id);
+    const prof = getUiProfile(id);
+    setUiDensityState(prof.density);
+    setUiAnimTierState(prof.animTier);
+    void idbRef.current.setKv('ui-profile-id', id);
+    void idbRef.current.setKv('ui-density', prof.density);
+    void idbRef.current.setKv('ui-anim-tier', prof.animTier);
+    Toast.info(`已切换创作场景分级：「${prof.name}」`);
+  }, []);
+
+  const setUiDensity = useCallback((d: UiDensity) => {
+    setUiDensityState(d);
+    void idbRef.current.setKv('ui-density', d);
+  }, []);
+
+  const setUiAnimTier = useCallback((t: UiAnimTier) => {
+    setUiAnimTierState(t);
+    void idbRef.current.setKv('ui-anim-tier', t);
+  }, []);
+
+  const setEngineSlotUid = useCallback((slot: keyof EngineSlotUidMap, uid?: UID) => {
+    setEngineSlotUids((prev) => ({ ...prev, [slot]: uid }));
+  }, []);
 
   const markGoldenStep = useCallback((stepKey: string) => {
     setGoldenStepsDone((prev) => {
       if (prev.has(stepKey)) return prev;
       const next = new Set(prev);
       next.add(stepKey);
+      void idbRef.current.setKv('golden-steps-done', Array.from(next));
       return next;
     });
   }, []);
@@ -188,7 +260,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         actorKind: 'human',
       });
     }
-    if (commerceRef.current.listMarketListings().length === 0) {
+    if (commerceRef.current.listMarketListings().length === 0 && project.personas[0] && project.loreEntries[0]) {
       commerceRef.current.listAssetOnMarket({
         assetUid: project.personas[0].uid,
         assetType: 'persona',
@@ -218,7 +290,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Apply mounted skin tokens onto document root (零改代码热换肤)
+  // Apply mounted skin tokens + density + animation tier onto document root
   useEffect(() => {
     const tokens = THEME_TOKEN_MAP[activeSkinId] ?? THEME_TOKEN_MAP['pack-female-modern-orthodox-premium'];
     const vars = tokensToCssVars(tokens);
@@ -235,15 +307,33 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [activeSkinId]);
 
-  // Auto-hydrate last active project + project library from IndexedDB on startup (存档绝不丢失!)
+  useEffect(() => {
+    document.body.setAttribute('data-ip-density', uiDensity);
+    document.body.setAttribute('data-ip-anim', uiAnimTier);
+  }, [uiDensity, uiAnimTier]);
+
+  // Auto-hydrate last active project + UI profile + golden steps from IndexedDB on startup (Eval D1 & D12!)
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const lastUid = await idbRef.current.getKv<string>('active-work-uid');
-        const metas = await idbRef.current.listProjectMetas();
+        const [lastUid, savedProf, savedDen, savedAnim, savedGolden, savedSkin, metas] = await Promise.all([
+          idbRef.current.getKv<string>('active-work-uid'),
+          idbRef.current.getKv<SceneProfileId>('ui-profile-id'),
+          idbRef.current.getKv<UiDensity>('ui-density'),
+          idbRef.current.getKv<UiAnimTier>('ui-anim-tier'),
+          idbRef.current.getKv<string[]>('golden-steps-done'),
+          idbRef.current.getKv<string>('active-skin-id'),
+          idbRef.current.listProjectMetas(),
+        ]);
         if (cancelled) return;
+        if (savedProf) setActiveProfileIdState(savedProf);
+        if (savedDen) setUiDensityState(savedDen);
+        if (savedAnim) setUiAnimTierState(savedAnim);
+        if (Array.isArray(savedGolden) && savedGolden.length > 0) setGoldenStepsDone(new Set(savedGolden));
+        if (savedSkin && THEME_TOKEN_MAP[savedSkin]) setActiveSkinId(savedSkin);
         setSavedProjects(metas);
+
         if (lastUid) {
           const restored = await idbRef.current.loadProject(lastUid);
           if (!cancelled && restored?.work?.uid) {
@@ -261,14 +351,13 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             return;
           }
         }
-        // First visit: persist initial flagship project to IndexedDB
         await idbRef.current.saveProject(project);
         await idbRef.current.setKv('active-work-uid', project.work.uid);
         if (!cancelled) {
           setSavedProjects(await idbRef.current.listProjectMetas());
         }
       } catch {
-        // Fallback to in-memory gracefully
+        // Fallback gracefully in environments without IndexedDB
       }
     })();
     return () => {
@@ -328,6 +417,43 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [project.work.uid],
   );
 
+  const replaceProject = useCallback(
+    (next: ProjectWorkspaceData, commitMessage = '导入/恢复项目状态') => {
+      setProject(structuredClone(next));
+      persistProject(next);
+      dagRef.current.commit({
+        work: next.work.uid,
+        message: commitMessage,
+        stateData: next as unknown as Record<string, unknown>,
+      });
+      setSelectedUid(next.narrativeGraph.entryNodeUid ?? next.narrativeGraph.nodes[0]?.uid ?? null);
+      bumpRev();
+    },
+    [persistProject, bumpRev],
+  );
+
+  /** D75 端口⑤：基于当前世界树派生独立 Fork 新工程（绝不破坏原工程） */
+  const forkCurrentProject = useCallback(
+    (customTitle?: string) => {
+      const cloned = structuredClone(project);
+      const newWorkUid = createUid('work');
+      const now = new Date().toISOString();
+      cloned.work.uid = newWorkUid;
+      cloned.work.title = customTitle?.trim() || `${project.work.title}（Fork 派生）`;
+      cloned.work.createdAt = now;
+      cloned.work.updatedAt = now;
+      cloned.narrativeGraph.work = newWorkUid;
+      cloned.personas.forEach((p) => { p.work = newWorkUid; });
+      cloned.loreEntries.forEach((l) => { l.work = newWorkUid; });
+      cloned.factions.forEach((f) => { f.work = newWorkUid; });
+      cloned.relations.forEach((r) => { r.work = newWorkUid; });
+      cloned.timeline.forEach((t) => { t.work = newWorkUid; });
+      replaceProject(cloned, `Fork 派生新世界树：${cloned.work.title}`);
+      Toast.success(`已从当前工程 Fork 派生新树《${cloned.work.title}》`);
+    },
+    [project, replaceProject],
+  );
+
   const manualCheckpoint = useCallback(
     (message: string, branch = 'main') => {
       dagRef.current.commit({
@@ -377,27 +503,23 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [persistProject, bumpRev],
   );
 
-  const replaceProject = useCallback(
-    (next: ProjectWorkspaceData, commitMessage = '导入/恢复项目状态') => {
-      setProject(structuredClone(next));
-      persistProject(next);
-      dagRef.current.commit({
-        work: next.work.uid,
-        message: commitMessage,
-        stateData: next as unknown as Record<string, unknown>,
-      });
-      setSelectedUid(next.narrativeGraph.nodes[0]?.uid ?? null);
-      bumpRev();
-    },
-    [persistProject, bumpRev],
-  );
-
   const plantNewProject = useCallback(
     (params: { templateId: string; title?: string; logline?: string; stylePackId?: string }) => {
       const fresh = plantWorldTree(params);
+      // Seed initial EntitySnapshots on entry node (D70)
+      if (fresh.narrativeGraph.nodes[0]) {
+        fresh.narrativeGraph.nodes[0].entitySnapshots = captureNodeEntitySnapshots({
+          node: fresh.narrativeGraph.nodes[0],
+          personas: fresh.personas,
+          loreEntries: fresh.loreEntries,
+          factions: fresh.factions,
+          mapDoc: fresh.mapDoc,
+        });
+      }
       replaceProject(fresh, `种树开档：${fresh.work.title}`);
       if (params.stylePackId && THEME_TOKEN_MAP[params.stylePackId]) {
         setActiveSkinId(params.stylePackId);
+        void idbRef.current.setKv('active-skin-id', params.stylePackId);
       }
       markGoldenStep('plant');
       forumRef.current.trackFunnelEvent({
@@ -434,43 +556,53 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 
   /** 一键超链跳转：任何 UID 都能直达对应域并选中该对象（§6.1 / §18） */
-  const jumpToUid = useCallback(
-    (uid: UID) => {
-      setSelectedUid(uid);
-      const kind = uid.split(':')[1];
-      if (kind === 'persona') setActiveTab('persona');
-      else if (kind === 'lore' || kind === 'faction') setActiveTab('world');
-      else if (kind === 'poi' || kind === 'region' || kind === 'map') setActiveTab('map');
-      else if (kind === 'node' || kind === 'pool' || kind === 'candidate') setActiveTab('narrative');
-      else if (kind === 'timeline' || kind === 'relation') setActiveTab('relation-timeline');
-      else if (kind === 'assistant') setActiveTab('assistants');
-      else if (kind === 'save' || kind === 'snapshot') setActiveTab('history-ledger');
-      busRef.current.emit('uid:jumped', { uid });
-    },
-    [],
-  );
+  const jumpToUid = useCallback((uid: UID) => {
+    setSelectedUid(uid);
+    const kind = uid.split(':')[1];
+    if (kind === 'persona') setActiveTab('persona');
+    else if (kind === 'lore' || kind === 'faction') setActiveTab('world');
+    else if (kind === 'poi' || kind === 'region' || kind === 'map') setActiveTab('map');
+    else if (kind === 'node' || kind === 'pool' || kind === 'candidate' || kind === 'chain' || kind === 'screenplay') {
+      setActiveTab('narrative');
+    } else if (kind === 'timeline' || kind === 'relation') setActiveTab('relation-timeline');
+    else if (kind === 'assistant') setActiveTab('assistants');
+    else if (kind === 'save' || kind === 'snapshot') setActiveTab('history-ledger');
+    busRef.current.emit('uid:jumped', { uid });
+  }, []);
 
-  /** §2 核心创作回路：四引擎生成平行 N 稿候选池（默认 3，1-5 可调） */
+  /** §2 & D70–D72 核心创作回路：四引擎（槽位可挂助手）→ 变化链 ×N → 300–2500 字平行 N 支候选池 */
   const generateCandidatesForNode = useCallback(
     async (nodeUid: UID, n = 3, polisherUid?: UID): Promise<CandidatePool> => {
       const node = project.narrativeGraph.nodes.find((nd) => nd.uid === nodeUid);
       if (!node) throw new Error('节点不存在');
-      const polisher = polisherUid
-        ? assistantRef.current.getAssistant(polisherUid) ?? undefined
-        : assistantRef.current.listAssistants().find((a) => a.role === 'style-polisher');
+
+      const slotAssistants: EngineSlotMounts = {
+        persona: engineSlotUids.persona ? assistantRef.current.getAssistant(engineSlotUids.persona) ?? undefined : undefined,
+        narrative: engineSlotUids.narrative ? assistantRef.current.getAssistant(engineSlotUids.narrative) ?? undefined : undefined,
+        worldview: engineSlotUids.worldview ? assistantRef.current.getAssistant(engineSlotUids.worldview) ?? undefined : undefined,
+        polish: polisherUid
+          ? assistantRef.current.getAssistant(polisherUid) ?? undefined
+          : engineSlotUids.polish
+            ? assistantRef.current.getAssistant(engineSlotUids.polish) ?? undefined
+            : assistantRef.current.listAssistants().find((a) => a.role === 'style-polisher'),
+      };
 
       const gwConfig = aiGatewayRef.current.getConfig();
-      const useOnlineLlm = gwConfig.mode !== 'procedural-offline' && Boolean(gwConfig.apiKey.trim());
+      const useOnlineLlm = !offlineTestLock && gwConfig.mode !== 'procedural-offline' && Boolean(gwConfig.apiKey.trim());
 
       const pool = await runFourEnginePipeline({
         workUid: project.work.uid,
         node,
         personas: project.personas,
         loreEntries: project.loreEntries,
+        factions: project.factions,
         mapDoc: project.mapDoc,
-        polisherAssistant: polisher,
+        workGenreTags: project.work.genreTags,
+        slotAssistants,
+        polisherAssistant: slotAssistants.polish,
         n,
         baseSeed: Math.floor(Date.now() % 100000),
+        offlineOnly: offlineTestLock,
         useLlm: {
           persona: useOnlineLlm && Boolean(project.work.aiEnabledByModule.persona),
           narrative: useOnlineLlm && Boolean(project.work.aiEnabledByModule.narrative),
@@ -483,28 +615,46 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       updateProject((prev) => {
         prev.candidatePools = [pool, ...prev.candidatePools];
         const target = prev.narrativeGraph.nodes.find((x) => x.uid === nodeUid);
-        if (target) target.activePoolUid = pool.uid;
+        if (target) {
+          target.activePoolUid = pool.uid;
+          if (!target.entitySnapshots || target.entitySnapshots.length === 0) {
+            target.entitySnapshots = captureNodeEntitySnapshots({
+              node: target,
+              personas: prev.personas,
+              loreEntries: prev.loreEntries,
+              factions: prev.factions,
+              mapDoc: prev.mapDoc,
+            });
+          }
+        }
         return prev;
       });
       meterRef.current.recordCreation({
         work: project.work.uid,
         action: 'generate_candidates',
         targetUid: pool.uid,
-        summary: `四引擎管线生成平行 ${pool.candidates.length} 稿（${node.title}）`,
+        summary: `四引擎管线生成平行 ${pool.candidates.length} 支变化链分支（${node.title}${offlineTestLock ? ' · 离线禁搜考核' : ''}）`,
         wordDelta: 0,
         actorKind: useOnlineLlm ? 'model' : 'system',
       });
       bumpRev();
       return pool;
     },
-    [project, updateProject, bumpRev],
+    [project, engineSlotUids, offlineTestLock, updateProject, bumpRev],
   );
 
-  /** §2.1 挑选即创作：拍板/缝合候选并写入 ProcessArchive + VersionDAG，全部候选永久留档 */
+  /** §2.1 & D70–D71 挑选即创作：拍板/缝合分支并产生下一张实体快照节点，全部候选永久留档 */
   const pickCandidateInPool = useCallback(
-    (poolUid: UID, candidateId: UID, editedText?: string, reason?: string) => {
+    (
+      poolUid: UID,
+      candidateId: UID,
+      editedText?: string,
+      reason?: string,
+      options?: { spawnNextSnapshotNode?: boolean },
+    ) => {
       const pool = project.candidatePools.find((p) => p.uid === poolUid);
       if (!pool) return;
+      const chosen = pool.candidates.find((c) => c.id === candidateId);
       const res = commitCandidatePick({
         pool,
         chosenCandidateId: candidateId,
@@ -515,22 +665,65 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         workStateSnapshot: project as unknown as Record<string, unknown>,
       });
 
+      let spawnedNodeUid: UID | null = null;
       updateProject((prev) => {
         prev.candidatePools = prev.candidatePools.map((p) => (p.uid === poolUid ? res.updatedPool : p));
         prev.processArchive = res.updatedArchive;
         const targetNode = prev.narrativeGraph.nodes.find((n) => n.uid === pool.nodeUid);
         if (targetNode) {
-          targetNode.body = res.finalText;
-          targetNode.snapshotUid = res.snapshot?.uid;
+          if (options?.spawnNextSnapshotNode) {
+            // D70/D71: Keep source node snapshot intact, spawn downstream node with new EntitySnapshots!
+            const nextUid = createUid('node');
+            spawnedNodeUid = nextUid;
+            const branchSnapshots = res.entitySnapshotsAfter.map((s) => ({ ...s, nodeUid: nextUid }));
+            prev.narrativeGraph.nodes.push({
+              uid: nextUid,
+              work: prev.work.uid,
+              title: `${targetNode.title.slice(0, 12)} → ${chosen?.title.split('·')[1]?.trim() ?? '演进快照'}`,
+              kind: 'snapshot',
+              format: targetNode.format,
+              canonLevel: targetNode.canonLevel,
+              summary: `由「${chosen?.title ?? '选中分支'}」变化链推演产生的新实体快照节点`,
+              body: res.finalText,
+              locationUid: targetNode.locationUid,
+              participantUids: [...targetNode.participantUids],
+              loreUids: [...targetNode.loreUids],
+              storyTimeLabel: `${targetNode.storyTimeLabel} · 续`,
+              storyTimestamp: targetNode.storyTimestamp + 1,
+              discourseOrder: prev.narrativeGraph.nodes.length,
+              snapshotUid: res.snapshot?.uid,
+              entitySnapshots: branchSnapshots,
+              position: { x: targetNode.position.x + 290, y: targetNode.position.y + 40 },
+              tags: [...targetNode.tags, '实体快照演进'],
+            });
+            prev.narrativeGraph.edges.push({
+              uid: createUid('edge'),
+              from: targetNode.uid,
+              to: nextUid,
+              label: chosen?.title ?? '推进至新快照',
+              weight: 1.5,
+              canonLevel: targetNode.canonLevel,
+            });
+          } else {
+            targetNode.body = res.finalText;
+            targetNode.snapshotUid = res.snapshot?.uid;
+            if (res.entitySnapshotsAfter.length > 0) {
+              targetNode.entitySnapshots = res.entitySnapshotsAfter;
+            }
+          }
         }
         return prev;
       });
+
+      if (spawnedNodeUid) setSelectedUid(spawnedNodeUid);
 
       meterRef.current.recordCreation({
         work: project.work.uid,
         action: 'pick_candidate',
         targetUid: candidateId,
-        summary: `从 ${pool.candidates.length} 稿中拍板定稿并写入过程档案`,
+        summary: options?.spawnNextSnapshotNode
+          ? `拍板分支并派生下一实体快照节点（共 ${res.entitySnapshotsAfter.length} 个实体快照）`
+          : `从 ${pool.candidates.length} 支中拍板定稿并写入过程档案`,
         wordDelta: res.finalText.length,
         actorKind: 'human',
       });
@@ -541,7 +734,11 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         properties: { poolSize: pool.candidates.length },
       });
       markGoldenStep('narrative');
-      Toast.success('已拍板定稿，全部候选保留在档案池中随时可回滚！');
+      Toast.success(
+        options?.spawnNextSnapshotNode
+          ? '已拍板分支并生成下游实体快照节点！'
+          : '已拍板定稿，全部候选保留在档案池中随时可回滚！',
+      );
     },
     [project, updateProject, markGoldenStep],
   );
@@ -551,6 +748,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const pack: MountablePack = mountRef.current.mountPack(packId);
       if (pack.packKind === 'skin' && THEME_TOKEN_MAP[pack.id]) {
         setActiveSkinId(pack.id);
+        void idbRef.current.setKv('active-skin-id', pack.id);
       }
       if (pack.operationLayout?.leftRailCollapsed !== undefined) {
         setLeftRailCollapsed(pack.operationLayout.leftRailCollapsed);
@@ -580,6 +778,19 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       jumpToUid,
       leftRailCollapsed,
       setLeftRailCollapsed,
+      activeProfileId,
+      activeProfile,
+      setActiveProfileId,
+      uiDensity,
+      setUiDensity,
+      uiAnimTier,
+      setUiAnimTier,
+      portCenterOpen,
+      setPortCenterOpen,
+      engineSlotUids,
+      setEngineSlotUid,
+      offlineTestLock,
+      setOfflineTestLock,
       store: storeRef.current,
       dag: dagRef.current,
       meter: meterRef.current,
@@ -597,6 +808,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       savedProjects,
       switchProject,
       deleteSavedProject,
+      forkCurrentProject,
       updateProject,
       plantNewProject,
       replaceProject,
@@ -617,11 +829,23 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       selectedUid,
       jumpToUid,
       leftRailCollapsed,
+      activeProfileId,
+      activeProfile,
+      setActiveProfileId,
+      uiDensity,
+      setUiDensity,
+      uiAnimTier,
+      setUiAnimTier,
+      portCenterOpen,
+      engineSlotUids,
+      setEngineSlotUid,
+      offlineTestLock,
       rev,
       bumpRev,
       savedProjects,
       switchProject,
       deleteSavedProject,
+      forkCurrentProject,
       updateProject,
       plantNewProject,
       replaceProject,

@@ -1,7 +1,16 @@
 import DOMPurify from 'dompurify';
 
 export interface DownstreamPolicyAdvisory {
-  platformId: 'qidian' | 'fanqie' | 'steam' | 'patreon' | 'tavern';
+  platformId:
+    | 'qidian'
+    | 'fanqie'
+    | 'steam'
+    | 'patreon'
+    | 'tavern'
+    | 'jubensha'
+    | 'vn-game'
+    | 'screenplay-ip'
+    | 'douyin-mini';
   platformName: string;
   policySummary: string;
   creatorSplit: string;
@@ -53,6 +62,38 @@ export const DOWNSTREAM_POLICY_ADVISORIES: DownstreamPolicyAdvisory[] = [
     creatorSplit: '创作者直连 / 社区打赏',
     exportAdvice: '支持一键导出标准酒馆世界书 JSON 与 PNG 角色卡，回读无损。',
     lastVerified: '2026-12-21',
+  },
+  {
+    platformId: 'jubensha',
+    platformName: '剧本杀 / 线上推理发行',
+    policySummary: '注重多角色信息均衡、时间线闭环与防剧透隔离，实体盒装与线上房间均要求可解性无硬伤。',
+    creatorSplit: '发行分成 60%–85%',
+    exportAdvice: '建议在导出前通过「可解性求解器」体检，并附带各角色私密线索与 DM 复盘手册。',
+    lastVerified: '2026-12-22',
+  },
+  {
+    platformId: 'vn-game',
+    platformName: '文游 / 乙游（橙光 / 易次元等）',
+    policySummary: '聚焦分支好感/数值阈值可达性、立绘与演出资源合规授权及多结局回放体验。',
+    creatorSplit: '平台阶梯分成 50%–70%',
+    exportAdvice: '可结合单文件离线 HTML 播放器试测全结局可达性与数值曲线，再导入目标引擎发布。',
+    lastVerified: '2026-12-22',
+  },
+  {
+    platformId: 'screenplay-ip',
+    platformName: '影视编剧 / 互动短剧 IP',
+    policySummary: '要求标准场号、内外景、对白与动作格式规范，并留存原创权属与修改过程记录。',
+    creatorSplit: '版权买断 / 播放分账',
+    exportAdvice: '直接通过 ScreenplayIR 导出标准 .fountain 与 Final Draft .fdx，并附带 ProcessArchive 过程档案作原创留证。',
+    lastVerified: '2026-12-22',
+  },
+  {
+    platformId: 'douyin-mini',
+    platformName: '抖音小程序 / 站内闭环试玩',
+    policySummary: '严格遵守站内闭环规范（禁止站外导流），支持短视频切片引流至小程序即时试玩与站内转化。',
+    creatorSplit: '85/15 创作者分成轨',
+    exportAdvice: '建议附带分享卡 SVG 与合规公示位备案字段，配合站内小程序试玩承接。',
+    lastVerified: '2026-12-22',
   },
 ];
 

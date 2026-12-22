@@ -30,6 +30,10 @@ export const SzObjectTypes = [
   'order',
   'settlement',
   'save',
+  'branch',
+  'chain',
+  'screenplay',
+  'room',
 ] as const;
 
 export type SzObjectType = (typeof SzObjectTypes)[number];

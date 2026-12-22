@@ -66,6 +66,36 @@ export const PersonaDeepSchema = z.object({
   language: z.string().default(''),
   speechStyle: z.string().default(''),
   samples: z.array(z.string()).default([]),
+  /** §4 人物活化机制①：语言指纹（自称/口头禅/禁忌词/句式节奏） */
+  voiceFingerprint: z
+    .object({
+      selfAddress: z.string().default('我'),
+      catchphrases: z.array(z.string()).default([]),
+      tabooWords: z.array(z.string()).default([]),
+      rhythm: z.enum(['short-sharp', 'measured', 'poetic-archaic', 'casual']).default('measured'),
+    })
+    .optional(),
+  /** §4 人物活化机制④：知识边界三本账（防止 OOC 剧透/泄露角色不知道的事） */
+  beliefs: z
+    .object({
+      knows: z.array(z.string()).default([]),
+      unknown: z.array(z.string()).default([]),
+      falseBeliefs: z.array(z.string()).default([]),
+    })
+    .optional(),
+  /** §4 人物活化机制②：记忆层（带遗忘权重与来源节点） */
+  memories: z
+    .array(
+      z.object({
+        id: z.string(),
+        summary: z.string(),
+        salience: z.number().min(0).max(10).default(7),
+        sourceNodeUid: UidSchema.optional(),
+      }),
+    )
+    .optional(),
+  /** §4 人物活化机制⑦：防 OOC 行为边界 */
+  behaviorBoundaries: z.array(z.string()).optional(),
 });
 export type PersonaDeep = z.infer<typeof PersonaDeepSchema>;
 

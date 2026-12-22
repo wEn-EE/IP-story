@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { EntitySnapshotSchema } from './entity-snapshot.js';
 import { CanonLevelSchema, DepthModeSchema } from './object.js';
 import { UidSchema } from './uid.js';
 
@@ -31,6 +32,8 @@ export const NarrativeNodeSchema = z.object({
   storyTimestamp: z.number().default(1), // 主轴时序
   discourseOrder: z.number().int().nonnegative().default(0), // 叙事时序
   snapshotUid: UidSchema.optional(),
+  /** D70: 本节点保存的所有相关人物/地点/势力/事物实体独立快照集合 */
+  entitySnapshots: z.array(EntitySnapshotSchema).optional(),
   activePoolUid: UidSchema.optional(),
   position: z.object({ x: z.number(), y: z.number() }).default({ x: 0, y: 0 }),
   tags: z.array(z.string()).default([]),
