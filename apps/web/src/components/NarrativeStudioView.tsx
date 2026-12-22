@@ -1,30 +1,42 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Background,
   Controls,
   MiniMap,
   ReactFlow,
+  ReactFlowProvider,
+  useReactFlow,
+  type Connection,
   type Edge as FlowEdge,
   type Node as FlowNode,
+  type NodeChange,
 } from '@xyflow/react';
-import { Button, Input, Modal, Select, Slider, Tag, TextArea, Toast } from '@douyinfe/semi-ui';
+import { Button, Input, Modal, Select, Slider, Switch, Tag, TextArea, Toast } from '@douyinfe/semi-ui';
 import {
   AlertTriangle,
+  BookOpenCheck,
   Check,
   Download,
+  FileUp,
+  Flag,
   GitBranch,
+  GitFork,
   LayoutGrid,
+  ListTree,
   Maximize2,
+  Network,
   Plus,
   ScanSearch,
   Scissors,
   Sparkles,
+  Trash2,
   Upload,
 } from 'lucide-react';
-import type { CanonLevel, NarrativeFormat, NarrativeNode, NarrativeNodeKind, UID } from '@ip-hua/contracts';
+import type { CanonLevel, NarrativeEdge, NarrativeFormat, NarrativeNode, NarrativeNodeKind, UID } from '@ip-hua/contracts';
 import {
-  adaptTextToInteractiveSlices,
+  JOURNEY_TO_THE_WEST_SAMPLE,
   createUid,
+  decomposeNovelToWorldTree,
   scanAiFlavor,
   validateNarrativeAndTimeline,
 } from '@ip-hua/core';
@@ -47,12 +59,24 @@ const CANON_COLORS: Record<CanonLevel, string> = {
 
 const NODE_KIND_LABEL: Record<NarrativeNodeKind, string> = {
   real: '实在节点',
-  virtual: '虚拟节点',
+  virtual: '虚拟/假想',
   snapshot: '快照分岔点',
   ending: '终幕节点',
 };
 
-export const NarrativeStudioView: React.FC = () => {
+/** Helper component inside ReactFlowProvider to auto-fit camera when graph topology changes */
+const FitViewOnTopologyChange: React.FC<{ triggerKey: string }> = ({ triggerKey }) => {
+  const { fitView } = useReactFlow();
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      fitView({ padding: 0.18, duration: 260 });
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [triggerKey, fitView]);
+  return null;
+};
+
+const NarrativeStudioInner: React.FC = () => {
   const {
     project,
     selectedUid,
@@ -67,6 +91,15 @@ export const NarrativeStudioView: React.FC = () => {
   } = useStudio();
   const isDark = activeSkinId !== 'pack-female-modern-orthodox-premium';
 
+  const novelFileRef = useRef<HTMLInputElement>(null);
+
+  const [viewMode, setViewMode] = useState<'graph' | 'outline'>('graph');
+  const [chapterFilter, setChapterFilter] = useState<string>('ALL');
+  const [layoutDir, setLayoutDir] = useState<'RIGHT' | 'DOWN'>('RIGHT');
+  const [selectedEdgeUid, setSelectedEdgeUid] = useState<UID | null>(null);
+  const [fitTrigger, setFitTrigger] = useState<string>('init');
+  const [diagExpanded, setDiagExpanded] = useState<boolean>(false);
+
   const [parallelN, setParallelN] = useState(3);
   const [polisherUid, setPolisherUid] = useState<string>(
     () => assistantMarket.listAssistants().find((a) => a.role === 'style-polisher')?.uid ?? '',
@@ -74,27 +107,58 @@ export const NarrativeStudioView: React.FC = () => {
   const [generating, setGenerating] = useState(false);
   const [editingDraftText, setEditingDraftText] = useState<Record<string, string>>({});
   const [focusVisible, setFocusVisible] = useState(false);
+
+  // Novel Decomposer modal state
   const [adaptModalOpen, setAdaptModalOpen] = useState(false);
   const [novelInput, setNovelInput] = useState('');
+  const [novelWorkTitle, setNovelWorkTitle] = useState('');
+  const [decomposeMode, setDecomposeMode] = useState<'replace-worldtree' | 'append-branches'>('replace-worldtree');
+  const [enableWhatIf, setEnableWhatIf] = useState(true);
+  const [maxSceneChars, setMaxSceneChars] = useState(420);
+
   const [fountainModalOpen, setFountainModalOpen] = useState(false);
   const [fountainText, setFountainText] = useState('');
   const [newEdgeTarget, setNewEdgeTarget] = useState<string>('');
   const [newEdgeLabel, setNewEdgeLabel] = useState('继续探索');
 
+  // Detect chapter/arc tags across all nodes for scalable epic navigation (e.g. 西游记 第一回..第一百回)
+  const chapterTags = useMemo(() => {
+    const tags = new Set<string>();
+    for (const n of project.narrativeGraph.nodes) {
+      const chapTag = n.tags.find((t) => /^第[零一二三四五六七八九十百千万0-9]+[回章节卷幕]|^楔子|^序/.test(t));
+      if (chapTag) tags.add(chapTag);
+    }
+    return Array.from(tags);
+  }, [project.narrativeGraph.nodes]);
+
+  const visibleNodes = useMemo(() => {
+    if (chapterFilter === 'ALL') return project.narrativeGraph.nodes;
+    return project.narrativeGraph.nodes.filter((n) => n.tags.includes(chapterFilter));
+  }, [project.narrativeGraph.nodes, chapterFilter]);
+
+  const visibleNodeIds = useMemo(() => new Set(visibleNodes.map((n) => n.uid)), [visibleNodes]);
+
+  const visibleEdges = useMemo(
+    () => project.narrativeGraph.edges.filter((e) => visibleNodeIds.has(e.from) && visibleNodeIds.has(e.to)),
+    [project.narrativeGraph.edges, visibleNodeIds],
+  );
+
   const activeNode: NarrativeNode | undefined = useMemo(() => {
     const bySel = project.narrativeGraph.nodes.find((n) => n.uid === selectedUid);
-    return bySel ?? project.narrativeGraph.nodes[0];
-  }, [project.narrativeGraph.nodes, selectedUid]);
+    return bySel ?? visibleNodes[0] ?? project.narrativeGraph.nodes[0];
+  }, [project.narrativeGraph.nodes, visibleNodes, selectedUid]);
+
+  const activeEdge: NarrativeEdge | undefined = useMemo(
+    () => project.narrativeGraph.edges.find((e) => e.uid === selectedEdgeUid),
+    [project.narrativeGraph.edges, selectedEdgeUid],
+  );
 
   const diagnostics = useMemo(
     () => validateNarrativeAndTimeline(project.narrativeGraph, project.timeline),
     [project.narrativeGraph, project.timeline],
   );
 
-  const aiFlavorReport = useMemo(
-    () => scanAiFlavor(activeNode?.body ?? ''),
-    [activeNode?.body],
-  );
+  const aiFlavorReport = useMemo(() => scanAiFlavor(activeNode?.body ?? ''), [activeNode?.body]);
 
   const activePools = useMemo(
     () => project.candidatePools.filter((p) => p.nodeUid === activeNode?.uid),
@@ -102,22 +166,44 @@ export const NarrativeStudioView: React.FC = () => {
   );
   const latestPool = activePools[0];
 
+  // Live preview of novel decomposition inside the modal
+  const novelPreview = useMemo(() => {
+    if (!novelInput.trim()) return null;
+    return decomposeNovelToWorldTree({
+      workUid: project.work.uid,
+      rawText: novelInput,
+      workTitle: novelWorkTitle || undefined,
+      generateWhatIfBranches: enableWhatIf,
+      maxSceneChars,
+    });
+  }, [novelInput, novelWorkTitle, enableWhatIf, maxSceneChars, project.work.uid]);
+
   const flowNodes: FlowNode[] = useMemo(
     () =>
-      project.narrativeGraph.nodes.map((n) => {
+      visibleNodes.map((n) => {
         const isSelected = n.uid === activeNode?.uid;
+        const isEntry = n.uid === project.narrativeGraph.entryNodeUid;
         return {
           id: n.uid,
           position: n.position,
+          draggable: true,
           data: {
             label: (
               <div style={{ textAlign: 'left', minWidth: 185 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, opacity: 0.9, marginBottom: 4 }}>
-                  <span style={{ color: isDark ? '#d4a65a' : '#6a5f53', fontWeight: 600 }}>{NODE_KIND_LABEL[n.kind]}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 4, fontSize: 10, opacity: 0.92, marginBottom: 4 }}>
+                  <span style={{ color: isDark ? '#eab958' : '#6a5f53', fontWeight: 700 }}>
+                    {isEntry ? '🚩 起点 · ' : ''}
+                    {NODE_KIND_LABEL[n.kind]}
+                  </span>
                   <span style={{ color: isDark ? '#7fd6be' : CANON_COLORS[n.canonLevel], fontWeight: 700 }}>{n.canonLevel}</span>
                 </div>
-                <div style={{ fontWeight: 700, fontSize: 12.5, lineHeight: 1.38, color: isDark ? '#f6f0e4' : '#241e19' }}>{n.title}</div>
-                <div style={{ fontSize: 10, color: isDark ? '#a99f8f' : '#6a5f53', marginTop: 4 }}>{n.storyTimeLabel}</div>
+                <div style={{ fontWeight: 700, fontSize: 12.5, lineHeight: 1.38, color: isDark ? '#f6f0e4' : '#241e19' }}>
+                  {n.title}
+                </div>
+                <div style={{ fontSize: 10, color: isDark ? '#a99f8f' : '#6a5f53', marginTop: 4, display: 'flex', justifyContent: 'space-between' }}>
+                  <span>{n.storyTimeLabel}</span>
+                  <span>{n.body.length} 字</span>
+                </div>
               </div>
             ),
           },
@@ -129,7 +215,7 @@ export const NarrativeStudioView: React.FC = () => {
               : isSelected
                 ? '#fffdf8'
                 : '#f7f2e8',
-            border: `${isSelected ? 2 : 1.5}px solid ${isSelected ? '#de5b4a' : isDark ? 'rgba(212, 166, 90, 0.55)' : CANON_COLORS[n.canonLevel]}`,
+            border: `${isSelected ? 2.2 : 1.5}px solid ${isSelected ? '#de5b4a' : isDark ? 'rgba(212, 166, 90, 0.55)' : CANON_COLORS[n.canonLevel]}`,
             borderRadius: 11,
             padding: '9px 11px',
             boxShadow: isSelected
@@ -140,34 +226,84 @@ export const NarrativeStudioView: React.FC = () => {
                 ? '0 6px 18px rgba(0, 0, 0, 0.45)'
                 : '0 3px 10px rgba(0,0,0,0.06)',
             color: isDark ? '#f6f0e4' : '#241e19',
-            width: 222,
+            width: 226,
           },
         };
       }),
-    [project.narrativeGraph.nodes, activeNode?.uid, isDark],
+    [visibleNodes, activeNode?.uid, project.narrativeGraph.entryNodeUid, isDark],
   );
 
   const flowEdges: FlowEdge[] = useMemo(
     () =>
-      project.narrativeGraph.edges.map((e) => ({
-        id: e.uid,
-        source: e.from,
-        target: e.to,
-        label: e.label,
-        animated: e.canonLevel !== 'canonical' || isDark,
-        style: { stroke: isDark ? '#d4a65a' : CANON_COLORS[e.canonLevel], strokeWidth: 2 },
-        labelStyle: { fontSize: 11, fill: isDark ? '#f2e6cf' : '#4f453a', fontWeight: 600 },
-        labelBgStyle: { fill: isDark ? '#181b25' : '#fbf8f2', fillOpacity: 0.92, stroke: isDark ? 'rgba(212,166,90,0.35)' : '#dfd5c3' },
-        labelBgPadding: [6, 3] as [number, number],
-        labelBgBorderRadius: 6,
-      })),
-    [project.narrativeGraph.edges, isDark],
+      visibleEdges.map((e) => {
+        const isEdgeSel = e.uid === selectedEdgeUid;
+        return {
+          id: e.uid,
+          source: e.from,
+          target: e.to,
+          label: e.label,
+          animated: e.canonLevel !== 'canonical' || isEdgeSel,
+          style: {
+            stroke: isEdgeSel ? '#de5b4a' : isDark ? (e.canonLevel === 'hypothetical' ? '#38c7a3' : '#d4a65a') : CANON_COLORS[e.canonLevel],
+            strokeWidth: isEdgeSel ? 3 : 2,
+            strokeDasharray: e.canonLevel === 'hypothetical' || e.canonLevel === 'dream' ? '6 4' : undefined,
+          },
+          labelStyle: { fontSize: 11, fill: isDark ? '#f2e6cf' : '#4f453a', fontWeight: 600 },
+          labelBgStyle: {
+            fill: isDark ? '#181b25' : '#fbf8f2',
+            fillOpacity: 0.94,
+            stroke: isEdgeSel ? '#de5b4a' : isDark ? 'rgba(212,166,90,0.38)' : '#dfd5c3',
+          },
+          labelBgPadding: [6, 3] as [number, number],
+          labelBgBorderRadius: 6,
+        };
+      }),
+    [visibleEdges, selectedEdgeUid, isDark],
   );
+
+  // Drag nodes interactively and persist new coordinates into project state
+  const handleNodesChange = (changes: NodeChange[]) => {
+    const posUpdates = changes.filter(
+      (c): c is Extract<NodeChange, { type: 'position' }> => c.type === 'position' && Boolean(c.position),
+    );
+    if (posUpdates.length === 0) return;
+    updateProject((prev) => {
+      for (const upd of posUpdates) {
+        const nd = prev.narrativeGraph.nodes.find((n) => n.uid === upd.id);
+        if (nd && upd.position) {
+          nd.position = { x: Math.round(upd.position.x), y: Math.round(upd.position.y) };
+        }
+      }
+      return prev;
+    });
+  };
+
+  // Drag wire from one node handle to another to create a branch edge directly on canvas!
+  const handleConnect = (conn: Connection) => {
+    if (!conn.source || !conn.target || conn.source === conn.target) return;
+    const newEdgeUid = createUid('edge');
+    updateProject((prev) => {
+      const exists = prev.narrativeGraph.edges.some((e) => e.from === conn.source && e.to === conn.target);
+      if (exists) return prev;
+      prev.narrativeGraph.edges.push({
+        uid: newEdgeUid,
+        from: conn.source as UID,
+        to: conn.target as UID,
+        label: '新连线分支',
+        weight: 1,
+        canonLevel: 'canonical',
+      });
+      return prev;
+    }, '画布拖拽连线新增分支');
+    setSelectedEdgeUid(newEdgeUid);
+    Toast.success('已拖拽建立分支连线，点击连线可编辑选项文案与骰子权重');
+  };
 
   const handleAddNode = (kind: NarrativeNodeKind) => {
     const newUid = createUid('node');
     const count = project.narrativeGraph.nodes.length;
     updateProject((prev) => {
+      const basePos = activeNode ? activeNode.position : { x: 100, y: 120 };
       const node: NarrativeNode = {
         uid: newUid,
         work: prev.work.uid,
@@ -182,8 +318,8 @@ export const NarrativeStudioView: React.FC = () => {
         storyTimeLabel: `第 ${count + 1} 幕`,
         storyTimestamp: count + 1,
         discourseOrder: count,
-        position: { x: 120 + (count % 4) * 260, y: 120 + Math.floor(count / 4) * 180 },
-        tags: [NODE_KIND_LABEL[kind]],
+        position: { x: basePos.x + 290, y: basePos.y + (kind === 'virtual' ? 155 : 0) },
+        tags: chapterFilter !== 'ALL' ? [chapterFilter, NODE_KIND_LABEL[kind]] : [NODE_KIND_LABEL[kind]],
       };
       prev.narrativeGraph.nodes.push(node);
       if (activeNode) {
@@ -191,7 +327,7 @@ export const NarrativeStudioView: React.FC = () => {
           uid: createUid('edge'),
           from: activeNode.uid,
           to: newUid,
-          label: '新分支方向',
+          label: kind === 'virtual' ? '假想分岔路线' : '主线继续推进',
           weight: 1,
           canonLevel: node.canonLevel,
         });
@@ -199,15 +335,99 @@ export const NarrativeStudioView: React.FC = () => {
       return prev;
     }, `新增叙事节点：${NODE_KIND_LABEL[kind]}`);
     setSelectedUid(newUid);
+    setFitTrigger(`add-${Date.now()}`);
   };
 
-  const handleAutoLayout = async () => {
-    const laidOut = await autoLayoutNarrativeGraph(project.narrativeGraph);
+  /** 一键双分支分岔（正史主线 + 假想平行线） */
+  const handleQuickDualFork = () => {
+    if (!activeNode) return;
+    const canonUid = createUid('node');
+    const altUid = createUid('node');
+    const basePos = activeNode.position;
+    updateProject((prev) => {
+      const target = prev.narrativeGraph.nodes.find((n) => n.uid === activeNode.uid);
+      if (target) target.kind = 'snapshot';
+      const chapterTag = activeNode.tags.find((t) => /^第/.test(t));
+      prev.narrativeGraph.nodes.push(
+        {
+          uid: canonUid,
+          work: prev.work.uid,
+          title: `正史分支 · 承接「${activeNode.title.slice(0, 10)}」`,
+          kind: 'real',
+          format: activeNode.format,
+          canonLevel: 'canonical',
+          summary: '按原定逻辑推进的主线分支',
+          body: '',
+          participantUids: [...activeNode.participantUids],
+          loreUids: [...activeNode.loreUids],
+          storyTimeLabel: `${activeNode.storyTimeLabel} · 正史后续`,
+          storyTimestamp: activeNode.storyTimestamp + 1,
+          discourseOrder: prev.narrativeGraph.nodes.length,
+          position: { x: basePos.x + 300, y: Math.max(40, basePos.y - 90) },
+          tags: chapterTag ? [chapterTag, '正史分支'] : ['正史分支'],
+        },
+        {
+          uid: altUid,
+          work: prev.work.uid,
+          title: `假想分支 · 反转「${activeNode.title.slice(0, 10)}」`,
+          kind: 'virtual',
+          format: activeNode.format,
+          canonLevel: 'hypothetical',
+          summary: '打破常规套路的 What-If 平行世界线',
+          body: '',
+          participantUids: [...activeNode.participantUids],
+          loreUids: [...activeNode.loreUids],
+          storyTimeLabel: `${activeNode.storyTimeLabel} · 平行变格`,
+          storyTimestamp: activeNode.storyTimestamp + 1,
+          discourseOrder: prev.narrativeGraph.nodes.length + 1,
+          position: { x: basePos.x + 300, y: basePos.y + 120 },
+          tags: chapterTag ? [chapterTag, '假想分支', 'What-If'] : ['假想分支', 'What-If'],
+        },
+      );
+      prev.narrativeGraph.edges.push(
+        { uid: createUid('edge'), from: activeNode.uid, to: canonUid, label: '顺应局势（正史）', weight: 1.5, canonLevel: 'canonical' },
+        { uid: createUid('edge'), from: activeNode.uid, to: altUid, label: '反套路破局（假想）', weight: 1.0, canonLevel: 'hypothetical' },
+      );
+      return prev;
+    }, `从「${activeNode.title}」一键双分支分岔`);
+    setFitTrigger(`fork-${Date.now()}`);
+    Toast.success('已从当前节点分岔出「正史主线 + 假想支线」并自动设为快照分岔点！');
+  };
+
+  const handleDeleteNode = (uid: UID) => {
+    if (project.narrativeGraph.nodes.length <= 1) {
+      Toast.warning('至少保留一个叙事节点');
+      return;
+    }
+    updateProject((prev) => {
+      prev.narrativeGraph.nodes = prev.narrativeGraph.nodes.filter((n) => n.uid !== uid);
+      prev.narrativeGraph.edges = prev.narrativeGraph.edges.filter((e) => e.from !== uid && e.to !== uid);
+      if (prev.narrativeGraph.entryNodeUid === uid) {
+        prev.narrativeGraph.entryNodeUid = prev.narrativeGraph.nodes[0]?.uid;
+      }
+      return prev;
+    }, '删除叙事节点');
+    setSelectedUid(project.narrativeGraph.nodes.find((n) => n.uid !== uid)?.uid ?? null);
+    Toast.success('已删除节点及相关断链');
+  };
+
+  const handleDeleteEdge = (uid: UID) => {
+    updateProject((prev) => {
+      prev.narrativeGraph.edges = prev.narrativeGraph.edges.filter((e) => e.uid !== uid);
+      return prev;
+    }, '删除分支连线');
+    setSelectedEdgeUid(null);
+  };
+
+  const handleAutoLayout = async (dir: 'RIGHT' | 'DOWN' = layoutDir) => {
+    setLayoutDir(dir);
+    const laidOut = await autoLayoutNarrativeGraph(project.narrativeGraph, dir);
     updateProject((prev) => {
       prev.narrativeGraph = laidOut;
       return prev;
     });
-    Toast.success('已通过 elkjs 完成树形自动排版');
+    setFitTrigger(`layout-${dir}-${Date.now()}`);
+    Toast.success(`已通过 elkjs 完成${dir === 'RIGHT' ? '横向时间树' : '纵向世界树'}自动排版`);
   };
 
   const handleGenerate = async () => {
@@ -248,26 +468,126 @@ export const NarrativeStudioView: React.FC = () => {
       return prev;
     }, '导入 Fountain 剧本');
     setFountainModalOpen(false);
+    setFitTrigger(`fountain-${Date.now()}`);
     Toast.success(`已导入 ${imported.nodes.length} 场 Fountain 剧本节点`);
   };
 
-  const handleAdaptNovel = () => {
-    if (!novelInput.trim()) return;
-    const { nodes, edges } = adaptTextToInteractiveSlices(project.work.uid, novelInput);
-    updateProject((prev) => {
-      prev.narrativeGraph.nodes.push(...nodes);
-      prev.narrativeGraph.edges.push(...edges);
-      return prev;
-    }, `长文改编互动切片 (+${nodes.length} 节点)`);
+  /** Upload local .txt/.md novel file with automatic UTF-8 / GB18030 Chinese encoding fallback */
+  const handleUploadNovelFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const buf = await file.arrayBuffer();
+    let decoded = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+    // If garbled replacement chars appear heavily, retry GB18030 (standard Windows Chinese TXT encoding!)
+    const badChars = (decoded.match(/\uFFFD/g) ?? []).length;
+    if (badChars > 8) {
+      try {
+        decoded = new TextDecoder('gb18030').decode(buf);
+      } catch {
+        // keep utf-8 fallback
+      }
+    }
+    setNovelInput(decoded);
+    setNovelWorkTitle(file.name.replace(/\.(txt|md)$/i, ''));
+    Toast.success(`已载入《${file.name}》（${decoded.length.toLocaleString()} 字），实时拆解预览已就绪`);
+    e.target.value = '';
+  };
+
+  const handleApplyNovelDecomposition = async () => {
+    if (!novelPreview) return;
+    const laidOutGraph = await autoLayoutNarrativeGraph(novelPreview.narrativeGraph, layoutDir);
+
+    if (decomposeMode === 'replace-worldtree') {
+      updateProject((prev) => {
+        prev.work.title = novelPreview.workTitle;
+        prev.work.logline = `由长文整书拆解生成：共 ${novelPreview.stats.chaptersCount} 章回、${novelPreview.stats.nodesCount} 叙事节点（含 ${novelPreview.stats.whatIfBranchesCount} 条假想分岔）、${novelPreview.stats.personasCount} 位核心角色与 ${novelPreview.stats.poisCount} 处地点。`;
+        prev.narrativeGraph = laidOutGraph;
+        if (novelPreview.personas.length > 0) prev.personas = novelPreview.personas;
+        if (novelPreview.loreEntries.length > 0) prev.loreEntries = novelPreview.loreEntries;
+        if (novelPreview.pois.length > 0) {
+          prev.mapDoc.title = `${novelPreview.workTitle} · 舆图`;
+          prev.mapDoc.pois = novelPreview.pois;
+          prev.mapDoc.bindings = novelPreview.bindings;
+          // Refresh map regions to match the decomposed novel's geography instead of keeping prior template's districts
+          const regUid = createUid('region');
+          prev.mapDoc.regions = [
+            {
+              uid: regUid,
+              name: `${novelPreview.workTitle.slice(0, 8)} · 主境舆图`,
+              color: '#d4c3a3',
+              polygon: [
+                { x: 90, y: 80 },
+                { x: 910, y: 80 },
+                { x: 910, y: 540 },
+                { x: 90, y: 540 },
+              ],
+              biome: '原著地貌域',
+              climateZone: '拆书自动生成疆域',
+              monsoonPattern: '可在地理学深度模式补充该书季风气候',
+              oceanCurrent: '可在地理学深度模式补充水系洋流',
+              urbanRuralMix: `含 ${novelPreview.pois.map((p) => p.name).slice(0, 4).join('、')} 等核心地标`,
+              architectureNotes: '自动与叙事树章回节点双向绑定',
+            },
+          ];
+          prev.mapDoc.pois.forEach((poi) => {
+            poi.regionUid = regUid;
+          });
+          prev.mapDoc.features = [];
+        }
+        if (novelPreview.relations.length > 0) prev.relations = novelPreview.relations;
+        if (novelPreview.timeline.length > 0) prev.timeline = novelPreview.timeline;
+        return prev;
+      }, `整书拆解重建世界树：《${novelPreview.workTitle}》（${novelPreview.stats.chaptersCount}回 / ${novelPreview.stats.nodesCount}节点）`);
+      setChapterFilter('ALL');
+      setSelectedUid(laidOutGraph.entryNodeUid ?? laidOutGraph.nodes[0]?.uid ?? null);
+    } else {
+      updateProject((prev) => {
+        const offsetX = activeNode ? activeNode.position.x + 320 : 200;
+        const shiftedNodes = laidOutGraph.nodes.map((n) => ({
+          ...n,
+          position: { x: n.position.x + offsetX, y: n.position.y },
+        }));
+        prev.narrativeGraph.nodes.push(...shiftedNodes);
+        prev.narrativeGraph.edges.push(...laidOutGraph.edges);
+        if (activeNode && shiftedNodes[0]) {
+          prev.narrativeGraph.edges.push({
+            uid: createUid('edge'),
+            from: activeNode.uid,
+            to: shiftedNodes[0].uid,
+            label: `接入拆解篇章：${novelPreview.chapters[0]?.chapterTag ?? '新篇章'}`,
+            weight: 1,
+            canonLevel: 'canonical',
+          });
+        }
+        return prev;
+      }, `追加小说拆解分支 (+${laidOutGraph.nodes.length} 节点)`);
+      setSelectedUid(laidOutGraph.nodes[0]?.uid ?? null);
+    }
+
     setAdaptModalOpen(false);
-    setNovelInput('');
-    Toast.success(`已将长文拆解为 ${nodes.length} 个互动分支切片`);
+    setFitTrigger(`novel-${Date.now()}`);
+    markGoldenStep('narrative');
+    Toast.success(
+      `拆解成功！生成 ${novelPreview.stats.chaptersCount} 回、${novelPreview.stats.nodesCount} 个节点（含 ${novelPreview.stats.whatIfBranchesCount} 条假想分岔）、${novelPreview.stats.personasCount} 角色、${novelPreview.stats.poisCount} 地点！`,
+    );
   };
 
   const polisherOptions = assistantMarket.listAssistants().map((a) => ({
     label: `${a.name} (${a.role})`,
     value: a.uid,
   }));
+
+  // Group nodes by chapter tag for the Outline Tree view
+  const outlineGroups = useMemo(() => {
+    const groups = new Map<string, NarrativeNode[]>();
+    for (const n of visibleNodes) {
+      const chap = n.tags.find((t) => /^第[零一二三四五六七八九十百千万0-9]+[回章节卷幕]|^楔子|^序/.test(t)) ?? '未分章节点';
+      const arr = groups.get(chap) ?? [];
+      arr.push(n);
+      groups.set(chap, arr);
+    }
+    return Array.from(groups.entries());
+  }, [visibleNodes]);
 
   return (
     <div style={{ display: 'grid', gap: 16 }}>
@@ -278,24 +598,33 @@ export const NarrativeStudioView: React.FC = () => {
             分支叙事树 & 四引擎平行 N 稿创作回路（§2 核心初心）
           </h2>
           <div style={{ fontSize: 12, color: 'var(--ip-text-muted)' }}>
-            挑选即创作：人物引擎×N → 叙事引擎 → 世界观校验 → 润色扫描 → 平行 N 稿全留档可回溯
+            支持拖拽排布/拉线建枝/章回大纲折叠/长篇小说整书拆解（如《西游记》TXT UTF-8/GBK 一键拆出章回+分岔+人物+地图）
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <Button
+            size="small"
+            type="primary"
+            theme="solid"
+            icon={<Scissors size={14} />}
+            onClick={() => setAdaptModalOpen(true)}
+          >
+            整书/小说拆解（支持《西游记》TXT）
+          </Button>
+          <Button size="small" icon={<GitFork size={14} />} onClick={handleQuickDualFork}>
+            一键双分支分岔
+          </Button>
           <Button size="small" icon={<Plus size={14} />} onClick={() => handleAddNode('real')}>
             + 实在节点
           </Button>
           <Button size="small" icon={<GitBranch size={14} />} onClick={() => handleAddNode('virtual')}>
-            + 虚拟/梦境
+            + 虚拟/假想
           </Button>
           <Button size="small" onClick={() => handleAddNode('snapshot')}>
             + 快照分岔
           </Button>
-          <Button size="small" icon={<LayoutGrid size={14} />} onClick={handleAutoLayout}>
-            elkjs 自动布局
-          </Button>
-          <Button size="small" icon={<Scissors size={14} />} onClick={() => setAdaptModalOpen(true)}>
-            小说→互动切片
+          <Button size="small" icon={<LayoutGrid size={14} />} onClick={() => handleAutoLayout(layoutDir === 'RIGHT' ? 'DOWN' : 'RIGHT')}>
+            切换{layoutDir === 'RIGHT' ? '纵向' : '横向'}树布局
           </Button>
           <Button
             size="small"
@@ -305,70 +634,262 @@ export const NarrativeStudioView: React.FC = () => {
               setFountainModalOpen(true);
             }}
           >
-            Fountain 剧本互通
+            Fountain 剧本
           </Button>
         </div>
       </div>
 
-      {/* Interactive ReactFlow Graph Canvas */}
-      <PaperCard tilt={false} padding={0} style={{ height: 370, overflow: 'hidden', position: 'relative' }}>
-        <div style={{ width: '100%', height: 370, background: isDark ? '#0e1017' : '#f7f2e8' }}>
-          <ReactFlow
-            nodes={flowNodes}
-            edges={flowEdges}
-            fitView
-            onNodeClick={(_, n) => setSelectedUid(n.id as UID)}
+      {/* View Switcher (Graph <-> Outline Tree) + Chapter/Arc Filter Bar */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Button
+            size="small"
+            type={viewMode === 'graph' ? 'primary' : 'tertiary'}
+            icon={<Network size={13} />}
+            onClick={() => setViewMode('graph')}
           >
-            <Background gap={22} color={isDark ? 'rgba(212, 166, 90, 0.22)' : '#cfc2ab'} />
-            <Controls />
-            <MiniMap
-              nodeStrokeWidth={3}
-              nodeColor={isDark ? '#d4a65a' : '#a5793a'}
-              maskColor={isDark ? 'rgba(10, 12, 18, 0.72)' : 'rgba(245, 240, 229, 0.65)'}
-              style={{ background: isDark ? '#141722' : '#fbf8f2', border: '1px solid var(--ip-border-strong)' }}
-              zoomable
-              pannable
-            />
-          </ReactFlow>
-        </div>
-        {diagnostics.length > 0 && (
-          <div
-            style={{
-              position: 'absolute',
-              top: 10,
-              right: 10,
-              maxWidth: 320,
-              background: isDark ? 'rgba(24, 27, 37, 0.94)' : 'rgba(251, 248, 242, 0.95)',
-              color: 'var(--ip-text-primary)',
-              border: '1px solid var(--ip-border-strong)',
-              borderRadius: 10,
-              padding: '9px 12px',
-              fontSize: 11,
-              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.24)',
-              backdropFilter: 'blur(8px)',
-              zIndex: 5,
-            }}
+            分支节点画布 ({visibleNodes.length})
+          </Button>
+          <Button
+            size="small"
+            type={viewMode === 'outline' ? 'primary' : 'tertiary'}
+            icon={<ListTree size={13} />}
+            onClick={() => setViewMode('outline')}
           >
-            <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4, color: 'var(--ip-accent-brass)' }}>
-              <AlertTriangle size={13} style={{ color: 'var(--ip-accent-brass)' }} />
-              结构程序性校验（0 Token · {diagnostics.length} 条提示）
+            分回大纲树视图
+          </Button>
+
+          {chapterTags.length > 0 && (
+            <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginLeft: 6 }}>
+              <Tag
+                color={chapterFilter === 'ALL' ? 'red' : 'white'}
+                style={{ cursor: 'pointer' }}
+                onClick={() => {
+                  setChapterFilter('ALL');
+                  setFitTrigger(`ch-all-${Date.now()}`);
+                }}
+              >
+                全书总览 ({project.narrativeGraph.nodes.length})
+              </Tag>
+              {chapterTags.map((ch) => (
+                <Tag
+                  key={ch}
+                  color={chapterFilter === ch ? 'amber' : 'white'}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    setChapterFilter(ch);
+                    setFitTrigger(`ch-${ch}-${Date.now()}`);
+                  }}
+                >
+                  {ch}
+                </Tag>
+              ))}
             </div>
-            {diagnostics.slice(0, 3).map((d, idx) => (
-              <div key={idx} style={{ color: 'var(--ip-text-secondary)', marginTop: 2, lineHeight: 1.45 }}>
-                • {d.message}
+          )}
+        </div>
+        <span style={{ fontSize: 11, color: 'var(--ip-text-muted)' }}>
+          提示：节点可直接拖拽；拖住节点边缘小圆点连到另一节点即可创建分支；点击连线可改选项文案/条件/骰子权重
+        </span>
+      </div>
+
+      {/* Main Canvas OR Chapter Outline Tree View */}
+      {viewMode === 'graph' ? (
+        <PaperCard tilt={false} padding={0} style={{ height: 400, overflow: 'hidden', position: 'relative' }}>
+          <div style={{ width: '100%', height: 400, background: isDark ? '#0e1017' : '#f7f2e8' }}>
+            <ReactFlow
+              nodes={flowNodes}
+              edges={flowEdges}
+              fitView
+              onNodesChange={handleNodesChange}
+              onConnect={handleConnect}
+              onNodeClick={(_, n) => {
+                setSelectedUid(n.id as UID);
+                setSelectedEdgeUid(null);
+              }}
+              onEdgeClick={(_, e) => setSelectedEdgeUid(e.id as UID)}
+            >
+              <FitViewOnTopologyChange triggerKey={fitTrigger} />
+              <Background gap={22} color={isDark ? 'rgba(212, 166, 90, 0.22)' : '#cfc2ab'} />
+              <Controls />
+              <MiniMap
+                nodeStrokeWidth={3}
+                nodeColor={isDark ? '#d4a65a' : '#a5793a'}
+                maskColor={isDark ? 'rgba(10, 12, 18, 0.72)' : 'rgba(245, 240, 229, 0.65)'}
+                style={{ background: isDark ? '#141722' : '#fbf8f2', border: '1px solid var(--ip-border-strong)' }}
+                zoomable
+                pannable
+              />
+            </ReactFlow>
+          </div>
+          {diagnostics.length > 0 && (
+            <div
+              onClick={() => setDiagExpanded((v) => !v)}
+              title="点击展开/收起结构校验提示"
+              style={{
+                position: 'absolute',
+                top: 10,
+                right: 10,
+                maxWidth: diagExpanded ? 330 : 210,
+                cursor: 'pointer',
+                background: isDark ? 'rgba(24, 27, 37, 0.92)' : 'rgba(251, 248, 242, 0.94)',
+                color: 'var(--ip-text-primary)',
+                border: '1px solid var(--ip-border-strong)',
+                borderRadius: 10,
+                padding: diagExpanded ? '9px 12px' : '5px 10px',
+                fontSize: 11,
+                boxShadow: '0 6px 20px rgba(0, 0, 0, 0.22)',
+                backdropFilter: 'blur(8px)',
+                zIndex: 5,
+              }}
+            >
+              <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, color: 'var(--ip-accent-brass)' }}>
+                <AlertTriangle size={13} style={{ color: 'var(--ip-accent-brass)', flexShrink: 0 }} />
+                <span>结构校验 ({diagnostics.length}) {diagExpanded ? '▾' : '▸'}</span>
+              </div>
+              {diagExpanded &&
+                diagnostics.slice(0, 4).map((d, idx) => (
+                  <div key={idx} style={{ color: 'var(--ip-text-secondary)', marginTop: 4, lineHeight: 1.45 }}>
+                    • {d.message}
+                  </div>
+                ))}
+            </div>
+          )}
+        </PaperCard>
+      ) : (
+        /* Scalable Chapter/Arc Outline Tree View (ideal for 100-chapter novels like 西游记) */
+        <PaperCard tilt={false} padding={16}>
+          <div style={{ display: 'grid', gap: 14, maxHeight: 420, overflowY: 'auto' }} className="ip-scroll">
+            {outlineGroups.map(([chapName, chapNodes]) => (
+              <div
+                key={chapName}
+                style={{
+                  padding: 12,
+                  borderRadius: 10,
+                  border: '1px solid var(--ip-border-subtle)',
+                  background: 'var(--ip-bg-surface-raised)',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <span className="ip-serif" style={{ fontWeight: 700, fontSize: 15, color: 'var(--ip-accent-brass)' }}>
+                    📖 {chapName}
+                  </span>
+                  <Tag size="small">{chapNodes.length} 个节拍节点</Tag>
+                </div>
+                <div style={{ display: 'grid', gap: 6 }}>
+                  {chapNodes.map((nd) => {
+                    const outEdges = project.narrativeGraph.edges.filter((e) => e.from === nd.uid);
+                    const isSel = nd.uid === activeNode?.uid;
+                    return (
+                      <div
+                        key={nd.uid}
+                        onClick={() => setSelectedUid(nd.uid)}
+                        style={{
+                          cursor: 'pointer',
+                          padding: '8px 10px',
+                          borderRadius: 8,
+                          border: `1px solid ${isSel ? 'var(--ip-accent-cinnabar)' : 'var(--ip-border-subtle)'}`,
+                          background: isSel ? 'rgba(179,59,44,0.08)' : 'var(--ip-bg-surface)',
+                          marginLeft: nd.canonLevel === 'hypothetical' || nd.kind === 'virtual' ? 24 : 0,
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                          <div style={{ fontWeight: 700, fontSize: 13 }}>
+                            {nd.kind === 'virtual' ? '↳ 🌿 ' : '● '}
+                            {nd.title}
+                          </div>
+                          <div style={{ display: 'flex', gap: 5 }}>
+                            <Tag size="small" color={nd.canonLevel === 'canonical' ? 'green' : 'amber'}>
+                              {nd.canonLevel}
+                            </Tag>
+                            <Tag size="small">{nd.body.length} 字</Tag>
+                          </div>
+                        </div>
+                        <div style={{ fontSize: 11, color: 'var(--ip-text-muted)', marginTop: 3 }}>
+                          {nd.summary}
+                        </div>
+                        {outEdges.length > 0 && (
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 5 }}>
+                            {outEdges.map((e) => (
+                              <Tag key={e.uid} size="small" color="white">
+                                ➔ {e.label}
+                              </Tag>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             ))}
           </div>
-        )}
-      </PaperCard>
+        </PaperCard>
+      )}
+
+      {/* Selected Edge Inline Editor (Click any branch edge to edit choice label / condition / weight / delete) */}
+      {activeEdge && (
+        <PaperCard tilt={false} accent="brass" padding={14}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+            <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--ip-accent-brass)' }}>
+              正在编辑分支连线（点击画布空白或节点退出）：
+            </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', flex: 1, justifyContent: 'flex-end' }}>
+              <Input
+                size="small"
+                prefix="分支选项"
+                style={{ width: 220 }}
+                value={activeEdge.label}
+                onChange={(v) =>
+                  updateProject((p) => {
+                    const edge = p.narrativeGraph.edges.find((x) => x.uid === activeEdge.uid);
+                    if (edge) edge.label = v;
+                    return p;
+                  })
+                }
+              />
+              <Input
+                size="small"
+                prefix="触发条件"
+                placeholder="如 anger >= 15"
+                style={{ width: 170 }}
+                value={activeEdge.conditionExpr ?? ''}
+                onChange={(v) =>
+                  updateProject((p) => {
+                    const edge = p.narrativeGraph.edges.find((x) => x.uid === activeEdge.uid);
+                    if (edge) edge.conditionExpr = v;
+                    return p;
+                  })
+                }
+              />
+              <Input
+                size="small"
+                type="number"
+                prefix="骰权重"
+                style={{ width: 110 }}
+                value={String(activeEdge.weight)}
+                onChange={(v) =>
+                  updateProject((p) => {
+                    const edge = p.narrativeGraph.edges.find((x) => x.uid === activeEdge.uid);
+                    if (edge) edge.weight = Math.max(0.1, Number(v) || 1);
+                    return p;
+                  })
+                }
+              />
+              <Button size="small" type="danger" icon={<Trash2 size={13} />} onClick={() => handleDeleteEdge(activeEdge.uid)}>
+                删除连线
+              </Button>
+            </div>
+          </div>
+        </PaperCard>
+      )}
 
       {/* Active Node Workbench + §2 Core Loop */}
       {activeNode && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 16 }}>
           {/* Left: Node Editor + AI-Flavor Zero-Token Scanner */}
           <PaperCard tilt={false} padding={18}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                 <Tag color="amber">{NODE_KIND_LABEL[activeNode.kind]}</Tag>
                 <UidChip uid={activeNode.uid} label="当前节点" onJump={jumpToUid} compact />
                 {activeNode.locationUid && (
@@ -380,9 +901,26 @@ export const NarrativeStudioView: React.FC = () => {
                   />
                 )}
               </div>
-              <Button size="small" icon={<Maximize2 size={14} />} onClick={() => setFocusVisible(true)}>
-                沉浸聚焦
-              </Button>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <Button
+                  size="small"
+                  icon={<Flag size={13} />}
+                  disabled={project.narrativeGraph.entryNodeUid === activeNode.uid}
+                  onClick={() => {
+                    updateProject((p) => {
+                      p.narrativeGraph.entryNodeUid = activeNode.uid;
+                      return p;
+                    }, `设置起点节点：${activeNode.title}`);
+                    Toast.success('已设为故事开篇起点');
+                  }}
+                >
+                  设为起点
+                </Button>
+                <Button size="small" icon={<Maximize2 size={13} />} onClick={() => setFocusVisible(true)}>
+                  沉浸聚焦
+                </Button>
+                <Button size="small" type="danger" icon={<Trash2 size={13} />} onClick={() => handleDeleteNode(activeNode.uid)} />
+              </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
@@ -485,7 +1023,7 @@ export const NarrativeStudioView: React.FC = () => {
             </div>
 
             {/* Branch edge quick builder */}
-            <div style={{ display: 'flex', gap: 6, marginBottom: 12, alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: 6, marginBottom: 12, alignItems: 'center', flexWrap: 'wrap' }}>
               <Select
                 placeholder="连向目标节点"
                 value={newEdgeTarget}
@@ -495,7 +1033,7 @@ export const NarrativeStudioView: React.FC = () => {
                   .filter((n) => n.uid !== activeNode.uid)
                   .map((n) => ({ label: n.title, value: n.uid }))}
               />
-              <Input value={newEdgeLabel} onChange={setNewEdgeLabel} placeholder="分支选项文案" style={{ flex: 1 }} />
+              <Input value={newEdgeLabel} onChange={setNewEdgeLabel} placeholder="分支选项文案" style={{ flex: 1, minWidth: 120 }} />
               <Button size="small" onClick={handleAddEdge}>
                 连接分支
               </Button>
@@ -511,7 +1049,7 @@ export const NarrativeStudioView: React.FC = () => {
                 fontSize: 12,
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, flexWrap: 'wrap', gap: 6 }}>
                 <span style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <ScanSearch size={14} style={{ color: 'var(--ip-accent-jade)' }} />
                   文笔引擎 · 程序性 AI 味扫描（0 Token 零模型调用）
@@ -554,7 +1092,7 @@ export const NarrativeStudioView: React.FC = () => {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: '140px 1fr auto',
+                gridTemplateColumns: '130px 1fr auto',
                 gap: 10,
                 alignItems: 'center',
                 padding: 10,
@@ -632,7 +1170,6 @@ export const NarrativeStudioView: React.FC = () => {
                         onChange={(v) => setEditingDraftText((prev) => ({ ...prev, [cand.id]: v }))}
                       />
 
-                      {/* Four-engine trace summary */}
                       <div style={{ marginTop: 6, fontSize: 11, color: 'var(--ip-text-muted)', display: 'grid', gap: 2 }}>
                         {cand.engineTrace.map((st, idx) => (
                           <div key={idx}>
@@ -715,33 +1252,151 @@ export const NarrativeStudioView: React.FC = () => {
           </div>
         }
       >
-        <TextArea
-          className="ip-mono"
-          value={fountainText}
-          onChange={setFountainText}
-          autosize={{ minRows: 12, maxRows: 20 }}
-        />
+        <TextArea className="ip-mono" value={fountainText} onChange={setFountainText} autosize={{ minRows: 12, maxRows: 20 }} />
       </Modal>
 
-      {/* Novel -> Interactive Slices Modal */}
+      {/* Pro Long-Form Novel -> World Tree Decomposer Modal (Supports 西游记 TXT / UTF-8 & GBK / Chapters / What-If Forks) */}
       <Modal
-        title="长文 / 小说 → 互动分支切片改编器（§6.1）"
+        title="整书 / 长篇小说 → 世界树叙事树全要素拆解引擎（0 Token 离线极速）"
         visible={adaptModalOpen}
         onCancel={() => setAdaptModalOpen(false)}
-        onOk={handleAdaptNovel}
-        okText="立即切片并并入叙事树"
-        width={640}
+        onOk={handleApplyNovelDecomposition}
+        okText={decomposeMode === 'replace-worldtree' ? '一键拆解并重建世界树' : '追加分支到当前节点'}
+        okButtonProps={{ disabled: !novelPreview }}
+        width={760}
       >
-        <div style={{ fontSize: 12, color: 'var(--ip-text-muted)', marginBottom: 8 }}>
-          粘贴任意网文/剧本草稿（用空行分段），系统将自动拆解为多个带分支连线的互动节点并保留完整文本。
+        <div style={{ display: 'grid', gap: 12 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <input ref={novelFileRef} type="file" accept=".txt,.md" style={{ display: 'none' }} onChange={handleUploadNovelFile} />
+            <Button size="small" icon={<FileUp size={14} />} onClick={() => novelFileRef.current?.click()}>
+              上传本地 .txt / .md 小说（自动兼容 UTF-8 / GBK）
+            </Button>
+            <Button
+              size="small"
+              type="primary"
+              icon={<BookOpenCheck size={14} />}
+              onClick={() => {
+                setNovelInput(JOURNEY_TO_THE_WEST_SAMPLE);
+                setNovelWorkTitle('西游记 · 世界树互动改编版');
+              }}
+            >
+              一键载入《西游记 · 前五回》实测样本
+            </Button>
+            <Input
+              size="small"
+              style={{ flex: 1, minWidth: 160 }}
+              prefix="作品名"
+              placeholder="留空自动识别"
+              value={novelWorkTitle}
+              onChange={setNovelWorkTitle}
+            />
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              gap: 14,
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              padding: '8px 12px',
+              borderRadius: 8,
+              background: 'var(--ip-bg-surface-raised)',
+              fontSize: 12,
+            }}
+          >
+            <Select
+              size="small"
+              value={decomposeMode}
+              onChange={(v) => setDecomposeMode(v as typeof decomposeMode)}
+              style={{ width: 250 }}
+              optionList={[
+                { label: '重建整棵世界树（覆盖叙事+抽取人物/地图/世界书）', value: 'replace-worldtree' },
+                { label: '仅追加叙事节点到当前选中节点后方', value: 'append-branches' },
+              ]}
+            />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              自动生成假想互动分岔（What-If）
+              <Switch size="small" checked={enableWhatIf} onChange={setEnableWhatIf} />
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              单节拍字数上限
+              <Select
+                size="small"
+                value={maxSceneChars}
+                onChange={(v) => setMaxSceneChars(Number(v))}
+                style={{ width: 96 }}
+                optionList={[
+                  { label: '280字', value: 280 },
+                  { label: '420字', value: 420 },
+                  { label: '700字', value: 700 },
+                ]}
+              />
+            </span>
+          </div>
+
+          <TextArea
+            value={novelInput}
+            onChange={setNovelInput}
+            autosize={{ minRows: 7, maxRows: 12 }}
+            placeholder="支持单换行古典章回体（如「第一回 灵根育孕源流出…」「第二回…」）或现代网文（第1章…），直接粘贴或点上方按钮上传 .txt 文件…"
+          />
+
+          {/* Real-time Decomposition Preview Panel */}
+          {novelPreview && (
+            <div
+              style={{
+                padding: 12,
+                borderRadius: 10,
+                border: '1px solid var(--ip-accent-jade)',
+                background: 'rgba(44, 107, 91, 0.08)',
+                fontSize: 12,
+                display: 'grid',
+                gap: 6,
+              }}
+            >
+              <div style={{ fontWeight: 700, color: 'var(--ip-accent-jade)' }}>
+                ✓ 实时拆解预览：《{novelPreview.workTitle}》（{novelPreview.stats.totalChars.toLocaleString()} 字 · 0 Token）
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <Tag color="amber">章回 {novelPreview.stats.chaptersCount} 回</Tag>
+                <Tag color="green">叙事节点 {novelPreview.stats.nodesCount} 个</Tag>
+                <Tag color="red">假想分岔 {novelPreview.stats.whatIfBranchesCount} 条</Tag>
+                <Tag color="blue">人物 {novelPreview.stats.personasCount} 位</Tag>
+                <Tag color="violet">地图地标 {novelPreview.stats.poisCount} 处</Tag>
+                <Tag>世界书法宝/设定 {novelPreview.stats.loreCount} 条</Tag>
+              </div>
+              <div style={{ color: 'var(--ip-text-secondary)' }}>
+                <b>识别章回：</b>
+                {novelPreview.chapters.map((c) => `${c.chapterTag}(${c.sceneCount}场/${c.branchCount}分岔)`).join(' → ')}
+              </div>
+              {novelPreview.personas.length > 0 && (
+                <div style={{ color: 'var(--ip-text-secondary)' }}>
+                  <b>抽取人物：</b>
+                  {novelPreview.personas.map((p) => p.deep.identity.name).join('、')}
+                </div>
+              )}
+              {novelPreview.pois.length > 0 && (
+                <div style={{ color: 'var(--ip-text-secondary)' }}>
+                  <b>抽取地标（自动绑地图）：</b>
+                  {novelPreview.pois.map((p) => p.name).join('、')}
+                </div>
+              )}
+              {novelPreview.loreEntries.length > 0 && (
+                <div style={{ color: 'var(--ip-text-secondary)' }}>
+                  <b>抽取世界书：</b>
+                  {novelPreview.loreEntries.map((l) => l.title).join('、')}
+                </div>
+              )}
+            </div>
+          )}
         </div>
-        <TextArea
-          value={novelInput}
-          onChange={setNovelInput}
-          autosize={{ minRows: 8, maxRows: 16 }}
-          placeholder="第一段……&#10;&#10;第二段……"
-        />
       </Modal>
     </div>
   );
 };
+
+export const NarrativeStudioView: React.FC = () => (
+  <ReactFlowProvider>
+    <NarrativeStudioInner />
+  </ReactFlowProvider>
+);

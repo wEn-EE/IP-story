@@ -251,17 +251,20 @@ export function importAzgaarJsonToMapDocument(workUid: UID, rawJson: string): Ma
 }
 
 /** elkjs 自动树形布局适配器（严格隔离于 packages/adapters，选用 EPL-2.0 许可 §7.3） */
-export async function autoLayoutNarrativeGraph(graph: NarrativeGraph): Promise<NarrativeGraph> {
+export async function autoLayoutNarrativeGraph(
+  graph: NarrativeGraph,
+  direction: 'RIGHT' | 'DOWN' = 'RIGHT',
+): Promise<NarrativeGraph> {
   const elk = new ELK();
   const elkGraph = {
     id: 'root',
     layoutOptions: {
       'elk.algorithm': 'layered',
-      'elk.direction': 'RIGHT',
-      'elk.spacing.nodeNode': '65',
-      'elk.layered.spacing.nodeNodeBetweenLayers': '110',
+      'elk.direction': direction,
+      'elk.spacing.nodeNode': direction === 'DOWN' ? '60' : '58',
+      'elk.layered.spacing.nodeNodeBetweenLayers': direction === 'DOWN' ? '95' : '115',
     },
-    children: graph.nodes.map((n) => ({ id: n.uid, width: 230, height: 110 })),
+    children: graph.nodes.map((n) => ({ id: n.uid, width: 235, height: 112 })),
     edges: graph.edges
       .filter((e) => graph.nodes.some((n) => n.uid === e.from) && graph.nodes.some((n) => n.uid === e.to))
       .map((e) => ({ id: e.uid, sources: [e.from], targets: [e.to] })),
