@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Button, Input, Select, Slider, Switch, Tag, TextArea, Toast } from '@douyinfe/semi-ui';
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts';
-import { Download, ImagePlus, Plus, Sparkles, Upload, UserPlus } from 'lucide-react';
+import { Download, ImagePlus, Plus, Sparkles, Trash2, Upload, UserPlus, Zap } from 'lucide-react';
 import type { EmotionState, PersonaCard, UID } from '@ip-hua/contracts';
 import {
   createUid,
@@ -56,6 +56,9 @@ export const PersonaStageView: React.FC = () => {
   const [lastBeat, setLastBeat] = useState<PersonaBeatOutcome | null>(null);
   const [customTagInput, setCustomTagInput] = useState('');
   const [customPortraits, setCustomPortraits] = useState<Record<string, string>>({});
+  const [newTriggerEvent, setNewTriggerEvent] = useState('BETRAYED');
+  const [newTriggerTo, setNewTriggerTo] = useState<EmotionState>('angry');
+  const [newTriggerDelta, setNewTriggerDelta] = useState(5);
 
   const activePersona: PersonaCard | undefined = useMemo(() => {
     const found = project.personas.find((p) => p.uid === selectedUid);
@@ -210,6 +213,25 @@ export const PersonaStageView: React.FC = () => {
       Toast.success(`已将本地立绘热挂载到角色「${activePersona.deep.identity.name}」！`);
     };
     reader.readAsDataURL(file);
+  };
+
+  const deleteActivePersona = () => {
+    if (!activePersona) return;
+    if (project.personas.length <= 1) {
+      Toast.warning('至少保留一位角色');
+      return;
+    }
+    const uid = activePersona.uid;
+    updateProject((prev) => {
+      prev.personas = prev.personas.filter((p) => p.uid !== uid);
+      prev.relations = prev.relations.filter((r) => r.fromUid !== uid && r.toUid !== uid);
+      prev.narrativeGraph.nodes.forEach((n) => {
+        n.participantUids = n.participantUids.filter((id) => id !== uid);
+      });
+      return prev;
+    }, `删除角色「${activePersona.deep.identity.name}」`);
+    setSelectedUid(project.personas.find((p) => p.uid !== uid)?.uid ?? null);
+    Toast.success(`已删除角色「${activePersona.deep.identity.name}」`);
   };
 
   const toggleArchetypeTag = (tag: string) => {
@@ -388,7 +410,20 @@ export const PersonaStageView: React.FC = () => {
                 <div style={{ fontSize: 12, color: '#cfc4b2', margin: '4px 0 8px' }}>
                   {activePersona.deep.temperamentBase || activePersona.expressive.freeformBio.slice(0, 48)}
                 </div>
-                <UidChip uid={activePersona.uid} label="角色 UID" onJump={jumpToUid} compact />
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <UidChip uid={activePersona.uid} label="角色 UID" onJump={jumpToUid} compact />
+                  {activePersona.deep.identity.factionUid && (
+                    <UidChip
+                      uid={activePersona.deep.identity.factionUid}
+                      label={project.factions.find((f) => f.uid === activePersona.deep.identity.factionUid)?.name ?? '所属势力'}
+                      onJump={jumpToUid}
+                      compact
+                    />
+                  )}
+                  <Button size="small" type="danger" icon={<Trash2 size={12} />} onClick={deleteActivePersona}>
+                    删除角色
+                  </Button>
+                </div>
               </div>
             </div>
 
@@ -473,7 +508,7 @@ export const PersonaStageView: React.FC = () => {
             </div>
 
             {/* Basic Identity */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 10 }}>
               <Input
                 prefix="姓名"
                 value={activePersona.deep.identity.name}
@@ -488,6 +523,31 @@ export const PersonaStageView: React.FC = () => {
                 prefix="年龄"
                 value={activePersona.deep.identity.age}
                 onChange={(v) => patchPersona((p) => { p.deep.identity.age = v; }, 'deep.identity.age')}
+              />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
+              <Input
+                prefix="别称(逗号)"
+                value={activePersona.deep.identity.aliases.join(', ')}
+                onChange={(v) =>
+                  patchPersona((p) => {
+                    p.deep.identity.aliases = v.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+                  })
+                }
+              />
+              <Select
+                placeholder="绑定所属势力"
+                value={activePersona.deep.identity.factionUid ?? ''}
+                onChange={(v) =>
+                  patchPersona((p) => {
+                    p.deep.identity.factionUid = v ? (v as UID) : undefined;
+                  })
+                }
+                optionList={[
+                  { label: '（无归属势力）', value: '' },
+                  ...project.factions.map((f) => ({ label: `🏛 ${f.name}`, value: f.uid })),
+                ]}
               />
             </div>
 
@@ -649,12 +709,113 @@ export const PersonaStageView: React.FC = () => {
                   value={activePersona.deep.speechStyle}
                   onChange={(v) => patchPersona((p) => { p.deep.speechStyle = v; }, 'deep.speechStyle')}
                 />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                  <Input
+                    prefix="掌握资源(逗号)"
+                    placeholder="如 档案室钥匙, 资本通道"
+                    value={activePersona.deep.resources.join(', ')}
+                    onChange={(v) =>
+                      patchPersona((p) => {
+                        p.deep.resources = v.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+                      })
+                    }
+                  />
+                  <Input
+                    prefix="核心能力(逗号)"
+                    placeholder="如 笔迹辨伪, 危机谈判"
+                    value={activePersona.deep.abilities.join(', ')}
+                    onChange={(v) =>
+                      patchPersona((p) => {
+                        p.deep.abilities = v.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+                      })
+                    }
+                  />
+                </div>
                 <TextArea
                   placeholder="角色代表台词样例（每行一句）"
                   value={activePersona.deep.samples.join('\n')}
                   autosize={{ minRows: 2, maxRows: 4 }}
                   onChange={(v) => patchPersona((p) => { p.deep.samples = v.split('\n').filter(Boolean); })}
                 />
+
+                {/* Custom XState Emotion Trigger Builder */}
+                <div style={{ padding: 10, borderRadius: 10, background: 'var(--ip-bg-surface-raised)', border: '1px solid var(--ip-border-subtle)' }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
+                    <Zap size={13} style={{ color: 'var(--ip-accent-brass)' }} />
+                    自定义 XState 情绪状态机触发器（点击触发直接切换状态并加减烈度）
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+                    <Input size="small" style={{ width: 120 }} placeholder="触发事件名" value={newTriggerEvent} onChange={setNewTriggerEvent} />
+                    <Select
+                      size="small"
+                      style={{ width: 120 }}
+                      value={newTriggerTo}
+                      onChange={(v) => setNewTriggerTo(v as EmotionState)}
+                      optionList={Object.entries(EMOTION_AURA).map(([k, val]) => ({ label: `→ ${val.label}`, value: k }))}
+                    />
+                    <Input
+                      size="small"
+                      type="number"
+                      style={{ width: 96 }}
+                      prefix="怒±"
+                      value={String(newTriggerDelta)}
+                      onChange={(v) => setNewTriggerDelta(Number(v) || 0)}
+                    />
+                    <Button
+                      size="small"
+                      type="primary"
+                      onClick={() => {
+                        if (!newTriggerEvent.trim()) return;
+                        patchPersona((p) => {
+                          p.deep.emotion.triggers.push({
+                            event: newTriggerEvent.trim().toUpperCase(),
+                            from: '*',
+                            to: newTriggerTo,
+                            intensityDelta: newTriggerDelta,
+                          });
+                        });
+                        Toast.success(`已添加状态机触发器：${newTriggerEvent.trim().toUpperCase()}`);
+                      }}
+                    >
+                      + 添加规则
+                    </Button>
+                  </div>
+                  <div style={{ display: 'grid', gap: 5 }}>
+                    {activePersona.deep.emotion.triggers.map((tr, i) => (
+                      <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, padding: '4px 8px', borderRadius: 6, background: 'var(--ip-bg-surface)' }}>
+                        <span>
+                          <b>{tr.event}</b> ({tr.from} → <b style={{ color: EMOTION_AURA[tr.to]?.color }}>{tr.to}</b>, 怒意 {tr.intensityDelta >= 0 ? `+${tr.intensityDelta}` : tr.intensityDelta})
+                        </span>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          <Button
+                            size="small"
+                            onClick={() => {
+                              patchPersona((p) => {
+                                p.deep.emotion.current = tr.to;
+                                const nextAnger = Math.max(0, Math.min(20, (p.expressive.sliders.anger ?? 5) + tr.intensityDelta));
+                                p.expressive.sliders.anger = nextAnger;
+                                p.deep.emotion.intensity = nextAnger;
+                              });
+                              Toast.info(`触发 ${tr.event} → 情绪切换为 ${tr.to}`);
+                            }}
+                          >
+                            实测触发
+                          </Button>
+                          <Button
+                            size="small"
+                            type="danger"
+                            icon={<Trash2 size={11} />}
+                            onClick={() =>
+                              patchPersona((p) => {
+                                p.deep.emotion.triggers.splice(i, 1);
+                              })
+                            }
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
           </PaperCard>
@@ -693,11 +854,32 @@ export const PersonaStageView: React.FC = () => {
               </div>
 
               {boundSummary && (
-                <div style={{ padding: 10, borderRadius: 8, background: 'var(--ip-bg-surface-raised)', fontSize: 12 }}>
+                <div style={{ padding: 10, borderRadius: 8, background: 'var(--ip-bg-surface-raised)', fontSize: 12, marginBottom: 10 }}>
                   <div style={{ fontWeight: 600, marginBottom: 4 }}>版本绑定自动概括（编辑后自动重算）</div>
                   <div style={{ color: 'var(--ip-text-secondary)', lineHeight: 1.6 }}>{boundSummary.summary}</div>
                 </div>
               )}
+
+              {/* Appearances & Relations Quick Jump */}
+              <div style={{ fontSize: 12 }}>
+                <div style={{ fontWeight: 600, marginBottom: 5 }}>出场叙事节点与关系直达</div>
+                <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                  {project.narrativeGraph.nodes
+                    .filter((n) => n.participantUids.includes(activePersona.uid))
+                    .map((n) => (
+                      <UidChip key={n.uid} uid={n.uid} label={n.title.slice(0, 14)} onJump={jumpToUid} compact />
+                    ))}
+                  {project.relations
+                    .filter((r) => r.fromUid === activePersona.uid || r.toUid === activePersona.uid)
+                    .map((r) => {
+                      const otherUid = r.fromUid === activePersona.uid ? r.toUid : r.fromUid;
+                      const otherName = project.personas.find((p) => p.uid === otherUid)?.deep.identity.name ?? otherUid;
+                      return (
+                        <UidChip key={r.uid} uid={otherUid} label={`${otherName}(${r.relationType.slice(0, 6)})`} onJump={jumpToUid} compact />
+                      );
+                    })}
+                </div>
+              </div>
             </PaperCard>
           </div>
         </div>

@@ -232,3 +232,44 @@ function evaluatePlatformBaseline(
     notes,
   };
 }
+
+/** 零 Token 程序性一键去 AI 味改写器（针对高频翻译腔/模板套话做无损替换或清理） */
+const PROCEDURAL_DE_AI_REPLACEMENTS: Array<[RegExp, string]> = [
+  [/空气中弥漫着([^，。！？\n]{1,12})的(气息|气氛|味道)/g, '屋里浮着一层$1的味儿'],
+  [/嘴角勾起一抹([^，。！？\n]{0,6})冷笑/g, '唇角微微一压，笑意未达眼底'],
+  [/嘴角勾起一抹([^，。！？\n]{0,6})笑/g, '唇边轻轻一挑'],
+  [/眼神中闪过一丝([^，。！？\n]{1,8})/g, '目光微微一顿，掠过几分$1'],
+  [/总而言之[，,]?/g, ''],
+  [/综上所述[，,]?/g, ''],
+  [/值得注意的是[，,]?/g, ''],
+  [/毫无疑问[，,]?/g, ''],
+  [/显而易见[，,]?/g, ''],
+  [/不由自主地/g, '下意识'],
+  [/在某种程度上[，,]?/g, '说到底，'],
+  [/某种意义上[，,]?/g, ''],
+  [/一股难以言喻的/g, '一阵说不清道不明的'],
+  [/内心波涛汹涌/g, '胸口像压了一块沉石'],
+  [/这只是一个开始/g, '后面还有更麻烦的账等着算'],
+  [/命运的齿轮开始转动/g, '这一步踏出去，谁也回不了头'],
+  [/真正的风暴才刚刚开始/g, '窗外的雨势，这才真正大了起来'],
+];
+
+export function scrubAiFlavorProcedural(text: string): {
+  cleanedText: string;
+  replacementsApplied: number;
+  beforeScore: number;
+  afterScore: number;
+} {
+  const beforeScore = scanAiFlavor(text).score;
+  let next = text;
+  let replacementsApplied = 0;
+  for (const [re, rep] of PROCEDURAL_DE_AI_REPLACEMENTS) {
+    const matches = next.match(re);
+    if (matches) {
+      replacementsApplied += matches.length;
+      next = next.replace(re, rep);
+    }
+  }
+  const afterScore = scanAiFlavor(next).score;
+  return { cleanedText: next, replacementsApplied, beforeScore, afterScore };
+}

@@ -1,19 +1,24 @@
 import React, { useMemo, useState } from 'react';
-import { Button, Input, Modal, Select, Switch, Tag, TextArea, Toast } from '@douyinfe/semi-ui';
-import { BookOpen, Download, Landmark, Plus, Search, Upload } from 'lucide-react';
+import { Button, Input, Modal, Select, Slider, Switch, Tag, TextArea, Toast } from '@douyinfe/semi-ui';
+import { BookOpen, Download, Landmark, Plus, Search, ShieldAlert, Trash2, Upload } from 'lucide-react';
 import type { CanonLevel, FactionPoliticalEconomy, LoreEntry, UID } from '@ip-hua/contracts';
-import { createUid, selectWorldbookContext } from '@ip-hua/core';
+import { createUid, extractLoreFromText, selectWorldbookContext, validateWorldviewProcedural, type ExtractedFieldCandidate } from '@ip-hua/core';
 import { exportLorebookToTavernJson, importTavernJsonToLorebook } from '@ip-hua/adapters';
-import { PaperCard, UidChip } from '@ip-hua/ui';
+import { DualChannelInput, PaperCard, UidChip } from '@ip-hua/ui';
 import { useStudio } from '../state/studio-store.js';
 
 export const WorldLoreView: React.FC = () => {
-  const { project, selectedUid, setSelectedUid, jumpToUid, updateProject, markGoldenStep } = useStudio();
+  const { project, selectedUid, setSelectedUid, jumpToUid, updateProject, aiGateway, markGoldenStep } = useStudio();
 
   const [probeText, setProbeText] = useState('沈知微在梅雨夜拆开第九封火漆信，想起九年前旧书楼的失火案。');
   const [tavernModalOpen, setTavernModalOpen] = useState(false);
   const [tavernJsonText, setTavernJsonText] = useState('');
   const [activeFactionUid, setActiveFactionUid] = useState<UID | null>(project.factions[0]?.uid ?? null);
+  const [ruleKind, setRuleKind] = useState<'forbid_keyword' | 'require_keyword' | 'era_bound'>('forbid_keyword');
+  const [ruleValue, setRuleValue] = useState('');
+  const [ruleMessage, setRuleMessage] = useState('');
+  const [dipTargetUid, setDipTargetUid] = useState<string>('');
+  const [dipStance, setDipStance] = useState('暗中博弈');
 
   const activeLore: LoreEntry | undefined = useMemo(
     () => project.loreEntries.find((l) => l.uid === selectedUid) ?? project.loreEntries[0],
@@ -29,6 +34,62 @@ export const WorldLoreView: React.FC = () => {
     () => selectWorldbookContext(project.loreEntries, probeText),
     [project.loreEntries, probeText],
   );
+
+  const ruleCheckPreview = useMemo(
+    () =>
+      validateWorldviewProcedural({
+        draftText: probeText,
+        node: project.narrativeGraph.nodes[0] ?? {
+          uid: project.work.uid,
+          work: project.work.uid,
+          title: '模拟器',
+          kind: 'real',
+          format: 'prose',
+          canonLevel: 'canonical',
+          summary: '',
+          body: probeText,
+          participantUids: [],
+          loreUids: [],
+          storyTimeLabel: '',
+          storyTimestamp: 0,
+          discourseOrder: 0,
+          position: { x: 0, y: 0 },
+          tags: [],
+        },
+        matchedLore: injectionPreview.matched,
+        mapDoc: project.mapDoc,
+      }),
+    [probeText, injectionPreview.matched, project.narrativeGraph.nodes, project.work.uid, project.mapDoc],
+  );
+
+  const handleApplyExtractedLore = (approved: ExtractedFieldCandidate[]) => {
+    const map = new Map(approved.map((c) => [c.fieldPath, c.value]));
+    const uid = createUid('lore');
+    const forbid = typeof map.get('forbidKeyword') === 'string' ? String(map.get('forbidKeyword')) : '';
+    updateProject((prev) => {
+      prev.loreEntries.push({
+        uid,
+        work: prev.work.uid,
+        title: String(map.get('title') ?? '自然语言拆解词条'),
+        category: (map.get('category') as LoreEntry['category']) || 'worldview',
+        keys: Array.isArray(map.get('keys')) ? (map.get('keys') as string[]) : [],
+        secondaryKeys: [],
+        content: String(map.get('content') ?? ''),
+        priority: 750,
+        position: forbid ? 'tail' : 'head',
+        canonLevel: 'canonical',
+        enabled: true,
+        linkedUids: [],
+        constraints: forbid
+          ? [{ id: `c-${Date.now()}`, kind: 'forbid_keyword', value: forbid, message: `双通道自动抽取禁忌词：${forbid}` }]
+          : [],
+      });
+      return prev;
+    }, '双通道拆解新建世界书词条');
+    setSelectedUid(uid);
+    markGoldenStep('lore');
+    Toast.success('已从自然语言拆解并创建世界书词条！');
+  };
 
   const addLoreEntry = () => {
     const uid = createUid('lore');
@@ -175,6 +236,18 @@ export const WorldLoreView: React.FC = () => {
                       })
                     }
                   />
+                  <Button
+                    size="small"
+                    type="danger"
+                    icon={<Trash2 size={12} />}
+                    onClick={() => {
+                      updateProject((p) => {
+                        p.loreEntries = p.loreEntries.filter((x) => x.uid !== activeLore.uid);
+                        return p;
+                      }, `删除世界书词条「${activeLore.title}」`);
+                      Toast.success('已删除词条');
+                    }}
+                  />
                 </div>
               </div>
 
@@ -222,18 +295,53 @@ export const WorldLoreView: React.FC = () => {
                 />
               </div>
 
-              <Input
-                prefix="触发关键词(逗号隔开)"
-                style={{ marginBottom: 10 }}
-                value={activeLore.keys.join(', ')}
-                onChange={(v) =>
-                  updateProject((p) => {
-                    const t = p.loreEntries.find((x) => x.uid === activeLore.uid);
-                    if (t) t.keys = v.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
-                    return p;
-                  })
-                }
-              />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 160px 180px', gap: 8, alignItems: 'center', marginBottom: 10 }}>
+                <Input
+                  prefix="触发关键词"
+                  value={activeLore.keys.join(', ')}
+                  onChange={(v) =>
+                    updateProject((p) => {
+                      const t = p.loreEntries.find((x) => x.uid === activeLore.uid);
+                      if (t) t.keys = v.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+                      return p;
+                    })
+                  }
+                />
+                <Select
+                  value={activeLore.category}
+                  onChange={(v) =>
+                    updateProject((p) => {
+                      const t = p.loreEntries.find((x) => x.uid === activeLore.uid);
+                      if (t) t.category = v as LoreEntry['category'];
+                      return p;
+                    })
+                  }
+                  optionList={[
+                    { label: '世界观 worldview', value: 'worldview' },
+                    { label: '规则体系 rule', value: 'rule' },
+                    { label: '势力 faction', value: 'faction' },
+                    { label: '器物法宝 item', value: 'item' },
+                    { label: '地点 location', value: 'location' },
+                    { label: '历史 history', value: 'history' },
+                  ]}
+                />
+                <div style={{ fontSize: 11 }}>
+                  <div>注入优先级：<b>{activeLore.priority}</b></div>
+                  <Slider
+                    min={0}
+                    max={1000}
+                    step={10}
+                    value={activeLore.priority}
+                    onChange={(v) =>
+                      updateProject((p) => {
+                        const t = p.loreEntries.find((x) => x.uid === activeLore.uid);
+                        if (t) t.priority = Number(v);
+                        return p;
+                      })
+                    }
+                  />
+                </div>
+              </div>
 
               <TextArea
                 value={activeLore.content}
@@ -247,30 +355,76 @@ export const WorldLoreView: React.FC = () => {
                 }
               />
 
-              {/* Procedural Constraint Rule Preview */}
-              <div style={{ marginTop: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                <div style={{ fontSize: 12, color: 'var(--ip-text-muted)' }}>
-                  程序性规则约束：{activeLore.constraints.length === 0 ? '暂无' : activeLore.constraints.map((c) => `${c.kind}:${c.value}`).join('；')}
+              {/* Real Procedural Constraint Rule Builder (0 Token Worldview Validator) */}
+              <div style={{ marginTop: 12, padding: 10, borderRadius: 8, background: 'var(--ip-bg-surface-raised)', border: '1px solid var(--ip-border-subtle)' }}>
+                <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>
+                  程序性世界观约束规则（四引擎校验零 Token 实时拦截）
                 </div>
-                <Button
-                  size="small"
-                  onClick={() =>
-                    updateProject((p) => {
-                      const t = p.loreEntries.find((x) => x.uid === activeLore.uid);
-                      if (t) {
-                        t.constraints.push({
-                          id: `rule-${Date.now()}`,
-                          kind: 'forbid_keyword',
-                          value: '魔法',
-                          message: '世界观禁忌词拦截',
-                        });
-                      }
-                      return p;
-                    })
-                  }
-                >
-                  + 添加禁用词程序性约束
-                </Button>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+                  <Select
+                    size="small"
+                    style={{ width: 130 }}
+                    value={ruleKind}
+                    onChange={(v) => setRuleKind(v as typeof ruleKind)}
+                    optionList={[
+                      { label: '禁用词 forbid', value: 'forbid_keyword' },
+                      { label: '必含词 require', value: 'require_keyword' },
+                      { label: '时代边界 era', value: 'era_bound' },
+                    ]}
+                  />
+                  <Input size="small" style={{ width: 130 }} placeholder="关键词（如 魔法）" value={ruleValue} onChange={setRuleValue} />
+                  <Input size="small" style={{ flex: 1, minWidth: 140 }} placeholder="告警提示说明" value={ruleMessage} onChange={setRuleMessage} />
+                  <Button
+                    size="small"
+                    type="primary"
+                    onClick={() => {
+                      if (!ruleValue.trim()) return;
+                      updateProject((p) => {
+                        const t = p.loreEntries.find((x) => x.uid === activeLore.uid);
+                        if (t) {
+                          t.constraints.push({
+                            id: `rule-${Date.now()}`,
+                            kind: ruleKind,
+                            value: ruleValue.trim(),
+                            message: ruleMessage.trim() || `触发规则 ${ruleKind}:${ruleValue.trim()}`,
+                          });
+                        }
+                        return p;
+                      });
+                      setRuleValue('');
+                      setRuleMessage('');
+                      Toast.success('已添加世界观程序性约束');
+                    }}
+                  >
+                    + 添加规则
+                  </Button>
+                </div>
+                <div style={{ display: 'grid', gap: 4 }}>
+                  {activeLore.constraints.length === 0 ? (
+                    <span style={{ fontSize: 11, color: 'var(--ip-text-muted)' }}>暂无约束规则</span>
+                  ) : (
+                    activeLore.constraints.map((c) => (
+                      <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, padding: '4px 8px', borderRadius: 6, background: 'var(--ip-bg-surface)' }}>
+                        <span>
+                          <Tag size="small" color={c.kind === 'forbid_keyword' ? 'red' : 'blue'}>{c.kind}</Tag>{' '}
+                          <b>{c.value}</b> — {c.message}
+                        </span>
+                        <Button
+                          size="small"
+                          type="danger"
+                          icon={<Trash2 size={11} />}
+                          onClick={() =>
+                            updateProject((p) => {
+                              const t = p.loreEntries.find((x) => x.uid === activeLore.uid);
+                              if (t) t.constraints = t.constraints.filter((x) => x.id !== c.id);
+                              return p;
+                            })
+                          }
+                        />
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
             </PaperCard>
           )}
@@ -285,14 +439,28 @@ export const WorldLoreView: React.FC = () => {
             <div style={{ marginTop: 8, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {injectionPreview.matched.map((m) => (
                 <Tag key={m.uid} color={m.position === 'tail' ? 'red' : 'green'}>
-                  [{m.position}] {m.title}
+                  [{m.position} · P{m.priority}] {m.title}
                 </Tag>
               ))}
               {injectionPreview.matched.length === 0 && (
                 <span style={{ fontSize: 12, color: 'var(--ip-text-muted)' }}>当前片段未触发任何词条</span>
               )}
             </div>
+            {!ruleCheckPreview.passed && (
+              <div style={{ marginTop: 8, padding: '6px 10px', borderRadius: 8, background: 'rgba(179,59,44,0.12)', color: 'var(--ip-accent-cinnabar)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <ShieldAlert size={14} />
+                <span>{ruleCheckPreview.warnings.join('；')}</span>
+              </div>
+            )}
           </PaperCard>
+
+          {/* Worldbook Dual-Channel Extractor */}
+          <DualChannelInput
+            title="世界观双通道拆解（输入任意设定描述 → 自动抽词条、触发关键词与禁忌规则）"
+            placeholder="例如：设定：灵石契约律。凡在黑市典当行以神魂画押之契约，受天道公证生效，严禁魔法干预，违约者由持有人承担天雷反噬。"
+            onExtract={(text, useLlm) => extractLoreFromText({ text, llm: aiGateway, useLlm })}
+            onApplyCandidates={handleApplyExtractedLore}
+          />
         </div>
       </div>
 
@@ -322,32 +490,91 @@ export const WorldLoreView: React.FC = () => {
         </div>
 
         {activeFaction ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 }}>
-            {(
-              [
-                ['name', '势力名称'],
-                ['regimeType', '政体 / 组织形态'],
-                ['fiscalSystem', '财政税收与资金杠杆'],
-                ['economicBase', '生产方式 / 产业基础'],
-                ['classStructure', '阶层结构与内部矛盾'],
-                ['legitimacySource', '意识形态与合法性来源'],
-                ['militaryDoctrine', '武装力量与治理半径'],
-              ] as const
-            ).map(([field, label]) => (
-              <div key={field}>
-                <div style={{ fontSize: 12, color: 'var(--ip-text-muted)', marginBottom: 4 }}>{label}</div>
-                <Input
-                  value={activeFaction[field]}
-                  onChange={(v) =>
+          <div style={{ display: 'grid', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 }}>
+              {(
+                [
+                  ['name', '势力名称'],
+                  ['regimeType', '政体 / 组织形态'],
+                  ['fiscalSystem', '财政税收与资金杠杆'],
+                  ['economicBase', '生产方式 / 产业基础'],
+                  ['classStructure', '阶层结构与内部矛盾'],
+                  ['legitimacySource', '意识形态与合法性来源'],
+                  ['militaryDoctrine', '武装力量与治理半径'],
+                ] as const
+              ).map(([field, label]) => (
+                <div key={field}>
+                  <div style={{ fontSize: 12, color: 'var(--ip-text-muted)', marginBottom: 4 }}>{label}</div>
+                  <Input
+                    value={activeFaction[field]}
+                    onChange={(v) =>
+                      updateProject((p) => {
+                        const fac = p.factions.find((x) => x.uid === activeFaction.uid);
+                        if (fac) fac[field] = v;
+                        return p;
+                      })
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Faction Diplomatic External Relations + Delete Faction */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, paddingTop: 10, borderTop: '1px dashed var(--ip-border-subtle)' }}>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                <Select
+                  size="small"
+                  style={{ width: 180 }}
+                  placeholder="选择外交对象势力"
+                  value={dipTargetUid}
+                  onChange={(v) => setDipTargetUid(String(v))}
+                  optionList={project.factions
+                    .filter((f) => f.uid !== activeFaction.uid)
+                    .map((f) => ({ label: f.name, value: f.uid }))}
+                />
+                <Input size="small" style={{ width: 160 }} placeholder="外交立场" value={dipStance} onChange={setDipStance} />
+                <Button
+                  size="small"
+                  onClick={() => {
+                    if (!dipTargetUid) return;
                     updateProject((p) => {
                       const fac = p.factions.find((x) => x.uid === activeFaction.uid);
-                      if (fac) fac[field] = v;
+                      if (fac) fac.externalRelations.push({ targetUid: dipTargetUid as UID, stance: dipStance || '博弈' });
                       return p;
-                    })
-                  }
-                />
+                    });
+                    Toast.success('已记录势力间外交关系');
+                  }}
+                >
+                  + 添加势力外交
+                </Button>
               </div>
-            ))}
+              <Button
+                size="small"
+                type="danger"
+                icon={<Trash2 size={12} />}
+                onClick={() => {
+                  updateProject((p) => {
+                    p.factions = p.factions.filter((x) => x.uid !== activeFaction.uid);
+                    return p;
+                  }, `删除势力「${activeFaction.name}」`);
+                  Toast.success('已删除该势力');
+                }}
+              >
+                删除此势力
+              </Button>
+            </div>
+            {activeFaction.externalRelations.length > 0 && (
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {activeFaction.externalRelations.map((er, i) => {
+                  const targetName = project.factions.find((f) => f.uid === er.targetUid)?.name ?? er.targetUid;
+                  return (
+                    <Tag key={i} color="amber">
+                      对「{targetName}」：{er.stance}
+                    </Tag>
+                  );
+                })}
+              </div>
+            )}
           </div>
         ) : (
           <div style={{ fontSize: 13, color: 'var(--ip-text-muted)' }}>暂无势力，点击右上角「+ 新建国家/势力」创建。</div>

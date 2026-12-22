@@ -25,6 +25,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
+    exclude: ['@ip-hua/contracts', '@ip-hua/core', '@ip-hua/adapters', '@ip-hua/design-tokens', '@ip-hua/ui'],
     include: ['@douyinfe/semi-ui', '@xyflow/react', 'lucide-react'],
   },
 });

@@ -78,11 +78,17 @@ export interface StudioContextValue {
   rev: number;
   bumpRev: () => void;
 
+  // Project library (IndexedDB true local-first persistence across page reloads!)
+  savedProjects: Array<{ uid: string; title: string; updatedAt: string }>;
+  switchProject: (workUid: string) => Promise<void>;
+  deleteSavedProject: (workUid: string) => Promise<void>;
+
   // Project mutations (all auto-commit & sync CAS/search/idb)
   updateProject: (updater: (prev: ProjectWorkspaceData) => ProjectWorkspaceData, commitMessage?: string) => void;
   plantNewProject: (params: { templateId: string; title?: string; logline?: string; stylePackId?: string }) => void;
   replaceProject: (next: ProjectWorkspaceData, commitMessage?: string) => void;
   rollbackToVersion: (versionUid: UID) => void;
+  manualCheckpoint: (message: string, branch?: string) => void;
 
   // Core loop: Four-Engine Pipeline -> Parallel N Drafts -> Pick & ProcessArchive
   generateCandidatesForNode: (nodeUid: UID, n?: number, polisherUid?: UID) => Promise<CandidatePool>;
@@ -129,6 +135,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [rev, setRev] = useState(0);
   const [syncStatus, setSyncStatus] = useState<'saved' | 'saving'>('saved');
   const [goldenStepsDone, setGoldenStepsDone] = useState<Set<string>>(() => new Set(['plant', 'style']));
+  const [savedProjects, setSavedProjects] = useState<Array<{ uid: string; title: string; updatedAt: string }>>([]);
 
   const bumpRev = useCallback(() => setRev((r) => r + 1), []);
 
@@ -228,13 +235,118 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [activeSkinId]);
 
+  // Auto-hydrate last active project + project library from IndexedDB on startup (存档绝不丢失!)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const lastUid = await idbRef.current.getKv<string>('active-work-uid');
+        const metas = await idbRef.current.listProjectMetas();
+        if (cancelled) return;
+        setSavedProjects(metas);
+        if (lastUid) {
+          const restored = await idbRef.current.loadProject(lastUid);
+          if (!cancelled && restored?.work?.uid) {
+            setProject(restored);
+            syncEngines(restored);
+            setSelectedUid(restored.narrativeGraph.entryNodeUid ?? restored.narrativeGraph.nodes[0]?.uid ?? null);
+            if (dagRef.current.listVersions(restored.work.uid).length === 0) {
+              dagRef.current.commit({
+                work: restored.work.uid,
+                message: `从 IndexedDB 恢复：《${restored.work.title}》`,
+                stateData: restored as unknown as Record<string, unknown>,
+              });
+            }
+            bumpRev();
+            return;
+          }
+        }
+        // First visit: persist initial flagship project to IndexedDB
+        await idbRef.current.saveProject(project);
+        await idbRef.current.setKv('active-work-uid', project.work.uid);
+        if (!cancelled) {
+          setSavedProjects(await idbRef.current.listProjectMetas());
+        }
+      } catch {
+        // Fallback to in-memory gracefully
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const persistProject = useCallback(
     (next: ProjectWorkspaceData) => {
       setSyncStatus('saving');
       syncEngines(next);
-      void idbRef.current.saveProject(next).finally(() => setSyncStatus('saved'));
+      void idbRef.current
+        .saveProject(next)
+        .then(() => idbRef.current.setKv('active-work-uid', next.work.uid))
+        .then(() => idbRef.current.listProjectMetas())
+        .then((metas) => setSavedProjects(metas))
+        .finally(() => setSyncStatus('saved'));
     },
     [syncEngines],
+  );
+
+  const switchProject = useCallback(
+    async (workUid: string) => {
+      const loaded = await idbRef.current.loadProject(workUid);
+      if (!loaded) {
+        Toast.error('未在本地库中找到该工程');
+        return;
+      }
+      setProject(loaded);
+      syncEngines(loaded);
+      await idbRef.current.setKv('active-work-uid', loaded.work.uid);
+      setSelectedUid(loaded.narrativeGraph.entryNodeUid ?? loaded.narrativeGraph.nodes[0]?.uid ?? null);
+      if (dagRef.current.listVersions(loaded.work.uid).length === 0) {
+        dagRef.current.commit({
+          work: loaded.work.uid,
+          message: `切换工程：《${loaded.work.title}》`,
+          stateData: loaded as unknown as Record<string, unknown>,
+        });
+      }
+      bumpRev();
+      Toast.success(`已切换至世界树工程《${loaded.work.title}》`);
+    },
+    [syncEngines, bumpRev],
+  );
+
+  const deleteSavedProject = useCallback(
+    async (workUid: string) => {
+      if (workUid === project.work.uid) {
+        Toast.warning('请先切换到其他工程后再删除当前工程');
+        return;
+      }
+      await idbRef.current.deleteProject(workUid);
+      setSavedProjects(await idbRef.current.listProjectMetas());
+      Toast.success('已从本地库移除该工程');
+    },
+    [project.work.uid],
+  );
+
+  const manualCheckpoint = useCallback(
+    (message: string, branch = 'main') => {
+      dagRef.current.commit({
+        work: project.work.uid,
+        branch,
+        message: message.trim() || '手动快照里程碑',
+        stateData: project as unknown as Record<string, unknown>,
+      });
+      meterRef.current.recordCreation({
+        work: project.work.uid,
+        action: 'human_edit',
+        summary: `手动里程碑 [${branch}]：${message.trim() || '快照'}`,
+        wordDelta: 0,
+        actorKind: 'human',
+      });
+      bumpRev();
+      Toast.success(`已创建历史树快照「${message.trim() || '手动里程碑'}」(${branch})`);
+    },
+    [project, bumpRev],
   );
 
   const updateProject = useCallback(
@@ -482,10 +594,14 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       aiGateway: aiGatewayRef.current,
       rev,
       bumpRev,
+      savedProjects,
+      switchProject,
+      deleteSavedProject,
       updateProject,
       plantNewProject,
       replaceProject,
       rollbackToVersion,
+      manualCheckpoint,
       generateCandidatesForNode,
       pickCandidateInPool,
       activeSkinId,
@@ -503,10 +619,14 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       leftRailCollapsed,
       rev,
       bumpRev,
+      savedProjects,
+      switchProject,
+      deleteSavedProject,
       updateProject,
       plantNewProject,
       replaceProject,
       rollbackToVersion,
+      manualCheckpoint,
       generateCandidatesForNode,
       pickCandidateInPool,
       activeSkinId,

@@ -38,6 +38,7 @@ import {
   createUid,
   decomposeNovelToWorldTree,
   scanAiFlavor,
+  scrubAiFlavorProcedural,
   validateNarrativeAndTimeline,
 } from '@ip-hua/core';
 import {
@@ -101,6 +102,8 @@ const NarrativeStudioInner: React.FC = () => {
   const [diagExpanded, setDiagExpanded] = useState<boolean>(false);
 
   const [parallelN, setParallelN] = useState(3);
+  const [selectedPoolIndex, setSelectedPoolIndex] = useState(0);
+  const [stitchSelectedIds, setStitchSelectedIds] = useState<string[]>([]);
   const [polisherUid, setPolisherUid] = useState<string>(
     () => assistantMarket.listAssistants().find((a) => a.role === 'style-polisher')?.uid ?? '',
   );
@@ -164,7 +167,12 @@ const NarrativeStudioInner: React.FC = () => {
     () => project.candidatePools.filter((p) => p.nodeUid === activeNode?.uid),
     [project.candidatePools, activeNode?.uid],
   );
-  const latestPool = activePools[0];
+  const latestPool = activePools[Math.min(selectedPoolIndex, Math.max(0, activePools.length - 1))];
+
+  useEffect(() => {
+    setSelectedPoolIndex(0);
+    setStitchSelectedIds([]);
+  }, [activeNode?.uid, activePools.length]);
 
   // Live preview of novel decomposition inside the modal
   const novelPreview = useMemo(() => {
@@ -990,6 +998,50 @@ const NarrativeStudioInner: React.FC = () => {
               />
             </div>
 
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
+              <Select
+                multiple
+                placeholder="出场人物（驱动人物引擎×N）"
+                value={activeNode.participantUids}
+                onChange={(vals) =>
+                  updateProject((p) => {
+                    const nd = p.narrativeGraph.nodes.find((x) => x.uid === activeNode.uid);
+                    if (nd) nd.participantUids = (Array.isArray(vals) ? vals : []) as UID[];
+                    return p;
+                  })
+                }
+                optionList={project.personas.map((per) => ({ label: `👤 ${per.deep.identity.name}`, value: per.uid }))}
+              />
+              <Input
+                prefix="时序标签"
+                value={activeNode.storyTimeLabel}
+                onChange={(val) =>
+                  updateProject((p) => {
+                    const nd = p.narrativeGraph.nodes.find((x) => x.uid === activeNode.uid);
+                    if (nd) nd.storyTimeLabel = val;
+                    return p;
+                  })
+                }
+              />
+            </div>
+
+            <div style={{ marginBottom: 10 }}>
+              <Select
+                multiple
+                style={{ width: '100%' }}
+                placeholder="显式关联世界书词条（与关键字触发叠加生效）"
+                value={activeNode.loreUids}
+                onChange={(vals) =>
+                  updateProject((p) => {
+                    const nd = p.narrativeGraph.nodes.find((x) => x.uid === activeNode.uid);
+                    if (nd) nd.loreUids = (Array.isArray(vals) ? vals : []) as UID[];
+                    return p;
+                  })
+                }
+                optionList={project.loreEntries.map((l) => ({ label: `📖 ${l.title}`, value: l.uid }))}
+              />
+            </div>
+
             <div style={{ marginBottom: 8 }}>
               <div style={{ fontSize: 12, color: 'var(--ip-text-muted)', marginBottom: 4 }}>节点细纲/意图</div>
               <Input
@@ -1054,9 +1106,32 @@ const NarrativeStudioInner: React.FC = () => {
                   <ScanSearch size={14} style={{ color: 'var(--ip-accent-jade)' }} />
                   文笔引擎 · 程序性 AI 味扫描（0 Token 零模型调用）
                 </span>
-                <Tag color={aiFlavorReport.score < 20 ? 'green' : aiFlavorReport.score < 50 ? 'amber' : 'red'}>
-                  AI 味指数 {aiFlavorReport.score}/100 · {aiFlavorReport.grade}
-                </Tag>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <Tag color={aiFlavorReport.score < 20 ? 'green' : aiFlavorReport.score < 50 ? 'amber' : 'red'}>
+                    AI 味指数 {aiFlavorReport.score}/100 · {aiFlavorReport.grade}
+                  </Tag>
+                  {aiFlavorReport.hits.length > 0 && (
+                    <Button
+                      size="small"
+                      type="primary"
+                      onClick={() => {
+                        const res = scrubAiFlavorProcedural(activeNode.body);
+                        if (res.replacementsApplied === 0) {
+                          Toast.info('当前命中项建议人工结合语境微调或走润色助手');
+                          return;
+                        }
+                        updateProject((p) => {
+                          const nd = p.narrativeGraph.nodes.find((x) => x.uid === activeNode.uid);
+                          if (nd) nd.body = res.cleanedText;
+                          return p;
+                        }, `程序性一键去 AI 味（${res.beforeScore} → ${res.afterScore}）`);
+                        Toast.success(`已程序性清理 ${res.replacementsApplied} 处 AI 套话（指数 ${res.beforeScore} → ${res.afterScore}，0 Token）`);
+                      }}
+                    >
+                      一键去 AI 味
+                    </Button>
+                  )}
+                </div>
               </div>
               <div style={{ color: 'var(--ip-text-muted)' }}>
                 字数 {aiFlavorReport.totalChars} · 句数 {aiFlavorReport.sentenceCount} · 平均句长 {aiFlavorReport.avgSentenceLength} · 句长标准差 {aiFlavorReport.sentenceLengthStdDev} · 基线匹配 {aiFlavorReport.baseline.alignmentScore}%
@@ -1086,8 +1161,59 @@ const NarrativeStudioInner: React.FC = () => {
                   ①人物×N → ②叙事编织 → ③世界书校验 → ④润色扫描 → 人挑/改/缝合落 ProcessArchive
                 </div>
               </div>
-              <Tag color="red">历史候选池 {activePools.length} 批</Tag>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                {activePools.length > 1 && (
+                  <Select
+                    size="small"
+                    value={selectedPoolIndex}
+                    onChange={(v) => setSelectedPoolIndex(Number(v))}
+                    style={{ width: 132 }}
+                    optionList={activePools.map((pl, idx) => ({
+                      label: `第 ${activePools.length - idx} 批 (${pl.candidates.length}稿)`,
+                      value: idx,
+                    }))}
+                  />
+                )}
+                <Tag color="red">留档 {activePools.length} 批</Tag>
+              </div>
             </div>
+
+            {latestPool && stitchSelectedIds.length >= 2 && (
+              <div
+                style={{
+                  marginBottom: 10,
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  background: 'rgba(165, 121, 58, 0.14)',
+                  border: '1px solid var(--ip-accent-brass)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 8,
+                  fontSize: 12,
+                }}
+              >
+                <span>已勾选 {stitchSelectedIds.length} 稿准备缝合（挑选即创作 · 保留全部原候选与人工缝合 diff）</span>
+                <Button
+                  size="small"
+                  type="primary"
+                  theme="solid"
+                  onClick={() => {
+                    const chosenList = latestPool.candidates.filter((c) => stitchSelectedIds.includes(c.id));
+                    const stitched = chosenList.map((c) => editingDraftText[c.id] ?? c.text).join('\n\n');
+                    pickCandidateInPool(
+                      latestPool.uid,
+                      chosenList[0].id,
+                      stitched,
+                      `人工缝合 ${chosenList.map((c) => c.title).join(' + ')}`,
+                    );
+                    setStitchSelectedIds([]);
+                  }}
+                >
+                  缝合并拍板定稿
+                </Button>
+              </div>
+            )}
 
             <div
               style={{
@@ -1178,10 +1304,23 @@ const NarrativeStudioInner: React.FC = () => {
                         ))}
                       </div>
 
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
-                        <span style={{ fontSize: 11, fontFamily: 'var(--ip-font-mono)', color: 'var(--ip-text-muted)' }}>
-                          {cand.id}
-                        </span>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, flexWrap: 'wrap', gap: 6 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <Button
+                            size="small"
+                            type={stitchSelectedIds.includes(cand.id) ? 'warning' : 'tertiary'}
+                            onClick={() =>
+                              setStitchSelectedIds((prev) =>
+                                prev.includes(cand.id) ? prev.filter((id) => id !== cand.id) : [...prev, cand.id],
+                              )
+                            }
+                          >
+                            {stitchSelectedIds.includes(cand.id) ? '✓ 已加入缝合' : '+ 勾选缝合'}
+                          </Button>
+                          <span style={{ fontSize: 11, fontFamily: 'var(--ip-font-mono)', color: 'var(--ip-text-muted)' }}>
+                            {cand.id.slice(-10)}
+                          </span>
+                        </div>
                         <Button
                           size="small"
                           type={isPicked ? 'tertiary' : 'primary'}

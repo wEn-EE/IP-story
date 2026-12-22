@@ -1,6 +1,20 @@
 import React, { useState } from 'react';
-import { Button, Input, Switch, Tag } from '@douyinfe/semi-ui';
-import { CheckCircle2, Circle, Compass, GitBranch, Layers, Sparkles, Sprout, Users, Wand2 } from 'lucide-react';
+import { Button, Input, Switch, Tag, Toast } from '@douyinfe/semi-ui';
+import {
+  CheckCircle2,
+  Circle,
+  Compass,
+  Database,
+  Edit3,
+  FolderOpen,
+  GitBranch,
+  Layers,
+  Sparkles,
+  Sprout,
+  Trash2,
+  Users,
+  Wand2,
+} from 'lucide-react';
 import { TREE_TEMPLATES } from '@ip-hua/core';
 import { ART_ASSET_MAP } from '@ip-hua/design-tokens';
 import { PaperCard, UidChip } from '@ip-hua/ui';
@@ -24,6 +38,9 @@ export const TreeHomeView: React.FC = () => {
     project,
     updateProject,
     plantNewProject,
+    savedProjects,
+    switchProject,
+    deleteSavedProject,
     setActiveTab,
     jumpToUid,
     goldenStepsDone,
@@ -34,6 +51,8 @@ export const TreeHomeView: React.FC = () => {
 
   const [customTitle, setCustomTitle] = useState('');
   const [customLogline, setCustomLogline] = useState('');
+  const [editingMeta, setEditingMeta] = useState(false);
+  const [newGenreTag, setNewGenreTag] = useState('');
 
   const skins = mountSystem.listPacks({ packKind: 'skin' });
   const defaultPack = mountSystem.listPacks({ packKind: 'skin' }).find((p) => p.id === 'pack-female-modern-orthodox-premium');
@@ -76,40 +95,142 @@ export const TreeHomeView: React.FC = () => {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 18 }}>
             <div style={{ maxWidth: 640 }}>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  padding: '4px 12px',
-                  borderRadius: 999,
-                  background: 'rgba(212, 166, 90, 0.16)',
-                  border: '1px solid rgba(212, 166, 90, 0.4)',
-                  color: '#f5d696',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  letterSpacing: 1.4,
-                }}
-              >
-                <Sprout size={14} className="ip-vein-pulse" />
-                WORLD TREE ENGINE · 创世新作沉浸创作舞台
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '4px 12px',
+                    borderRadius: 999,
+                    background: 'rgba(212, 166, 90, 0.16)',
+                    border: '1px solid rgba(212, 166, 90, 0.4)',
+                    color: '#f5d696',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: 1.4,
+                  }}
+                >
+                  <Sprout size={14} className="ip-vein-pulse" />
+                  WORLD TREE ENGINE · 创世新作沉浸创作舞台
+                </div>
+                <Button
+                  size="small"
+                  icon={<Edit3 size={12} />}
+                  style={{ background: 'rgba(255,255,255,0.1)', color: '#f5efe4', border: '1px solid rgba(212,166,90,0.35)' }}
+                  onClick={() => setEditingMeta((v) => !v)}
+                >
+                  {editingMeta ? '完成编辑' : '编辑作品信息'}
+                </Button>
               </div>
-              <h1
-                className="ip-serif"
-                style={{
-                  margin: '12px 0 8px',
-                  fontSize: 32,
-                  color: '#faf4e8',
-                  textShadow: '0 4px 20px rgba(0, 0, 0, 0.6)',
-                  lineHeight: 1.22,
-                }}
-              >
-                {project.work.title}
-              </h1>
-              <p style={{ margin: '0 0 14px', color: '#dfd4c1', lineHeight: 1.75, fontSize: 14 }}>
-                {project.work.logline || '以世界树为骨，以平行 N 稿与挑选为创作。'}
-              </p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+
+              {editingMeta ? (
+                <div
+                  style={{
+                    marginTop: 12,
+                    padding: 12,
+                    borderRadius: 10,
+                    background: 'var(--ip-bg-surface)',
+                    color: 'var(--ip-text-primary)',
+                    border: '1px solid rgba(212, 166, 90, 0.55)',
+                    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
+                    display: 'grid',
+                    gap: 8,
+                  }}
+                >
+                  <Input
+                    size="small"
+                    prefix="作品标题"
+                    value={project.work.title}
+                    onChange={(v) =>
+                      updateProject((p) => {
+                        p.work.title = v;
+                        return p;
+                      })
+                    }
+                  />
+                  <Input
+                    size="small"
+                    prefix="核心故事线"
+                    value={project.work.logline}
+                    onChange={(v) =>
+                      updateProject((p) => {
+                        p.work.logline = v;
+                        return p;
+                      })
+                    }
+                  />
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                    {project.work.genreTags.map((t) => (
+                      <Tag
+                        key={t}
+                        size="small"
+                        color="amber"
+                        closable
+                        onClose={() =>
+                          updateProject((p) => {
+                            p.work.genreTags = p.work.genreTags.filter((x) => x !== t);
+                            return p;
+                          })
+                        }
+                      >
+                        #{t}
+                      </Tag>
+                    ))}
+                    <Input
+                      size="small"
+                      style={{ width: 130 }}
+                      placeholder="+ 添加题材标签"
+                      value={newGenreTag}
+                      onChange={setNewGenreTag}
+                      onEnterPress={() => {
+                        const tag = newGenreTag.trim();
+                        if (!tag) return;
+                        updateProject((p) => {
+                          if (!p.work.genreTags.includes(tag)) p.work.genreTags.push(tag);
+                          return p;
+                        });
+                        setNewGenreTag('');
+                      }}
+                    />
+                    <Button
+                      size="small"
+                      onClick={() => {
+                        const tag = newGenreTag.trim();
+                        if (!tag) return;
+                        updateProject((p) => {
+                          if (!p.work.genreTags.includes(tag)) p.work.genreTags.push(tag);
+                          return p;
+                        });
+                        setNewGenreTag('');
+                        Toast.success(`已添加标签 #${tag}`);
+                      }}
+                    >
+                      添加
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <h1
+                    className="ip-serif"
+                    style={{
+                      margin: '12px 0 8px',
+                      fontSize: 32,
+                      color: '#faf4e8',
+                      textShadow: '0 4px 20px rgba(0, 0, 0, 0.6)',
+                      lineHeight: 1.22,
+                    }}
+                  >
+                    {project.work.title}
+                  </h1>
+                  <p style={{ margin: '0 0 14px', color: '#dfd4c1', lineHeight: 1.75, fontSize: 14 }}>
+                    {project.work.logline || '以世界树为骨，以平行 N 稿与挑选为创作。'}
+                  </p>
+                </>
+              )}
+
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: editingMeta ? 10 : 0 }}>
                 <span className="ip-wax-seal">UID 万物互联</span>
                 <UidChip uid={project.work.uid} label="当前作品根" onJump={jumpToUid} compact />
                 {project.work.genreTags.map((t) => (
@@ -213,6 +334,72 @@ export const TreeHomeView: React.FC = () => {
             ))}
           </div>
         </div>
+      </PaperCard>
+
+      {/* Local-First IndexedDB Multi-Project Library (Survives F5 Reloads!) */}
+      <PaperCard tilt={false} accent="jade" padding={18}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+          <div style={{ fontWeight: 700, fontSize: 15, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Database size={16} style={{ color: 'var(--ip-accent-jade)' }} />
+            我的本地世界树工程库（IndexedDB 离线防丢 · 刷新页面自动恢复）
+          </div>
+          <Tag size="small" color="green">已持久存档 {savedProjects.length} 个工程</Tag>
+        </div>
+        {savedProjects.length === 0 ? (
+          <div style={{ fontSize: 12, color: 'var(--ip-text-muted)' }}>
+            正在同步当前作品到本地 IndexedDB 仓库…
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 }}>
+            {savedProjects.map((item) => {
+              const isCurrent = item.uid === project.work.uid;
+              return (
+                <div
+                  key={item.uid}
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: 10,
+                    border: `1.5px solid ${isCurrent ? 'var(--ip-accent-jade)' : 'var(--ip-border-subtle)'}`,
+                    background: isCurrent ? 'rgba(44, 107, 91, 0.08)' : 'var(--ip-bg-surface-raised)',
+                    display: 'grid',
+                    gap: 6,
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                    <span className="ip-serif" style={{ fontWeight: 700, fontSize: 14 }}>
+                      {item.title || '未命名作品'}
+                    </span>
+                    {isCurrent && <Tag size="small" color="green">当前开启</Tag>}
+                  </div>
+                  <div className="ip-mono" style={{ fontSize: 10, color: 'var(--ip-text-muted)' }}>
+                    {item.uid} · 更新 {item.updatedAt.slice(0, 19).replace('T', ' ')}
+                  </div>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <Button
+                      size="small"
+                      type={isCurrent ? 'tertiary' : 'primary'}
+                      disabled={isCurrent}
+                      icon={<FolderOpen size={12} />}
+                      onClick={() => void switchProject(item.uid)}
+                    >
+                      {isCurrent ? '使用中' : '切换工程'}
+                    </Button>
+                    {!isCurrent && (
+                      <Button
+                        size="small"
+                        type="danger"
+                        icon={<Trash2 size={12} />}
+                        onClick={() => void deleteSavedProject(item.uid)}
+                      >
+                        移除
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </PaperCard>
 
       {/* 3D Collector Character Deck Preview right on Home */}
@@ -415,7 +602,7 @@ export const TreeHomeView: React.FC = () => {
               种下一棵新世界树（套路模板 / 反套路模板 / 空白开档）
             </h2>
             <div style={{ fontSize: 12, color: 'var(--ip-text-muted)' }}>
-              一步开档且自动落版本 DAG，随时可在历史树中回滚。
+              一步开档且自动落版本 DAG 与本地 IndexedDB 工程库，随时切换或回滚。
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

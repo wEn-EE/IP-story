@@ -245,3 +245,64 @@ export function evaluatePersonaBeat(params: {
     diceEvent,
   };
 }
+
+/**
+ * 叙事分支程序性条件表达式安全求值器（零 eval，零注入风险）：
+ * 支持如：`anger >= 12`、`trust > 8`、`caution < 15`、`emotion == angry`、`turns >= 2`、`flag:clue`
+ */
+export function evaluateEdgeCondition(
+  expr: string | undefined,
+  context: {
+    sliders: Record<string, number>;
+    emotion: string;
+    turns: number;
+    flags?: Set<string> | string[];
+  },
+): { satisfied: boolean; reason: string } {
+  const trimmed = (expr ?? '').trim();
+  if (!trimmed) return { satisfied: true, reason: '无前置条件' };
+
+  const flagSet = Array.isArray(context.flags) ? new Set(context.flags) : context.flags ?? new Set<string>();
+
+  // Support AND clauses via && or ，
+  const parts = trimmed.split(/\s*&&\s*/).filter(Boolean);
+  for (const part of parts) {
+    if (part.startsWith('flag:')) {
+      const f = part.slice(5).trim();
+      if (!flagSet.has(f)) return { satisfied: false, reason: `缺少状态标记 ${f}` };
+      continue;
+    }
+    const cmp = part.match(/^([a-zA-Z_]+)\s*(>=|<=|==|!=|>|<)\s*([a-zA-Z0-9_.-]+)$/);
+    if (!cmp) {
+      return { satisfied: true, reason: `自定义说明条件：${part}` };
+    }
+    const [, rawKey, op, rawVal] = cmp;
+    const key = rawKey.toLowerCase();
+    let actual: string | number = context.sliders[key] ?? 0;
+    if (key === 'emotion') actual = context.emotion;
+    else if (key === 'turns' || key === 'turn') actual = context.turns;
+
+    const numTarget = Number(rawVal);
+    const isNum = !Number.isNaN(numTarget) && typeof actual === 'number';
+
+    let ok = true;
+    if (isNum) {
+      const a = actual as number;
+      if (op === '>=') ok = a >= numTarget;
+      else if (op === '<=') ok = a <= numTarget;
+      else if (op === '>') ok = a > numTarget;
+      else if (op === '<') ok = a < numTarget;
+      else if (op === '==') ok = a === numTarget;
+      else if (op === '!=') ok = a !== numTarget;
+    } else {
+      const a = String(actual).toLowerCase();
+      const b = rawVal.toLowerCase();
+      ok = op === '!=' ? a !== b : a === b;
+    }
+
+    if (!ok) {
+      return { satisfied: false, reason: `条件未满足：${part}（当前 ${key}=${actual}）` };
+    }
+  }
+  return { satisfied: true, reason: `条件满足：${trimmed}` };
+}

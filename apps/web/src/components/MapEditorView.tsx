@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Button, Input, Modal, Select, Switch, Tag, TextArea, Toast } from '@douyinfe/semi-ui';
-import { Compass, ExternalLink, Layers, Link2, MapPin, RefreshCw, Upload, Wind } from 'lucide-react';
+import { Compass, Download, ExternalLink, Layers, Link2, MapPin, Plus, RefreshCw, Trash2, Upload, Wind, ZoomIn, ZoomOut } from 'lucide-react';
 import type { MapDocument, Poi, UID } from '@ip-hua/contracts';
 import { createUid } from '@ip-hua/core';
 import { generateProceduralMap, importAzgaarJsonToMapDocument } from '@ip-hua/adapters';
@@ -29,6 +29,10 @@ export const MapEditorView: React.FC = () => {
   const [showAzgaarIframe, setShowAzgaarIframe] = useState(false);
   const [routeDraft, setRouteDraft] = useState<Array<{ x: number; y: number }>>([]);
   const [bindNodeUid, setBindNodeUid] = useState<string>(project.narrativeGraph.nodes[0]?.uid ?? '');
+  const [zoom, setZoom] = useState<number>(1);
+  const [draggingPoiUid, setDraggingPoiUid] = useState<UID | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const azgaarFileRef = useRef<HTMLInputElement>(null);
 
   const activePoi: Poi | undefined = useMemo(
     () => mapDoc.pois.find((p) => p.uid === selectedUid) ?? mapDoc.pois[0],
@@ -65,10 +69,21 @@ export const MapEditorView: React.FC = () => {
     Toast.success(`耗时 ${Math.max(1, Math.round(performance.now() - t0))}ms 生成全新分层世界地图！`);
   };
 
+  const clientToMapCoords = (clientX: number, clientY: number) => {
+    if (!svgRef.current) return { x: 500, y: 310 };
+    const rect = svgRef.current.getBoundingClientRect();
+    const vbW = mapDoc.width / zoom;
+    const vbH = mapDoc.height / zoom;
+    const vbX = (mapDoc.width - vbW) / 2;
+    const vbY = (mapDoc.height - vbH) / 2;
+    const x = Math.round(vbX + ((clientX - rect.left) / rect.width) * vbW);
+    const y = Math.round(vbY + ((clientY - rect.top) / rect.height) * vbH);
+    return { x: Math.max(20, Math.min(mapDoc.width - 20, x)), y: Math.max(20, Math.min(mapDoc.height - 20, y)) };
+  };
+
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = Math.round(((e.clientX - rect.left) / rect.width) * mapDoc.width);
-    const y = Math.round(((e.clientY - rect.top) / rect.height) * mapDoc.height);
+    if (draggingPoiUid) return;
+    const { x, y } = clientToMapCoords(e.clientX, e.clientY);
 
     if (tool === 'add-poi') {
       const uid = createUid('poi');
@@ -131,6 +146,59 @@ export const MapEditorView: React.FC = () => {
     Toast.success('已完成地点 ↔ 叙事节点双向绑定！');
   };
 
+  const handlePoiPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!draggingPoiUid) return;
+    const { x, y } = clientToMapCoords(e.clientX, e.clientY);
+    updateProject((prev) => {
+      const target = prev.mapDoc.pois.find((p) => p.uid === draggingPoiUid);
+      if (target) {
+        target.x = x;
+        target.y = y;
+      }
+      return prev;
+    });
+  };
+
+  const deletePoi = (poiUid: UID) => {
+    updateProject((prev) => {
+      prev.mapDoc.pois = prev.mapDoc.pois.filter((p) => p.uid !== poiUid);
+      prev.mapDoc.bindings = prev.mapDoc.bindings.filter((b) => b.locationUid !== poiUid);
+      prev.narrativeGraph.nodes.forEach((n) => {
+        if (n.locationUid === poiUid) n.locationUid = undefined;
+      });
+      return prev;
+    }, '删除地图地点 POI');
+    Toast.success('已删除地点及对应绑定');
+  };
+
+  const removeBinding = (poiUid: UID, targetUid: UID) => {
+    updateProject((prev) => {
+      prev.mapDoc.bindings = prev.mapDoc.bindings.filter((b) => !(b.locationUid === poiUid && b.target === targetUid));
+      return prev;
+    }, '解除地点↔节点绑定');
+  };
+
+  const exportMapSvg = () => {
+    if (!svgRef.current) return;
+    const xml = new XMLSerializer().serializeToString(svgRef.current);
+    const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${mapDoc.title || 'world-map'}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+    Toast.success('已导出高清矢量星盘地图 SVG！');
+  };
+
+  const handleUploadAzgaarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAzgaarJson(await file.text());
+    Toast.success(`已读取 ${file.name}，点击下方确定即可解析入库`);
+    e.target.value = '';
+  };
+
   const handleImportAzgaar = () => {
     try {
       const imported: MapDocument = importAzgaarJsonToMapDocument(project.work.uid, azgaarJson);
@@ -176,6 +244,9 @@ export const MapEditorView: React.FC = () => {
           <Button size="small" type="primary" theme="solid" icon={<RefreshCw size={14} />} onClick={regenerateMap}>
             一键生成世界地图
           </Button>
+          <Button size="small" icon={<Download size={14} />} onClick={exportMapSvg}>
+            导出地图 SVG
+          </Button>
           <Button size="small" icon={<Upload size={14} />} onClick={() => setAzgaarModalOpen(true)}>
             Azgaar JSON 桥接
           </Button>
@@ -217,6 +288,13 @@ export const MapEditorView: React.FC = () => {
                     完成路线
                   </Button>
                 )}
+                <Button size="small" icon={<ZoomIn size={13} />} onClick={() => setZoom((z) => Math.min(2.2, Number((z + 0.25).toFixed(2))))} />
+                <Button size="small" icon={<ZoomOut size={13} />} onClick={() => setZoom((z) => Math.max(0.75, Number((z - 0.25).toFixed(2))))} />
+                {zoom !== 1 && (
+                  <Button size="small" onClick={() => setZoom(1)}>
+                    {Math.round(zoom * 100)}% 复位
+                  </Button>
+                )}
               </div>
 
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, flexWrap: 'wrap' }}>
@@ -248,19 +326,24 @@ export const MapEditorView: React.FC = () => {
             </div>
 
             <svg
-              viewBox={`0 0 ${mapDoc.width} ${mapDoc.height}`}
+              ref={svgRef}
+              viewBox={`${(mapDoc.width - mapDoc.width / zoom) / 2} ${(mapDoc.height - mapDoc.height / zoom) / 2} ${mapDoc.width / zoom} ${mapDoc.height / zoom}`}
               onClick={handleSvgClick}
+              onPointerMove={handlePoiPointerMove}
+              onPointerUp={() => setDraggingPoiUid(null)}
+              onPointerLeave={() => setDraggingPoiUid(null)}
               style={{
                 width: '100%',
-                height: 500,
+                aspectRatio: `${mapDoc.width} / ${mapDoc.height}`,
                 borderRadius: 12,
                 background: isDark ? '#0e131d' : '#c6d6dc',
                 border: `1.5px solid ${isDark ? 'rgba(212,166,90,0.4)' : '#b49b72'}`,
                 boxShadow: isDark
                   ? 'inset 0 0 60px rgba(0,0,0,0.75)'
                   : 'inset 0 0 48px rgba(45, 58, 66, 0.25)',
-                cursor: tool === 'select' ? 'default' : 'crosshair',
+                cursor: draggingPoiUid ? 'grabbing' : tool === 'select' ? 'default' : 'crosshair',
                 display: 'block',
+                touchAction: 'none',
               }}
             >
               <defs>
@@ -439,7 +522,13 @@ export const MapEditorView: React.FC = () => {
                   return (
                     <g
                       key={poi.uid}
-                      style={{ cursor: 'pointer' }}
+                      style={{ cursor: tool === 'select' ? 'grab' : 'pointer' }}
+                      onPointerDown={(ev) => {
+                        if (tool !== 'select') return;
+                        ev.stopPropagation();
+                        setSelectedUid(poi.uid);
+                        setDraggingPoiUid(poi.uid);
+                      }}
                       onClick={(ev) => {
                         ev.stopPropagation();
                         setSelectedUid(poi.uid);
@@ -526,7 +615,10 @@ export const MapEditorView: React.FC = () => {
               <PaperCard tilt={false} accent="cinnabar" padding={16}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                   <span style={{ fontWeight: 700, fontSize: 15 }}>📍 {activePoi.name}</span>
-                  <Tag size="small">{activePoi.kind}</Tag>
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <Tag size="small">({activePoi.x}, {activePoi.y})</Tag>
+                    <Button size="small" type="danger" icon={<Trash2 size={12} />} onClick={() => deletePoi(activePoi.uid)} />
+                  </div>
                 </div>
                 <Input
                   size="small"
@@ -576,7 +668,17 @@ export const MapEditorView: React.FC = () => {
                       <span style={{ fontSize: 11, color: 'var(--ip-text-muted)' }}>暂未绑定叙事节点</span>
                     ) : (
                       bindingsForActivePoi.map((b) => (
-                        <UidChip key={b.target} uid={b.target} label={b.label || '跳至节点'} onJump={jumpToUid} />
+                        <span key={b.target} style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                          <UidChip uid={b.target} label={b.label || '跳至节点'} onJump={jumpToUid} />
+                          <button
+                            type="button"
+                            onClick={() => removeBinding(activePoi.uid, b.target)}
+                            title="解除绑定"
+                            style={{ border: 'none', background: 'transparent', color: 'var(--ip-accent-cinnabar)', cursor: 'pointer', fontSize: 12 }}
+                          >
+                            ×
+                          </button>
+                        </span>
                       ))
                     )}
                   </div>
@@ -592,6 +694,25 @@ export const MapEditorView: React.FC = () => {
                   地理学深度模式 · {activeRegion.name}
                 </div>
                 <div style={{ display: 'grid', gap: 8, fontSize: 12 }}>
+                  <div>
+                    <div style={{ color: 'var(--ip-text-muted)', marginBottom: 2 }}>归属势力（关联政治经济学势力卡）</div>
+                    <Select
+                      size="small"
+                      style={{ width: '100%' }}
+                      value={activeRegion.factionUid ?? ''}
+                      onChange={(v) =>
+                        updateProject((p) => {
+                          const r = p.mapDoc.regions.find((x) => x.uid === activeRegion.uid);
+                          if (r) r.factionUid = v ? (v as UID) : undefined;
+                          return p;
+                        })
+                      }
+                      optionList={[
+                        { label: '（中立 / 未归属势力）', value: '' },
+                        ...project.factions.map((f) => ({ label: f.name, value: f.uid })),
+                      ]}
+                    />
+                  </div>
                   <div>
                     <div style={{ color: 'var(--ip-text-muted)' }}>季风环流（Monsoon）</div>
                     <Input
@@ -669,8 +790,14 @@ export const MapEditorView: React.FC = () => {
         okText="解析并导入为 MapDocument"
         width={620}
       >
-        <div style={{ fontSize: 12, color: 'var(--ip-text-muted)', marginBottom: 8 }}>
-          粘贴 Azgaar 导出的 Full JSON 内容，自动抽取疆域（states）与城镇（burgs）为带 UID 的可绑定对象。
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+          <span style={{ fontSize: 12, color: 'var(--ip-text-muted)' }}>
+            粘贴或直接上传 Azgaar 导出的 Full JSON，自动抽取疆域与城镇为带 UID 对象。
+          </span>
+          <input ref={azgaarFileRef} type="file" accept=".json" style={{ display: 'none' }} onChange={handleUploadAzgaarFile} />
+          <Button size="small" icon={<Plus size={13} />} onClick={() => azgaarFileRef.current?.click()}>
+            上传 .json 文件
+          </Button>
         </div>
         <TextArea
           className="ip-mono"
