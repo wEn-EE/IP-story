@@ -1,0 +1,241 @@
+{
+  "skeletonId": "skel-dreamcore-duplicate-compound",
+  "dlcId": "dlc-theme-cn-dreamcore",
+  "title": "重复门牌家属院",
+  "archetype": "镜像重复家属院平面",
+  "description": "由收发室门房、水泥中庭、两栋编号完全重叠的三单元楼与静止晾衣绳组成的九十年代家属院平面，适合展开温吞而逐渐错拍的邻里记忆迷宫。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "传达收发室",
+    "东三单元信报箱",
+    "西三单元重复信报箱",
+    "午后晾衣水泥中庭"
+  ],
+  "namingRules": [
+    "楼栋故意保留近似或重复编号（如东三单元 / 西三单元、二号楼甲 / 二号楼甲）",
+    "院内公共区以九十年代生活设施命名（如水泥乒乓台、传达室小窗、晾衣铁丝杆）"
+  ],
+  "layerConventions": [
+    "terrain：马赛克住宅楼体、花坛与水泥球台",
+    "political：可走出院门的现实边界与镜像折返区",
+    "routes：院内石板路、绕楼小径与班车旧停车线",
+    "poi：收发室、双三单元门洞、信报箱与晾衣杆"
+  ],
+  "exportRules": [
+    "支持切换显示「居民记忆视图」与「实际门牌视图」以凸显重复错位",
+    "导出 SVG 可直接用作变格推理空间对照图"
+  ],
+  "enabledDeepGeoGroups": [
+    "门牌镜像对照",
+    "午后声景与无风带",
+    "旧邻居往来档案"
+  ],
+  "style": {
+    "palette": "parchment",
+    "seaColor": "#d9e0dd",
+    "landColor": "#eae7de",
+    "gridVisible": true,
+    "paper": "#eae8df",
+    "ink": "#273130",
+    "accent": "#8f473e",
+    "labelFont": "Noto Serif SC",
+    "textureRef": "dlc-theme-cn-dreamcore/compound-blueprint",
+    "iconPack": "dc-icon-set-24px"
+  },
+  "layers": [
+    {
+      "id": "layer-buildings",
+      "name": "家属楼栋与中庭地面",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "layer-mirror",
+      "name": "重复门牌镜像区",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.4,
+      "z": 2
+    },
+    {
+      "id": "layer-yard-paths",
+      "name": "院内小径与班车线",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.85,
+      "z": 3
+    },
+    {
+      "id": "layer-yard-pois",
+      "name": "收发室与单元口",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dc_north_yard",
+      "name": "前院收发与水泥中庭",
+      "color": "#e1ded3",
+      "polygon": [
+        {
+          "x": 100,
+          "y": 110
+        },
+        {
+          "x": 520,
+          "y": 110
+        },
+        {
+          "x": 520,
+          "y": 520
+        },
+        {
+          "x": 100,
+          "y": 520
+        }
+      ],
+      "biome": "old_courtyard",
+      "climateZone": "过白午后薄雾无风区",
+      "monsoonPattern": "晾衣绳棉床单静止微湿",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "老厂区职工家属院前庭",
+      "architectureNotes": "浅灰水泥砖地配矮冬青篱笆，门口铁栅漆成褪色暗红。",
+      "tags": [
+        "日常熟悉感",
+        "出入口错觉"
+      ]
+    },
+    {
+      "uid": "sz:region:dc_mirror_wing",
+      "name": "对称双三单元住宅翼",
+      "color": "#d5dfdc",
+      "polygon": [
+        {
+          "x": 540,
+          "y": 110
+        },
+        {
+          "x": 910,
+          "y": 110
+        },
+        {
+          "x": 910,
+          "y": 520
+        },
+        {
+          "x": 540,
+          "y": 520
+        }
+      ],
+      "biome": "mirror_housing",
+      "climateZone": "阴凉马赛克墙阴影带",
+      "monsoonPattern": "院墙后偶有遥远厂班车低鸣",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "两栋完全镜像的六层老楼",
+      "architectureNotes": "东侧与西侧门洞均钉着「3单元」蓝底白字牌，连信报箱凹痕都在同一格。",
+      "tags": [
+        "镜像重复",
+        "门牌错位"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dc_mailroom_booth",
+      "name": "院口夜班收发室",
+      "kind": "building",
+      "x": 200,
+      "y": 310,
+      "regionUid": "sz:region:dc_north_yard",
+      "description": "窗台摆着旧铝壳保温瓶与停在1998年7月的撕页挂历，门卫总能准确报出每户搬走前的姓氏。",
+      "architectureStyle": "红砖玻璃小传达室",
+      "tags": [
+        "信息枢纽",
+        "时间滞留"
+      ]
+    },
+    {
+      "uid": "sz:poi:dc_dry_clothes_pole",
+      "name": "中庭晾衣杆与乒乓球台",
+      "kind": "landmark",
+      "x": 400,
+      "y": 310,
+      "regionUid": "sz:region:dc_north_yard",
+      "description": "晾着两床始终半干不湿的蓝白细格床单，水泥球台边缘还留着用红砖划出的旧年粉线。",
+      "architectureStyle": "露天水泥中庭",
+      "tags": [
+        "童年记忆",
+        "无风静止"
+      ]
+    },
+    {
+      "uid": "sz:poi:dc_unit_three_east",
+      "name": "北楼三单元信报箱",
+      "kind": "building",
+      "x": 700,
+      "y": 210,
+      "regionUid": "sz:region:dc_mirror_wing",
+      "description": "铁皮信箱404格门栓略微下垂，里面塞着一张未盖邮戳的九十年代电费通知单。",
+      "architectureStyle": "暗红铁皮壁挂信箱",
+      "tags": [
+        "重复门牌",
+        "旧信线索"
+      ]
+    },
+    {
+      "uid": "sz:poi:dc_unit_three_west",
+      "name": "南楼三单元（同号重复口）",
+      "kind": "building",
+      "x": 700,
+      "y": 420,
+      "regionUid": "sz:region:dc_mirror_wing",
+      "description": "绕过花坛走到对面却再次看见404格下垂的铁皮信箱，连那张电费单折角方向都分毫不差。",
+      "architectureStyle": "镜像暗红铁皮信箱",
+      "tags": [
+        "镜像错位",
+        "认知偏移"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat-dc-yard-walk",
+      "layerId": "layer-yard-paths",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 200,
+          "y": 310
+        },
+        {
+          "x": 400,
+          "y": 310
+        },
+        {
+          "x": 700,
+          "y": 210
+        },
+        {
+          "x": 700,
+          "y": 420
+        },
+        {
+          "x": 200,
+          "y": 310
+        }
+      ],
+      "label": "走出院门却折返三单元的错位路径",
+      "color": "#5b807a",
+      "props": {
+        "width": 2.5,
+        "dashed": true
+      }
+    }
+  ]
+}

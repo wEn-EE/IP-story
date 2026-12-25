@@ -2,13 +2,19 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Button, Input, Select, Slider, Switch, Tag, TextArea, Toast } from '@douyinfe/semi-ui';
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } from 'recharts';
 import { Brain, Download, Eye, ImagePlus, Mic, Plus, Shield, Sparkles, Trash2, Upload, UserPlus, Zap } from 'lucide-react';
-import type { EmotionState, PersonaCard, UID } from '@ip-hua/contracts';
+import type { EmotionState, PersonaCard, UID, UniverseDiceRoll } from '@ip-hua/contracts';
 import {
+  UNIVERSE_DICE_AXES,
   computePersonaIntentDistribution,
   createUid,
   evaluatePersonaBeat,
   extractPersonaFromText,
+  formatDiceSpace,
   mergeExtractedIntoPersona,
+  personaCardCompleteness,
+  personaDimensionScores,
+  rollUniverseDice,
+  universeDiceSpace,
   type ExtractedFieldCandidate,
   type PersonaBeatOutcome,
 } from '@ip-hua/core';
@@ -48,10 +54,15 @@ export const PersonaStageView: React.FC = () => {
     mountSystem,
     markGoldenStep,
     bumpRev,
+    activeDlc,
+    spawnPersonaFromDlcEmbryo,
   } = useStudio();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const portraitUploadRef = useRef<HTMLInputElement>(null);
+  const [selectedEmbryoId, setSelectedEmbryoId] = useState<string>(activeDlc.personaEmbryos[0]?.embryoId ?? '');
+  const [universeSeed, setUniverseSeed] = useState<number>(20261226);
+  const [lastUniverseRoll, setLastUniverseRoll] = useState<UniverseDiceRoll | null>(null);
   const [humanTouched, setHumanTouched] = useState<Set<string>>(() => new Set());
   const [rehearsalSeed, setRehearsalSeed] = useState(101);
   const [lastBeat, setLastBeat] = useState<PersonaBeatOutcome | null>(null);
@@ -263,6 +274,21 @@ export const PersonaStageView: React.FC = () => {
     () => (activePersona ? computePersonaIntentDistribution(activePersona) : []),
     [activePersona],
   );
+  const sheetCompleteness = useMemo(
+    () => (activePersona ? personaCardCompleteness(activePersona) : null),
+    [activePersona],
+  );
+  const dimScores14 = useMemo(
+    () => (activePersona ? personaDimensionScores(activePersona) : null),
+    [activePersona],
+  );
+  const totalUniverseSpaceLabel = useMemo(() => formatDiceSpace(universeDiceSpace(UNIVERSE_DICE_AXES)), []);
+
+  const handleRollUniverse = () => {
+    const nextSeed = universeSeed + 137;
+    setUniverseSeed(nextSeed);
+    setLastUniverseRoll(rollUniverseDice({ seed: nextSeed }));
+  };
 
   return (
     <div style={{ display: 'grid', gap: 18 }}>
@@ -287,6 +313,34 @@ export const PersonaStageView: React.FC = () => {
           </Button>
           <Button size="small" icon={<Download size={14} />} onClick={handleExportTavernPng}>
             导出酒馆 PNG 卡
+          </Button>
+          <Select
+            size="small"
+            style={{ width: 170 }}
+            value={
+              activeDlc.personaEmbryos.some((e) => e.embryoId === selectedEmbryoId)
+                ? selectedEmbryoId
+                : (activeDlc.personaEmbryos[0]?.embryoId ?? '')
+            }
+            onChange={(v) => setSelectedEmbryoId(String(v))}
+            optionList={activeDlc.personaEmbryos.map((e) => ({
+              label: `[DLC胚子] ${e.label}`,
+              value: e.embryoId,
+            }))}
+          />
+          <Button
+            size="small"
+            type="secondary"
+            icon={<Sparkles size={14} />}
+            onClick={() =>
+              spawnPersonaFromDlcEmbryo(
+                activeDlc.personaEmbryos.some((e) => e.embryoId === selectedEmbryoId)
+                  ? selectedEmbryoId
+                  : (activeDlc.personaEmbryos[0]?.embryoId ?? ''),
+              )
+            }
+          >
+            从 DLC 孵化胚子
           </Button>
           <Button size="small" type="primary" theme="solid" icon={<UserPlus size={14} />} onClick={addPersona}>
             新建角色
@@ -425,6 +479,10 @@ export const PersonaStageView: React.FC = () => {
                   <span>🎙 自称：{activePersona.deep.voiceFingerprint?.selfAddress || '我'}</span>
                   <span>· 🧠 已知 {activePersona.deep.beliefs?.knows.length ?? 0} / 未知 {activePersona.deep.beliefs?.unknown.length ?? 0}</span>
                   <span>· 📜 记忆 {activePersona.deep.memories?.length ?? 0} 条</span>
+                  {sheetCompleteness && (
+                    <span>· 📋 26项卡面 {sheetCompleteness.filled}/{sheetCompleteness.total}</span>
+                  )}
+                  {dimScores14 && <span>· 🎛 14维倾向已激活</span>}
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                   <UidChip uid={activePersona.uid} label="角色 UID" onJump={jumpToUid} compact />
@@ -500,10 +558,39 @@ export const PersonaStageView: React.FC = () => {
                 >
                   线索 DISCOVER
                 </Button>
+                <Button
+                  size="small"
+                  style={{ background: 'rgba(212,166,90,0.2)', color: '#f5d99d', border: '1px solid rgba(212,166,90,0.45)' }}
+                  onClick={handleRollUniverse}
+                >
+                  万象骰 ({totalUniverseSpaceLabel}态)
+                </Button>
               </div>
+              {lastUniverseRoll && (
+                <div
+                  style={{
+                    padding: '7px 9px',
+                    borderRadius: 8,
+                    background: 'rgba(212,166,90,0.1)',
+                    border: '1px solid rgba(212,166,90,0.32)',
+                    fontSize: 11,
+                    color: '#f3e5c8',
+                    lineHeight: 1.55,
+                  }}
+                >
+                  <div className="ip-mono" style={{ fontSize: 10, color: '#d4a65a', marginBottom: 3 }}>
+                    万象骰 · 种子 #{lastUniverseRoll.seed} · 第 {(lastUniverseRoll.index + 1).toLocaleString('en-US')} / {totalUniverseSpaceLabel} 态（可精确回放）
+                  </div>
+                  <div>{lastUniverseRoll.sentence}</div>
+                </div>
+              )}
               <div style={{ display: 'flex', gap: 6 }}>
                 <Input
                   size="small"
+                  style={{
+                    background: 'rgba(255, 253, 248, 0.94)',
+                    borderRadius: 6,
+                  }}
                   placeholder="知识边界实测：输入角色不知情的秘密发问…"
                   value={beliefProbeInput}
                   onChange={setBeliefProbeInput}

@@ -1,0 +1,264 @@
+{
+  "tropePackId": "trope-gothic-forge",
+  "dlcId": "dlc-theme-gothic-forge",
+  "exposurePolicy": "four-modules-only-sealed-internals",
+  "targetFirstFinishMinutes": 20,
+  "publicModules": [
+    {
+      "key": "定人",
+      "title": "选定执誓主角",
+      "subtitle": "确定角色在铁穹阶层中的立身位置与初始代价",
+      "options": [
+        {
+          "optionId": "ren-oathguard",
+          "label": "守炉誓约铸卫",
+          "hint": "手握铁闸与赤铜誓牌，在服从与护人之间承压"
+        },
+        {
+          "optionId": "ren-scribe",
+          "label": "铜铭行会抄录官",
+          "hint": "以铁笔和红蜡维系秩序，在冷库旧账里触到暗伤"
+        },
+        {
+          "optionId": "ren-smuggler",
+          "label": "锈带走私械师",
+          "hint": "精于旧阀门与暗渠，把每次仗义都算成带刺的买卖"
+        },
+        {
+          "optionId": "ren-keeper",
+          "label": "赎誓孤塔守灯人",
+          "hint": "背负旧案驻守尘海孤灯，用漫长值守换一张清白契"
+        }
+      ]
+    },
+    {
+      "key": "定场",
+      "title": "锚定重工场域",
+      "subtitle": "挑一处兼具巨构尺度与逼仄细节的起点空间",
+      "options": [
+        {
+          "optionId": "chang-furnace",
+          "label": "七号下层主熔炉区",
+          "hint": "热浪、淬火池、排汽暗廊与焦黑铁轨交错"
+        },
+        {
+          "optionId": "chang-belfry",
+          "label": "尖拱钟塔圣龛内殿",
+          "hint": "褪色战旗、长明煤油灯、巨钟齿轮与火漆冷库"
+        },
+        {
+          "optionId": "chang-dock",
+          "label": "铜秤税关与轨舰坞",
+          "hint": "灰云之上的铁锚泊位、吃尘刻度与暗线驳船"
+        },
+        {
+          "optionId": "chang-slag",
+          "label": "冷渣坑废阀暗廊",
+          "hint": "硫雾沉降的棚户、废弃炉壳与涨潮排水密道"
+        }
+      ]
+    },
+    {
+      "key": "定局",
+      "title": "锁定冲突困局",
+      "subtitle": "确立无法免费逃脱的铁契难题或阶层碰撞",
+      "options": [
+        {
+          "optionId": "ju-quota",
+          "label": "配额断供与账目缺页",
+          "hint": "少掉的精炭与被撕走的除名纸，直指权贵暗账"
+        },
+        {
+          "optionId": "ju-pressure",
+          "label": "主炉超压与封闸死令",
+          "hint": "按令落锁会牺牲活人，抗令开阀则全班削籍"
+        },
+        {
+          "optionId": "ju-contraband",
+          "label": "停产阀门暗线截查",
+          "hint": "救命零件属于违禁私货，过关必付沉重筹码"
+        },
+        {
+          "optionId": "ju-vow",
+          "label": "旧誓核销与真名之争",
+          "hint": "体制要抹去阵亡者名字，守誓人坚持留下铁证"
+        }
+      ]
+    },
+    {
+      "key": "定钩",
+      "title": "埋下悬念终钩",
+      "subtitle": "在章节末尾留下一枚可追查、可抉择的物理钩子",
+      "options": [
+        {
+          "optionId": "gou-bell",
+          "label": "三刻报时铜钟倒计时",
+          "hint": "钟声敲响即封闸或行刑，留给主角的只剩几十息"
+        },
+        {
+          "optionId": "gou-seal",
+          "label": "半枚来历不明的双印暗牌",
+          "hint": "在禁区现身的异样金属信物，指向更高层密谋"
+        },
+        {
+          "optionId": "gou-ledger",
+          "label": "撕去落款的蓝晒总图",
+          "hint": "交易双方各扣半截凭据，逼出下一次险地会面"
+        },
+        {
+          "optionId": "gou-beacon",
+          "label": "尘海深处骤熄的孤灯",
+          "hint": "航标意外灭光，暗示暗线之外还有更大变故逼近"
+        }
+      ]
+    }
+  ],
+  "internalRecipes": [
+    {
+      "recipeId": "gf-recipe-oath-vs-life",
+      "matchAxes": {
+        "dingRen": "ren-oathguard",
+        "dingChang": "chang-furnace",
+        "dingJu": "ju-pressure",
+        "dingGou": "gou-bell",
+        "keywords": [
+          "熔炉",
+          "闸门",
+          "誓牌",
+          "落锁",
+          "蒸汽"
+        ]
+      },
+      "internalWeight": 10,
+      "openingBeatTemplate": "围绕「{{seed_sentence}}」，{{role_a}}在{{place}}听见头顶尖拱桁架随热浪低震，掌中{{prop}}已沾满滚烫的细铁灰。",
+      "escalationBeatTemplate": "针对「{{conflict}}」，规矩条文与眼前活人的去路迎面相撞；按照「{{direction}}」的推演，每拖延十息便有一份炭票或一扇铁阀被彻底锁死。",
+      "twistBeatTemplate": "核验物件时却露出一道不在官方账册上的暗痕，迫使双方重新估量这笔铁契背后的真实代价，连{{alt_place}}的传讯铜管都骤然哑火。",
+      "hookBeatTemplate": "最终，{{hook}}在煤烟与钟摆阴影间悄然落定，把下一个无法回避的签名与抉择推到了{{role_a}}手边。",
+      "candidateDirections": [
+        "以私刻印记强行保人并独自担责",
+        "借规矩漏洞拖延三刻反将上官一军",
+        "暗中联系锈带外援打开废弃泄压道"
+      ],
+      "originalityAssertion": "100% 原创哥特重工铁契与压力代价叙事骨架，零第三方受保护设定。"
+    },
+    {
+      "recipeId": "gf-recipe-ledger-fracture",
+      "matchAxes": {
+        "dingRen": "ren-scribe",
+        "dingChang": "chang-belfry",
+        "dingJu": "ju-quota",
+        "dingGou": "gou-seal",
+        "keywords": [
+          "账本",
+          "火漆",
+          "钟塔",
+          "除名",
+          "抄录"
+        ]
+      },
+      "internalWeight": 9,
+      "openingBeatTemplate": "由「{{seed_sentence}}」切入，{{role_a}}在{{place}}挑亮煤油灯芯，铜刀划破陈年红蜡时带出了一股微苦的松脂与冷灰气。",
+      "escalationBeatTemplate": "直面「{{conflict}}」，骑缝编号与灰渣实重之间显出无法自圆其说的缺口；沿着「{{direction}}」追查下去，动刀撕页之人的身份愈发迫近内殿。",
+      "twistBeatTemplate": "正当证物即将封存，高处石廊却传来非值班时段的靴声，通往{{alt_place}}的窄梯风口微微晃动了灯焰。",
+      "hookBeatTemplate": "暗影合拢之前，{{hook}}成为唯一能证明账页曾存在过的实物线索，也成了悬在颈侧的铁契刀刃。",
+      "candidateDirections": [
+        "当场拓印蜡纹并制造原卷未动假象",
+        "反扣灯罩主动与暗中来客摊牌换筹码",
+        "携缺页直闯听证铜钟赌一次公开复称"
+      ],
+      "originalityAssertion": "100% 原创档案核账与体制自省结构配方，不含任何外部版权桥段。"
+    },
+    {
+      "recipeId": "gf-recipe-rust-contraband",
+      "matchAxes": {
+        "dingRen": "ren-smuggler",
+        "dingChang": "chang-slag",
+        "dingJu": "ju-contraband",
+        "dingGou": "gou-ledger",
+        "keywords": [
+          "走私",
+          "阀门",
+          "暗渠",
+          "锈带",
+          "交易"
+        ]
+      },
+      "internalWeight": 9,
+      "openingBeatTemplate": "紧扣「{{seed_sentence}}」，{{role_a}}在{{place}}抖开浸油帆布，将{{prop}}按在潮湿的砖沿上，先掂重量再谈交情。",
+      "escalationBeatTemplate": "围绕「{{conflict}}」，次品零件会炸毁整条棚户，好货却过不了行会税关；循着「{{direction}}」盘算，价码从炭票一路涨到了真实把柄。",
+      "twistBeatTemplate": "暗渠水位与排汽节奏忽然错乱，来自{{alt_place}}的旧铜哨短鸣两声，昭示原先买通的暗线已生变故。",
+      "hookBeatTemplate": "交易未散而退路已窄，{{hook}}被一分为二扣在两人掌心，约定了下一轮险地交割的血本。",
+      "candidateDirections": [
+        "留扣关键垫圈反制买家暗算",
+        "放弃常规暗道改走高危潮汐废渠",
+        "顺势将假货塞给税关暗探借刀脱身"
+      ],
+      "originalityAssertion": "100% 原创底层修械师筹码博弈与机械公差叙事骨架。"
+    },
+    {
+      "recipeId": "gf-recipe-orbital-beacon",
+      "matchAxes": {
+        "dingRen": "ren-keeper",
+        "dingChang": "chang-dock",
+        "dingJu": "ju-vow",
+        "dingGou": "gou-beacon",
+        "keywords": [
+          "轨舰",
+          "灯塔",
+          "星图",
+          "税关",
+          "尘暴"
+        ]
+      },
+      "internalWeight": 8,
+      "openingBeatTemplate": "接住「{{seed_sentence}}」，{{role_a}}在{{place}}俯瞰翻涌的煤烟尘海，握紧{{prop}}对抗呼啸的高空铁风。",
+      "escalationBeatTemplate": "面对「{{conflict}}」，母港算计着碳棒耗费与税率，孤塔与货舰却在暗礁边拿人命换航期；沿着「{{direction}}」推进，每一次信号闪烁都意味着立场的暴露。",
+      "twistBeatTemplate": "原本该驶离的驳船在雾墙边缘打出一段早已作废的旧工匠旗语，把视线猛地引向被划为禁区的{{alt_place}}。",
+      "hookBeatTemplate": "铜号余音散尽之际，{{hook}}打破了尘带死寂，昭示这场关于誓约与遗弃的算账才刚刚开始。",
+      "candidateDirections": [
+        "违令强燃最后碳棒替无籍驳船引航",
+        "按章熄灯静默观察暗中记下船号",
+        "借缆车空档登上税关浮堡截换货单"
+      ],
+      "originalityAssertion": "100% 原创高空重工泊位与孤灯守望结构骨架。"
+    },
+    {
+      "recipeId": "gf-recipe-shrine-reckoning",
+      "matchAxes": {
+        "dingRen": "ren-oathguard",
+        "dingChang": "chang-belfry",
+        "dingJu": "ju-vow",
+        "dingGou": "gou-seal",
+        "keywords": [
+          "圣龛",
+          "战旗",
+          "听证",
+          "殉职",
+          "真名"
+        ]
+      },
+      "internalWeight": 8,
+      "openingBeatTemplate": "顺着「{{seed_sentence}}」的第一拍，{{role_a}}踏入{{place}}的灰金光柱，靴底炉灰与磨光的圣龛石砖形成刺眼对照。",
+      "escalationBeatTemplate": "针对「{{conflict}}」，一方举着冷冰冰的折算章程，一方捧着带血的旧信物；照「{{direction}}」展开交锋，谁也无法再躲在宏大颂词背后。",
+      "twistBeatTemplate": "垂落多年的旧战旗角被风掀开，露出当年同样被抹去姓名的班组编号，与{{alt_place}}传来的最新急报严丝合缝。",
+      "hookBeatTemplate": "殿顶巨钟尚未落锤，{{hook}}便已被拍在铜案正中，逼着在场所有戴印者亮出真正的底线。",
+      "candidateDirections": [
+        "以自身多年誓牌抵押强行登记真名",
+        "联合底层证人当场揭开旧旗隐秘编号",
+        "暂且隐忍签单暗中带走残牌另立新誓"
+      ],
+      "originalityAssertion": "100% 原创重工圣龛仪典与个体真名抗争配方。"
+    }
+  ],
+  "observability": {
+    "anonymousAggregationDefaultOn": false,
+    "trackedMetrics": [
+      "trope_hit_rate",
+      "first_playable_completion_rate",
+      "minutes_to_first_finish",
+      "candidate_adoption_rate",
+      "branch_revision_rate",
+      "export_success_rate"
+    ]
+  }
+}

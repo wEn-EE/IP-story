@@ -1,0 +1,287 @@
+{
+  "skeletonId": "dlc02-map-bid-club",
+  "dlcId": "dlc-02-urban-gambit",
+  "title": "云麓隐秘竞标会所平面",
+  "archetype": "隐秘竞标会所",
+  "description": "半山私密茶社改建的定向邀标与围标会所，区分外院迎宾、中庭隔离听证厅与彼此错开动线的四间密室包厢。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "主开标厅（亮价签字）",
+    "甲乙独立密室（隔离候标与临时加价）",
+    "侧廊茶水间（放风钓鱼听壁角）",
+    "后山林荫停车坪（谁先到谁先走）"
+  ],
+  "namingRules": [
+    "包厢以棋谱或节气雅称命名（如“听雨阁”“定山厅”）",
+    "明确标注隔音等级与视野遮挡"
+  ],
+  "layerConventions": [
+    "庭院回廊与墙体层（z=1）",
+    "各方阵营隔离区层（z=2）",
+    "密使串联与放风动线层（z=3）",
+    "议价与交锋POI层（z=4）"
+  ],
+  "exportRules": [
+    "支持标明各包厢入场时间轴与碰面回避线",
+    "SVG 导出采用纸面园林测绘风格"
+  ],
+  "enabledDeepGeoGroups": [
+    "手机信号屏蔽范围",
+    "服务员动线交叉点",
+    "后门错峰离场间隔"
+  ],
+  "style": {
+    "palette": "parchment",
+    "seaColor": "#d5dde0",
+    "landColor": "#f2efe9",
+    "gridVisible": true,
+    "paper": "#f2efe9",
+    "ink": "#1f2328",
+    "accent": "#b88b3b",
+    "labelFont": "Noto Serif SC",
+    "iconPack": "dlc02-club"
+  },
+  "layers": [
+    {
+      "id": "walls",
+      "name": "庭院建筑与连廊",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "suites",
+      "name": "各方候标隔离区",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.82,
+      "z": 2
+    },
+    {
+      "id": "contacts",
+      "name": "串联与放风路径",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.92,
+      "z": 3
+    },
+    {
+      "id": "points",
+      "name": "会所关键博弈点",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dlc02_club_hall",
+      "name": "中庭定山开标大厅",
+      "color": "#e8dec9",
+      "polygon": [
+        {
+          "x": 300,
+          "y": 120
+        },
+        {
+          "x": 700,
+          "y": 120
+        },
+        {
+          "x": 700,
+          "y": 390
+        },
+        {
+          "x": 300,
+          "y": 390
+        }
+      ],
+      "biome": "courtyard_hall",
+      "climateZone": "半山静谧厅堂",
+      "monsoonPattern": "松风低响，电子设备需暂存门外",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "私密邀标核心场",
+      "architectureNotes": "中置实木长桌配铜钟计时，开标前不得离席",
+      "capitalName": "定山长桌",
+      "tags": [
+        "公开落子",
+        "手机暂存"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc02_club_east",
+      "name": "东厢「孤松」隔离包间",
+      "color": "#dce2e6",
+      "polygon": [
+        {
+          "x": 725,
+          "y": 90
+        },
+        {
+          "x": 935,
+          "y": 90
+        },
+        {
+          "x": 935,
+          "y": 450
+        },
+        {
+          "x": 725,
+          "y": 450
+        }
+      ],
+      "biome": "private_suite",
+      "climateZone": "隔音私密茶室",
+      "monsoonPattern": "独立小院门通向东侧停车场",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "竞标甲方或对手密室",
+      "architectureNotes": "廊外花窗半掩，恰好能看见穿过竹林的陌生访客背影",
+      "capitalName": "孤松茶室",
+      "tags": [
+        "对手底牌",
+        "密会场"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc02_club_west",
+      "name": "西厢「听竹」候标室与竹廊",
+      "color": "#e2e5df",
+      "polygon": [
+        {
+          "x": 65,
+          "y": 90
+        },
+        {
+          "x": 275,
+          "y": 90
+        },
+        {
+          "x": 275,
+          "y": 540
+        },
+        {
+          "x": 65,
+          "y": 540
+        }
+      ],
+      "biome": "bamboo_corridor",
+      "climateZone": "穿堂回廊区",
+      "monsoonPattern": "水景声天然掩盖贴壁低语",
+      "oceanCurrent": "人工引溪水渠",
+      "urbanRuralMix": "候场与临时改价区",
+      "architectureNotes": "西廊卫生间转角是各方助理“偶遇”放假消息的高频点",
+      "capitalName": "竹影回廊",
+      "tags": [
+        "信息钓鱼",
+        "临场变阵"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dlc02_club_desk",
+      "name": "定山厅开标封箱台",
+      "kind": "building",
+      "x": 500,
+      "y": 255,
+      "regionUid": "sz:region:dlc02_club_hall",
+      "description": "三方标书当场验封启箱，报出总价的十秒内就能看出谁被假消息晃乱了手脚。",
+      "tags": [
+        "见真章",
+        "开箱时刻"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc02_club_corner",
+      "name": "西廊洗手间石屏风转角",
+      "kind": "custom",
+      "x": 210,
+      "y": 340,
+      "regionUid": "sz:region:dlc02_club_west",
+      "description": "隔着青石屏风能把对面刻意压低的“漏嘴电话”听得一清二楚。",
+      "tags": [
+        "真假情报",
+        "反钓鱼"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc02_club_eastroom",
+      "name": "孤松包间紫檀茶案",
+      "kind": "building",
+      "x": 830,
+      "y": 245,
+      "regionUid": "sz:region:dlc02_club_east",
+      "description": "对方大老板用来和第三方中间人私下敲定退让条件的密室。",
+      "tags": [
+        "秘密协议",
+        "暗线谈判"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc02_club_parking",
+      "name": "后山松林错峰停车坪",
+      "kind": "landmark",
+      "x": 165,
+      "y": 495,
+      "regionUid": "sz:region:dlc02_club_west",
+      "description": "记下哪两辆黑牌车提前半小时先后驶入，就能倒推出谁已经私下结盟。",
+      "tags": [
+        "车牌线索",
+        "同盟推演"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "dlc02-club-leak-path",
+      "layerId": "contacts",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 830,
+          "y": 245
+        },
+        {
+          "x": 500,
+          "y": 455
+        },
+        {
+          "x": 210,
+          "y": 340
+        }
+      ],
+      "label": "刻意放风的假底价传递线",
+      "color": "#b88b3b",
+      "props": {
+        "disinformation": true
+      }
+    },
+    {
+      "id": "dlc02-club-exit-route",
+      "layerId": "contacts",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 500,
+          "y": 255
+        },
+        {
+          "x": 210,
+          "y": 340
+        },
+        {
+          "x": 165,
+          "y": 495
+        }
+      ],
+      "label": "开标后先手撤离动线",
+      "color": "#3d434c",
+      "props": {
+        "exitMinutes": 3
+      }
+    }
+  ]
+}

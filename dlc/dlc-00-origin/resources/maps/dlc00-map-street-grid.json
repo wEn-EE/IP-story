@@ -1,0 +1,381 @@
+{
+  "skeletonId": "dlc00-map-street-grid",
+  "dlcId": "dlc-00-origin",
+  "title": "临江旧街与新巷路网",
+  "archetype": "街区路网",
+  "description": "适合现代日常、悬疑追踪与人物偶遇的通用街区骨架，含南北干道、老骑楼巷弄与临江步道，可直接手绘增删门牌。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "巷口交汇点（冲突触发）",
+    "商铺与茶馆（情报交换）",
+    "居民楼院（藏身/归属）",
+    "公共交通节点（撤离/追踪）"
+  ],
+  "namingRules": [
+    "主干道以地理方位+传统地名命名（如“江宁路”）",
+    "支巷采用“姓氏/旧业+巷/里”（如“修表里”）"
+  ],
+  "layerConventions": [
+    "底图地形与水系层（z=1）",
+    "片区功能区划层（z=2）",
+    "街道路网与隐秘捷径层（z=3）",
+    "POI地标与节点绑定层（z=4）",
+    "作者手绘批注层（z=5）"
+  ],
+  "exportRules": [
+    "支持完整 MapDocument JSON 无损往返导出",
+    "支持 1000x640 矢量 SVG 导出，保留图层分组 id"
+  ],
+  "enabledDeepGeoGroups": [
+    "交通可达性",
+    "昼夜人流密度",
+    "监控与盲区分布"
+  ],
+  "style": {
+    "palette": "modern-transit",
+    "seaColor": "#cfdce0",
+    "landColor": "#f3ede0",
+    "gridVisible": true,
+    "paper": "#f5f0e5",
+    "ink": "#241e19",
+    "accent": "#a5793a",
+    "labelFont": "Noto Serif SC",
+    "iconPack": "dlc00-origin-line"
+  },
+  "layers": [
+    {
+      "id": "terrain",
+      "name": "江岸与街块基底",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "districts",
+      "name": "片区功能划分",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.85,
+      "z": 2
+    },
+    {
+      "id": "routes",
+      "name": "道路与捷径连线",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.95,
+      "z": 3
+    },
+    {
+      "id": "pois",
+      "name": "街区关键地点",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    },
+    {
+      "id": "notes",
+      "name": "手绘与事件批注",
+      "kind": "annotation",
+      "visible": true,
+      "opacity": 1,
+      "z": 5
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dlc00_street_oldquarter",
+      "name": "旧骑楼片区",
+      "color": "#e5d4b7",
+      "polygon": [
+        {
+          "x": 60,
+          "y": 70
+        },
+        {
+          "x": 460,
+          "y": 70
+        },
+        {
+          "x": 440,
+          "y": 360
+        },
+        {
+          "x": 60,
+          "y": 340
+        }
+      ],
+      "biome": "urban_historic",
+      "climateZone": "亚热带季风湿润区",
+      "monsoonPattern": "梅雨季夜雨频发，石板路易积水反光",
+      "oceanCurrent": "内江潮汐支流",
+      "urbanRuralMix": "高密度老旧商住混合区",
+      "architectureNotes": "三层砖木骑楼，二楼连廊可遮雨穿行",
+      "capitalName": "青石巷口",
+      "tags": [
+        "老城区",
+        "暗巷捷径",
+        "烟火气"
+      ],
+      "deep": {
+        "koppen": "Cfa",
+        "monsoon": "东南湿风",
+        "currents": "江风倒灌",
+        "biomes": [
+          "旧街巷",
+          "行道梧桐"
+        ],
+        "settlement": [
+          "修表铺",
+          "老茶馆",
+          "合租楼"
+        ],
+        "products": [
+          "旧书",
+          "修表手艺",
+          "早点"
+        ],
+        "economy": 54,
+        "military": 20,
+        "population": 18500,
+        "unrest": 28
+      }
+    },
+    {
+      "uid": "sz:region:dlc00_street_newplaza",
+      "name": "新站商业片区",
+      "color": "#d9e0d7",
+      "polygon": [
+        {
+          "x": 480,
+          "y": 70
+        },
+        {
+          "x": 930,
+          "y": 70
+        },
+        {
+          "x": 930,
+          "y": 380
+        },
+        {
+          "x": 470,
+          "y": 365
+        }
+      ],
+      "biome": "urban_commercial",
+      "climateZone": "亚热带季风湿润区",
+      "monsoonPattern": "高楼间形成狭管风道",
+      "oceanCurrent": "无直接水域",
+      "urbanRuralMix": "轨道枢纽与现代商办街区",
+      "architectureNotes": "玻璃幕墙与地下连通道交错，监控密集",
+      "capitalName": "南站广场",
+      "tags": [
+        "枢纽",
+        "商业街",
+        "高监控"
+      ],
+      "deep": {
+        "koppen": "Cfa",
+        "monsoon": "楼宇风洞",
+        "currents": "地下通道环流",
+        "biomes": [
+          "商业广场",
+          "地铁换乘层"
+        ],
+        "settlement": [
+          "写字楼",
+          "24小时便利店",
+          "长途客运站"
+        ],
+        "products": [
+          "办公服务",
+          "快消零售"
+        ],
+        "economy": 82,
+        "military": 35,
+        "population": 34000,
+        "unrest": 16
+      }
+    },
+    {
+      "uid": "sz:region:dlc00_street_riverbank",
+      "name": "临江老码头带",
+      "color": "#cad8dc",
+      "polygon": [
+        {
+          "x": 60,
+          "y": 370
+        },
+        {
+          "x": 930,
+          "y": 395
+        },
+        {
+          "x": 930,
+          "y": 585
+        },
+        {
+          "x": 60,
+          "y": 585
+        }
+      ],
+      "biome": "riverfront",
+      "climateZone": "江岸微气候",
+      "monsoonPattern": "清晨多江雾，夜间风声掩盖脚步",
+      "oceanCurrent": "主航道向东缓流",
+      "urbanRuralMix": "改造中的旧驳岸与仓储遗存",
+      "architectureNotes": "石砌防洪堤配旧铁栏杆，夜间路灯间距大",
+      "capitalName": "三号渡口",
+      "tags": [
+        "水域边界",
+        "密谈地",
+        "撤离通道"
+      ],
+      "deep": {
+        "koppen": "Cfa",
+        "monsoon": "江面平流雾",
+        "currents": "主江顺流",
+        "biomes": [
+          "石堤",
+          "芦苇滩"
+        ],
+        "settlement": [
+          "旧客运渡口",
+          "改造仓房"
+        ],
+        "products": [
+          "摆渡航运",
+          "夜宵摊"
+        ],
+        "economy": 46,
+        "military": 25,
+        "population": 6200,
+        "unrest": 34
+      }
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dlc00_street_alley_gate",
+      "name": "青石巷口旧邮筒",
+      "kind": "landmark",
+      "x": 225,
+      "y": 235,
+      "regionUid": "sz:region:dlc00_street_oldquarter",
+      "description": "三条暗巷的交汇口，路灯半明，最适合雨夜拦人与递交物件。",
+      "architectureStyle": "民国砖柱骑楼角",
+      "tags": [
+        "触发点",
+        "雨夜",
+        "盲区"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc00_street_watchshop",
+      "name": "周记钟表维修铺",
+      "kind": "building",
+      "x": 345,
+      "y": 150,
+      "regionUid": "sz:region:dlc00_street_oldquarter",
+      "description": "开了三十年的老店，玻璃柜后藏着街区半数人家的旧账与传话渠道。",
+      "architectureStyle": "木格橱窗老铺",
+      "tags": [
+        "情报站",
+        "信物鉴定"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc00_street_transit",
+      "name": "江宁路轨道换乘口",
+      "kind": "city",
+      "x": 710,
+      "y": 220,
+      "regionUid": "sz:region:dlc00_street_newplaza",
+      "description": "早晚高峰人流密集，四个出口分别通向商圈与旧巷，便于甩脱跟踪。",
+      "population": 12000,
+      "architectureStyle": "现代钢玻下沉广场",
+      "tags": [
+        "交通枢纽",
+        "人流掩护"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc00_street_ferry",
+      "name": "三号老渡口石阶",
+      "kind": "port",
+      "x": 490,
+      "y": 495,
+      "regionUid": "sz:region:dlc00_street_riverbank",
+      "description": "每晚十点半开出末班摆渡船，过江后便是另一辖区。",
+      "architectureStyle": "青石台阶与锈铁候船棚",
+      "tags": [
+        "撤离点",
+        "时间限制"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "dlc00-feat-main-road",
+      "layerId": "routes",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 90,
+          "y": 235
+        },
+        {
+          "x": 225,
+          "y": 235
+        },
+        {
+          "x": 470,
+          "y": 225
+        },
+        {
+          "x": 710,
+          "y": 220
+        },
+        {
+          "x": 900,
+          "y": 215
+        }
+      ],
+      "label": "江宁主街",
+      "color": "#a5793a",
+      "props": {
+        "roadType": "arterial",
+        "lighting": "good"
+      }
+    },
+    {
+      "id": "dlc00-feat-back-shortcut",
+      "layerId": "routes",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 225,
+          "y": 235
+        },
+        {
+          "x": 310,
+          "y": 340
+        },
+        {
+          "x": 490,
+          "y": 495
+        }
+      ],
+      "label": "骑楼暗巷捷径",
+      "color": "#b33b2c",
+      "props": {
+        "roadType": "alley",
+        "cameras": false
+      }
+    }
+  ]
+}

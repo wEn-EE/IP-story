@@ -1,0 +1,243 @@
+{
+  "tropePackId": "dlc02-trope-urban-gambit",
+  "dlcId": "dlc-02-urban-gambit",
+  "exposurePolicy": "four-modules-only-sealed-internals",
+  "targetFirstFinishMinutes": 18,
+  "publicModules": [
+    {
+      "key": "定人",
+      "title": "定人 · 谁在棋盘两侧落子",
+      "subtitle": "确定入局身份与双方体量落差",
+      "options": [
+        {
+          "optionId": "ren-challenger",
+          "label": "以小博大的实业操盘手",
+          "hint": "现金紧张，只能靠算账精度与信息差破局"
+        },
+        {
+          "optionId": "ren-auditor",
+          "label": "盯死财报漏洞的风控双核",
+          "hint": "不信口头承诺，专拆表外暗雷"
+        },
+        {
+          "optionId": "ren-founder",
+          "label": "守着底线的危机掌舵人",
+          "hint": "面对抽贷、断供或内鬼必须果断断腕"
+        },
+        {
+          "optionId": "ren-negotiator",
+          "label": "手握替代底牌的技术谈判手",
+          "hint": "用真实备选方案压低对手漫天要价"
+        }
+      ]
+    },
+    {
+      "key": "定场",
+      "title": "定场 · 哪张牌桌决定胜负",
+      "subtitle": "选择具备时限与规则约束的现代商战场域",
+      "options": [
+        {
+          "optionId": "chang-bid-room",
+          "label": "开标前夜的密封核价室",
+          "hint": "分秒必争的改价与封箱死线"
+        },
+        {
+          "optionId": "chang-port",
+          "label": "凌晨冷雾里的旧港泊位与冷库",
+          "hint": "运力封锁、电子地磅与现结破局"
+        },
+        {
+          "optionId": "chang-boardroom",
+          "label": "董事会长桌与股权对赌厅",
+          "hint": "公司章程、委托票权与一票否决锁"
+        },
+        {
+          "optionId": "chang-garage",
+          "label": "地下车库死角与隐秘会所",
+          "hint": "真假放风、临牌破绽与暗线交易"
+        }
+      ]
+    },
+    {
+      "key": "定局",
+      "title": "定局 · 本局亮出什么真实筹码",
+      "subtitle": "锚定代价可见、经得起推敲的核心博弈招式",
+      "options": [
+        {
+          "optionId": "ju-raise-bait",
+          "label": "反常抬价/抛饵扰乱对手节奏",
+          "hint": "宁弃眼前小利，迫使对手资金链露馅"
+        },
+        {
+          "optionId": "ju-cut-equity",
+          "label": "自损期权或现金流换关键控制权",
+          "hint": "以可见代价换取绝不退让的底线条款"
+        },
+        {
+          "optionId": "ju-expose-audit",
+          "label": "拿硬核凭证戳破假账或假提单",
+          "hint": "用水电单、地磅数、时间戳锁死真相"
+        },
+        {
+          "optionId": "ju-rebuild-chain",
+          "label": "拆单重构供应链打破垄断锁死",
+          "hint": "多掏成本换取彻底摆脱单一卡脖子"
+        }
+      ]
+    },
+    {
+      "key": "定钩",
+      "title": "定钩 · 落子之后对手如何反扑",
+      "subtitle": "确保理性劲敌立刻给出下一拍硬核回应",
+      "options": [
+        {
+          "optionId": "gou-countermove",
+          "label": "对手早已预判并祭出另一维度反制",
+          "hint": "不拼低价改拼工期或提前卡住泊位"
+        },
+        {
+          "optionId": "gou-mole",
+          "label": "细节暴露内部有熟知底表的内鬼",
+          "hint": "外人不可能知道的那串编号浮出水面"
+        },
+        {
+          "optionId": "gou-policy-shift",
+          "label": "外部监管/政策/银行查册突发变量",
+          "hint": "把双方同时推入新的规则窗口"
+        },
+        {
+          "optionId": "gou-third-party",
+          "label": "更隐蔽的幕后第三方突然现身介入",
+          "hint": "原有二人对弈升级为三方筹码重洗"
+        }
+      ]
+    }
+  ],
+  "internalRecipes": [
+    {
+      "recipeId": "dlc02-recipe-bid-asymmetry",
+      "matchAxes": {
+        "dingRen": "ren-challenger",
+        "dingChang": "chang-bid-room",
+        "dingJu": "ju-raise-bait",
+        "dingGou": "gou-countermove",
+        "keywords": [
+          "竞标",
+          "标书",
+          "抬价",
+          "财务",
+          "漏洞",
+          "报价"
+        ]
+      },
+      "internalWeight": 1.5,
+      "openingBeatTemplate": "距离封口还剩不到一小时，{{role_a}}在{{place}}压住手中的{{prop}}，反手改写关键数字，干净利落落下了「{{seed_sentence}}」的第一步棋。",
+      "escalationBeatTemplate": "桌面两边算的是完全不同的两本账：围绕「{{conflict}}」，主角明明白白摊出短期亏损代价，用一层只有少数人掌握的信息差，把局面强行拧往「{{direction}}」。",
+      "twistBeatTemplate": "旁人眼里看似疯了的让利或抬价，拆进现金流与回款周期里却严丝合缝；而对面老辣对手同样绝非坐以待毙的草包，很快便从账面异动里嗅出了反常。",
+      "hookBeatTemplate": "就在封箱落锁、人往{{alt_place}}转场的档口，{{hook}}准点传来，把原本看似稳拿的先手瞬间拖入下一轮更狠的对攻。",
+      "candidateDirections": [
+        "以弃为取·引对面吃进毒单",
+        "贴线控价·卡死对方保函窗口",
+        "明修报价·暗锁核心配套权"
+      ],
+      "originalityAssertion": "原创硬核商战信息差结构配方：要求每一步均有真实财务/物理代价，零借鉴任何受保护作品。"
+    },
+    {
+      "recipeId": "dlc02-recipe-supply-breakout",
+      "matchAxes": {
+        "dingRen": "ren-founder",
+        "dingChang": "chang-port",
+        "dingJu": "ju-rebuild-chain",
+        "dingGou": "gou-policy-shift",
+        "keywords": [
+          "港口",
+          "冷库",
+          "运力",
+          "断供",
+          "现金",
+          "车队"
+        ]
+      },
+      "internalWeight": 1.45,
+      "openingBeatTemplate": "{{place}}的倒计时像计价器一样跳动，{{role_a}}拎起随身{{prop}}没有跟垄断方打口水仗，直接用真金白银落地了「{{seed_sentence}}」。",
+      "escalationBeatTemplate": "要破「{{conflict}}」的封锁，省钱就得丢命；按「{{direction}}」的推演，主动把原本属于自己的两成毛利现结给一线实干方，硬生生在铁板一块的渠道里撕开缺口。",
+      "twistBeatTemplate": "货车刚刚点火或单据刚刚落地，物理世界的冷酷变量便显露锋芒——账面流动资金逼近警戒线的同时，另一道意料之外的排班或查册变故也压了过来。",
+      "hookBeatTemplate": "驶向{{alt_place}}的卡口灯刚亮绿，{{hook}}便把刚喘过半口气的局面重新拉紧，下一息必须决定继续加注还是立刻改道。",
+      "candidateDirections": [
+        "现结破冰·保住交付底线",
+        "拆单分流·彻底去单一依赖",
+        "公证验货·反咬对手封仓合规"
+      ],
+      "originalityAssertion": "原创实体供应链破局配方，立足真实物流与现金流规律，原创合规。"
+    },
+    {
+      "recipeId": "dlc02-recipe-equity-lock",
+      "matchAxes": {
+        "dingRen": "ren-negotiator",
+        "dingChang": "chang-boardroom",
+        "dingJu": "ju-cut-equity",
+        "dingGou": "gou-third-party",
+        "keywords": [
+          "股权",
+          "对赌",
+          "董事",
+          "专利",
+          "收购",
+          "期权"
+        ]
+      },
+      "internalWeight": 1.4,
+      "openingBeatTemplate": "{{place}}长桌两侧无人先退，{{role_a}}把{{prop}}往中线一压，用一项让全场呼吸微停的自我割肉方案，正面顶住了「{{seed_sentence}}」。",
+      "escalationBeatTemplate": "围绕「{{conflict}}」，没有情绪化拍桌，只有公司章程页码、股权比例与排他期限的冷酷换算；沿着「{{direction}}」，主角交出个人短期甜头，却把最致命的一票否决权焊死在手里。",
+      "twistBeatTemplate": "对面资方或老对手迅速算清了背后的长期杀意，不得不收起居高临下的施压，转而从程序条款或场外暗盟里寻找新的撬动支点。",
+      "hookBeatTemplate": "钢笔将落未落之际，{{alt_place}}门外传来异动，{{hook}}顺势砸进会议室，彻底改写了桌上的票权天平。",
+      "candidateDirections": [
+        "割肉换锁·死守核心控制权",
+        "扣死章程·先打掉对方幽灵票",
+        "留白诱敌·逼对方先亮底线条款"
+      ],
+      "originalityAssertion": "原创股权与章程博弈配方：聚焦真实商业法务规则与可见交换，零套话零抄袭。"
+    },
+    {
+      "recipeId": "dlc02-recipe-audit-trap",
+      "matchAxes": {
+        "dingRen": "ren-auditor",
+        "dingChang": "chang-garage",
+        "dingJu": "ju-expose-audit",
+        "dingGou": "gou-mole",
+        "keywords": [
+          "财报",
+          "审计",
+          "提单",
+          "税务",
+          "临牌",
+          "假"
+        ]
+      },
+      "internalWeight": 1.35,
+      "openingBeatTemplate": "在{{place}}并不起眼的灯光下，{{role_a}}借着手边的{{prop}}比对出一处违背常识的数字倒挂，瞬间看透了「{{seed_sentence}}」背后的做局逻辑。",
+      "escalationBeatTemplate": "围绕「{{conflict}}」，所有表面完美的说辞在用电量、称重磅单或时间邮戳面前接连露馅；循着「{{direction}}」，己方不急于一次掀桌，反而精准留出让对手自投罗网的验证空档。",
+      "twistBeatTemplate": "假象被物理铁证击穿的瞬间，真正让人后背发凉的并非外敌的算计，而是那些连外人都绝无可能接触到的内部细节竟被写进了对方的剧本。",
+      "hookBeatTemplate": "刚从{{alt_place}}脱身回到亮处，{{hook}}便像一根冷针扎在桌面，逼得人必须先查清自己身边的那双眼睛。",
+      "candidateDirections": [
+        "铁证止损·当场踢出毒资产",
+        "藏三成牌·留待听证会绝杀",
+        "顺藤反钓·反向锁定内部泄密源"
+      ],
+      "originalityAssertion": "原创财务审计与反钓鱼结构配方：立足可复核物理与数据证据，纯原创商用安全。"
+    }
+  ],
+  "observability": {
+    "anonymousAggregationDefaultOn": false,
+    "trackedMetrics": [
+      "套路卡命中率",
+      "首次成品率",
+      "首个成品耗时",
+      "候选采纳率",
+      "改支率",
+      "分享率",
+      "导出成功率",
+      "次日/7日回访"
+    ]
+  }
+}

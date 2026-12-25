@@ -1,0 +1,254 @@
+{
+  "skeletonId": "dlc01-map-cafe-commute",
+  "dlcId": "dlc-01-metro-heart",
+  "title": "二号线通勤走廊与转角咖啡馆",
+  "archetype": "都市咖啡馆与通勤线",
+  "description": "把日常早晚高峰化为高密度情感戏舞台：换乘站台、转角咖啡馆与写字楼大堂串联成固定时间锚点。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "早高峰咖啡窗（记住彼此口味）",
+    "地铁换乘站台（顺路三站）",
+    "写字楼连廊（职业立场交锋）",
+    "末班车门（犹豫留不留步）"
+  ],
+  "namingRules": [
+    "站点以简明双字/三字命名（如“青桐站”“南门换乘”）",
+    "通勤线标明间隔站数与分钟数"
+  ],
+  "layerConventions": [
+    "城区通勤廊道层（z=1）",
+    "办公与生活片区层（z=2）",
+    "轨道交通与步行接驳层（z=3）",
+    "高频碰面点POI层（z=4）"
+  ],
+  "exportRules": [
+    "支持按早高峰/晚班车时间切换节点注记",
+    "SVG 导出采用现代轨道简图风格"
+  ],
+  "enabledDeepGeoGroups": [
+    "发车间隔分钟",
+    "早晚人流拥挤度",
+    "静音车厢分布"
+  ],
+  "style": {
+    "palette": "modern-transit",
+    "seaColor": "#d7e2ea",
+    "landColor": "#f6f0ef",
+    "gridVisible": true,
+    "paper": "#f7f1f0",
+    "ink": "#2a2224",
+    "accent": "#6f8fa6",
+    "labelFont": "Noto Sans SC",
+    "iconPack": "dlc01-transit"
+  },
+  "layers": [
+    {
+      "id": "base",
+      "name": "城区廊道底图",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "areas",
+      "name": "居住与CBD片区",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.8,
+      "z": 2
+    },
+    {
+      "id": "lines",
+      "name": "地铁线路与步行接驳",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.95,
+      "z": 3
+    },
+    {
+      "id": "stops",
+      "name": "站点与咖啡馆POI",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dlc01_commute_west",
+      "name": "青桐居住静谧区",
+      "color": "#efe2e4",
+      "polygon": [
+        {
+          "x": 60,
+          "y": 90
+        },
+        {
+          "x": 380,
+          "y": 90
+        },
+        {
+          "x": 380,
+          "y": 540
+        },
+        {
+          "x": 60,
+          "y": 540
+        }
+      ],
+      "biome": "residential_urban",
+      "climateZone": "城市绿荫居住带",
+      "monsoonPattern": "清晨树影斑驳，节奏松弛",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "精品公寓与社区独立咖啡店",
+      "architectureNotes": "底商沿街外摆木椅，早八点飘着浅烘豆香",
+      "capitalName": "青桐站C口",
+      "tags": [
+        "生活感",
+        "早高峰起点"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc01_commute_cbd",
+      "name": "金融湾办公塔楼区",
+      "color": "#dce5ed",
+      "polygon": [
+        {
+          "x": 560,
+          "y": 90
+        },
+        {
+          "x": 940,
+          "y": 90
+        },
+        {
+          "x": 940,
+          "y": 540
+        },
+        {
+          "x": 560,
+          "y": 540
+        }
+      ],
+      "biome": "business_district",
+      "climateZone": "高层玻璃幕墙办公区",
+      "monsoonPattern": "傍晚楼间风急，加班灯光延续至午夜",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "甲级写字楼与地下连廊商业",
+      "architectureNotes": "刷卡闸机与高速电梯划分清晰的职业边界",
+      "capitalName": "金融湾站",
+      "tags": [
+        "双强职场",
+        "克制专业"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dlc01_commute_cafe",
+      "name": "转角「折页」手冲咖啡馆",
+      "kind": "building",
+      "x": 240,
+      "y": 245,
+      "regionUid": "sz:region:dlc01_commute_west",
+      "description": "只有六张小桌，靠玻璃那张总能看见过马路等红灯的人。",
+      "tags": [
+        "固定点单",
+        "偶遇拼桌"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc01_commute_station_a",
+      "name": "二号线青桐站站台",
+      "kind": "landmark",
+      "x": 325,
+      "y": 410,
+      "regionUid": "sz:region:dlc01_commute_west",
+      "description": "三号车厢屏蔽门前是两人不约而同站惯了的位置。",
+      "tags": [
+        "通勤锚点",
+        "同乘三站"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc01_commute_station_b",
+      "name": "南门换乘长通道",
+      "kind": "city",
+      "x": 595,
+      "y": 345,
+      "regionUid": "sz:region:dlc01_commute_cbd",
+      "description": "分岔口一边去律所，一边去建筑院，刚好够道一声晚安。",
+      "tags": [
+        "分岔告别",
+        "顺路理由"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc01_commute_tower",
+      "name": "云曜中心西座大堂",
+      "kind": "building",
+      "x": 825,
+      "y": 230,
+      "regionUid": "sz:region:dlc01_commute_cbd",
+      "description": "旋转玻璃门外常停着加班后的网约车，大堂冷气永远开得很足。",
+      "tags": [
+        "职场交锋",
+        "深夜接送"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "dlc01-metro-line2",
+      "layerId": "lines",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 140,
+          "y": 410
+        },
+        {
+          "x": 325,
+          "y": 410
+        },
+        {
+          "x": 595,
+          "y": 345
+        },
+        {
+          "x": 825,
+          "y": 230
+        }
+      ],
+      "label": "地铁二号线（三站·九分钟）",
+      "color": "#6f8fa6",
+      "props": {
+        "stations": 3,
+        "minutes": 9
+      }
+    },
+    {
+      "id": "dlc01-cafe-walk",
+      "layerId": "lines",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 240,
+          "y": 245
+        },
+        {
+          "x": 325,
+          "y": 410
+        }
+      ],
+      "label": "咖啡馆至进站口五分钟路",
+      "color": "#b87a82",
+      "props": {
+        "walkMinutes": 5
+      }
+    }
+  ]
+}

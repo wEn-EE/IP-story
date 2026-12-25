@@ -1,15 +1,38 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Button, Input, Modal, Select, Switch, Tag, TextArea, Toast } from '@douyinfe/semi-ui';
-import { Compass, Download, ExternalLink, Layers, Link2, MapPin, Plus, RefreshCw, Trash2, Upload, Wind, ZoomIn, ZoomOut } from 'lucide-react';
-import type { MapDocument, Poi, UID } from '@ip-hua/contracts';
-import { createUid } from '@ip-hua/core';
+import { Brush, Compass, Download, Eraser, ExternalLink, Layers, Link2, MapPin, Plus, RefreshCw, Sparkles, Trash2, Upload, Wind, ZoomIn, ZoomOut } from 'lucide-react';
+import type { MapDocument, MapPoint, Poi, UID } from '@ip-hua/contracts';
+import {
+  DRAWN_LAYER_ID,
+  applyErase,
+  createUid,
+  ensureDrawnLayer,
+  eraseTargets,
+  isDrawnFeature,
+  makeDrawnFeature,
+  markDrawnSource,
+  normalizeStroke,
+} from '@ip-hua/core';
 import { generateProceduralMap, importAzgaarJsonToMapDocument } from '@ip-hua/adapters';
 import { PaperCard, UidChip } from '@ip-hua/ui';
 import { useStudio } from '../state/studio-store.js';
 
 export const MapEditorView: React.FC = () => {
-  const { project, selectedUid, setSelectedUid, jumpToUid, updateProject, markGoldenStep, activeSkinId } = useStudio();
+  const {
+    project,
+    selectedUid,
+    setSelectedUid,
+    jumpToUid,
+    updateProject,
+    markGoldenStep,
+    activeSkinId,
+    activeDlc,
+    applyDlcMapSkeleton,
+  } = useStudio();
   const mapDoc = project.mapDoc;
+  const [selectedSkeletonId, setSelectedSkeletonId] = useState<string>(
+    activeDlc.mapSkeletons[0]?.skeletonId ?? '',
+  );
   const [mapPalette, setMapPalette] = useState<'auto' | 'astrolabe-night' | 'jade-scroll' | 'parchment'>('auto');
   const resolvedPalette =
     mapPalette === 'auto'
@@ -22,7 +45,10 @@ export const MapEditorView: React.FC = () => {
   const isDark = resolvedPalette !== 'parchment';
   const isJade = resolvedPalette === 'jade-scroll';
 
-  const [tool, setTool] = useState<'select' | 'add-poi' | 'draw-route'>('select');
+  const [tool, setTool] = useState<'select' | 'add-poi' | 'draw-route' | 'freehand' | 'eraser'>('select');
+  const [brushColor, setBrushColor] = useState<string>('#b33b2c');
+  const [freehandDraft, setFreehandDraft] = useState<MapPoint[]>([]);
+  const [isDrawingFreehand, setIsDrawingFreehand] = useState(false);
   const [mapTheme, setMapTheme] = useState<'eastern-archipelago' | 'modern-harbor' | 'continental-empire'>('eastern-archipelago');
   const [azgaarModalOpen, setAzgaarModalOpen] = useState(false);
   const [azgaarJson, setAzgaarJson] = useState('');
@@ -146,9 +172,32 @@ export const MapEditorView: React.FC = () => {
     Toast.success('已完成地点 ↔ 叙事节点双向绑定！');
   };
 
+  const handleSvgPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    const pt = clientToMapCoords(e.clientX, e.clientY);
+    if (tool === 'freehand') {
+      setIsDrawingFreehand(true);
+      setFreehandDraft([pt]);
+      return;
+    }
+    if (tool === 'eraser') {
+      const targets = eraseTargets(mapDoc, pt, 18);
+      if (targets.featureIds.length > 0 || targets.poiUids.length > 0) {
+        updateProject((prev) => {
+          applyErase(prev.mapDoc, targets);
+          return prev;
+        }, '橡皮擦清除地图手绘/地点');
+        Toast.info(`已擦除 ${targets.featureIds.length} 条笔迹 / ${targets.poiUids.length} 处地点`);
+      }
+    }
+  };
+
   const handlePoiPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!draggingPoiUid) return;
     const { x, y } = clientToMapCoords(e.clientX, e.clientY);
+    if (isDrawingFreehand && tool === 'freehand') {
+      setFreehandDraft((prev) => [...prev, { x, y }]);
+      return;
+    }
+    if (!draggingPoiUid) return;
     updateProject((prev) => {
       const target = prev.mapDoc.pois.find((p) => p.uid === draggingPoiUid);
       if (target) {
@@ -157,6 +206,38 @@ export const MapEditorView: React.FC = () => {
       }
       return prev;
     });
+  };
+
+  const finishPointerInteraction = () => {
+    setDraggingPoiUid(null);
+    if (isDrawingFreehand) {
+      setIsDrawingFreehand(false);
+      if (freehandDraft.length >= 2) {
+        const clean = normalizeStroke(freehandDraft);
+        updateProject((prev) => {
+          ensureDrawnLayer(prev.mapDoc);
+          prev.mapDoc.features.push(
+            makeDrawnFeature({
+              id: `drawn-${Date.now()}`,
+              points: clean,
+              geometryType: 'polyline',
+              brush: {
+                color: brushColor,
+                width: 4,
+                opacity: 0.92,
+                layerId: DRAWN_LAYER_ID,
+                filled: false,
+              },
+              kind: 'brush',
+              label: `手绘笔迹 #${prev.mapDoc.features.filter(isDrawnFeature).length + 1}`,
+            }),
+          );
+          markDrawnSource(prev.mapDoc);
+          return prev;
+        }, '地图自由手绘笔迹');
+      }
+      setFreehandDraft([]);
+    }
   };
 
   const deletePoi = (poiUid: UID) => {
@@ -233,6 +314,34 @@ export const MapEditorView: React.FC = () => {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <Select
             size="small"
+            style={{ width: 175 }}
+            value={
+              activeDlc.mapSkeletons.some((s) => s.skeletonId === selectedSkeletonId)
+                ? selectedSkeletonId
+                : (activeDlc.mapSkeletons[0]?.skeletonId ?? '')
+            }
+            onChange={(v) => setSelectedSkeletonId(String(v))}
+            optionList={activeDlc.mapSkeletons.map((s) => ({
+              label: `[DLC] ${s.title}`,
+              value: s.skeletonId,
+            }))}
+          />
+          <Button
+            size="small"
+            type="secondary"
+            icon={<Sparkles size={13} />}
+            onClick={() =>
+              applyDlcMapSkeleton(
+                activeDlc.mapSkeletons.some((s) => s.skeletonId === selectedSkeletonId)
+                  ? selectedSkeletonId
+                  : (activeDlc.mapSkeletons[0]?.skeletonId ?? ''),
+              )
+            }
+          >
+            套用 DLC 骨架
+          </Button>
+          <Select
+            size="small"
             value={mapTheme}
             onChange={(v) => setMapTheme(v as typeof mapTheme)}
             optionList={[
@@ -283,6 +392,26 @@ export const MapEditorView: React.FC = () => {
                 <Button size="small" type={tool === 'draw-route' ? 'primary' : 'tertiary'} onClick={() => setTool('draw-route')}>
                   画刷路线 ({routeDraft.length}点)
                 </Button>
+                <Button size="small" type={tool === 'freehand' ? 'primary' : 'tertiary'} icon={<Brush size={13} />} onClick={() => setTool('freehand')}>
+                  自由手绘
+                </Button>
+                <Button size="small" type={tool === 'eraser' ? 'primary' : 'tertiary'} icon={<Eraser size={13} />} onClick={() => setTool('eraser')}>
+                  橡皮擦
+                </Button>
+                {tool === 'freehand' && (
+                  <Select
+                    size="small"
+                    style={{ width: 88 }}
+                    value={brushColor}
+                    onChange={(v) => setBrushColor(String(v))}
+                    optionList={[
+                      { label: '朱砂红', value: '#b33b2c' },
+                      { label: '黄铜金', value: '#c48d3a' },
+                      { label: '青岚碧', value: '#2c6b5b' },
+                      { label: '墨黛黑', value: '#241e19' },
+                    ]}
+                  />
+                )}
                 {routeDraft.length >= 2 && (
                   <Button size="small" type="primary" theme="solid" onClick={commitRoute}>
                     完成路线
@@ -329,9 +458,10 @@ export const MapEditorView: React.FC = () => {
               ref={svgRef}
               viewBox={`${(mapDoc.width - mapDoc.width / zoom) / 2} ${(mapDoc.height - mapDoc.height / zoom) / 2} ${mapDoc.width / zoom} ${mapDoc.height / zoom}`}
               onClick={handleSvgClick}
+              onPointerDown={handleSvgPointerDown}
               onPointerMove={handlePoiPointerMove}
-              onPointerUp={() => setDraggingPoiUid(null)}
-              onPointerLeave={() => setDraggingPoiUid(null)}
+              onPointerUp={finishPointerInteraction}
+              onPointerLeave={finishPointerInteraction}
               style={{
                 width: '100%',
                 aspectRatio: `${mapDoc.width} / ${mapDoc.height}`,
@@ -503,7 +633,7 @@ export const MapEditorView: React.FC = () => {
                 );
               })}
 
-              {/* In-progress route preview */}
+              {/* In-progress route & freehand stroke previews */}
               {routeDraft.length >= 2 && (
                 <polyline
                   points={routeDraft.map((p) => `${p.x},${p.y}`).join(' ')}
@@ -511,6 +641,16 @@ export const MapEditorView: React.FC = () => {
                   stroke="#de5b4a"
                   strokeWidth={3}
                   strokeDasharray="5 5"
+                />
+              )}
+              {freehandDraft.length >= 2 && (
+                <polyline
+                  points={freehandDraft.map((p) => `${p.x},${p.y}`).join(' ')}
+                  fill="none"
+                  stroke={brushColor}
+                  strokeWidth={4}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
               )}
 

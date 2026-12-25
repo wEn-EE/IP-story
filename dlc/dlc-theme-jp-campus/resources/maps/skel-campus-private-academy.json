@@ -1,0 +1,268 @@
+{
+  "skeletonId": "skel-campus-private-academy",
+  "dlcId": "dlc-theme-jp-campus",
+  "title": "私立学园平面图",
+  "archetype": "校园全区平面图",
+  "description": "包含主教学楼、换鞋玄关、中庭银杏道、图书室别馆与保健室的完整校园平面，可直接标注值日动线、视线盲区与日常推理时间轴。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "换鞋玄关柜",
+    "二年C班教室",
+    "图书室别馆",
+    "保健室",
+    "中庭水池"
+  ],
+  "namingRules": [
+    "教学空间采用「年级/翼楼 + 职能」命名（如南翼二年C班、东廊图书室）",
+    "校园非正式角落以「季节植物或声响」命名（如紫阳花后墙、旧钟坛）"
+  ],
+  "layerConventions": [
+    "terrain：校舍建筑轮廓、中庭草坪与砂土操场",
+    "political：各年级楼层、教职工区与社团管辖范围",
+    "routes：下课高峰走廊动线、午休捷径与雨天连廊",
+    "poi：鞋柜、教室、图书室、保健室与值日黑板",
+    "annotation：手绘时间线标记、目击视线箭头与线索便签"
+  ],
+  "exportRules": [
+    "支持导出手账风 SVG 校园导览图，保留方格纸与绀青细线",
+    "支持与人物知识边界和日常推理时间线双向跳转（≤1 次点击）"
+  ],
+  "enabledDeepGeoGroups": [
+    "四季光照与风向",
+    "课间人流高峰律",
+    "教职与风纪边界"
+  ],
+  "style": {
+    "palette": "parchment",
+    "seaColor": "#dce5ec",
+    "landColor": "#f4efe4",
+    "gridVisible": true,
+    "paper": "#f6f2ea",
+    "ink": "#232d3b",
+    "accent": "#3b4f6b",
+    "labelFont": "Noto Serif SC",
+    "textureRef": "dlc-theme-jp-campus/grid-paper",
+    "iconPack": "jc-icon-set-24px"
+  },
+  "layers": [
+    {
+      "id": "layer-grounds",
+      "name": "校舍与操场轮廓",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "layer-zones",
+      "name": "教学区与社团区划分",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.45,
+      "z": 2
+    },
+    {
+      "id": "layer-flows",
+      "name": "连廊与放学动线",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.9,
+      "z": 3
+    },
+    {
+      "id": "layer-pois",
+      "name": "教室与关键地标",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    },
+    {
+      "id": "layer-notes",
+      "name": "手绘线索批注层",
+      "kind": "annotation",
+      "visible": true,
+      "opacity": 1,
+      "z": 5
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:jc_main_wing",
+      "name": "主教学楼南翼",
+      "color": "#dde3eb",
+      "polygon": [
+        {
+          "x": 100,
+          "y": 100
+        },
+        {
+          "x": 560,
+          "y": 100
+        },
+        {
+          "x": 560,
+          "y": 340
+        },
+        {
+          "x": 100,
+          "y": 340
+        }
+      ],
+      "biome": "school_building",
+      "climateZone": "临海温和季风校园区",
+      "monsoonPattern": "午后南向海风吹鼓窗帘",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "半山坡私立学园核心楼",
+      "architectureNotes": "三层米白灰泥外墙配深蓝铝合金窗框，一楼南侧为整排木制换鞋柜。",
+      "capitalName": "二年C班教室",
+      "tags": [
+        "日常主舞台",
+        "人流密集"
+      ],
+      "deep": {
+        "koppen": "Cfa",
+        "monsoon": "春夏南向海风",
+        "currents": "无",
+        "biomes": [
+          "教学楼走廊",
+          "玄关鞋柜区"
+        ],
+        "settlement": [
+          "高一至高三普通班",
+          "教员室"
+        ],
+        "products": [
+          "校报油印稿",
+          "借阅记录卡"
+        ],
+        "economy": 70,
+        "military": 10,
+        "population": 680,
+        "unrest": 12
+      }
+    },
+    {
+      "uid": "sz:region:jc_courtyard_track",
+      "name": "樱树中庭与别馆区",
+      "color": "#f0e2e4",
+      "polygon": [
+        {
+          "x": 580,
+          "y": 110
+        },
+        {
+          "x": 910,
+          "y": 110
+        },
+        {
+          "x": 910,
+          "y": 520
+        },
+        {
+          "x": 460,
+          "y": 520
+        }
+      ],
+      "biome": "campus_courtyard",
+      "climateZone": "树荫微凉静音带",
+      "monsoonPattern": "穿廊回风常卷落樱叶",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "砖木老图书室与庭院连廊",
+      "architectureNotes": "保留昭和末期红砖拱窗的二层旧图书别馆，午后蝉鸣最盛。",
+      "tags": [
+        "静谧区",
+        "线索汇聚"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:jc_shoe_lockers",
+      "name": "南玄关木制换鞋柜",
+      "kind": "building",
+      "x": 180,
+      "y": 280,
+      "regionUid": "sz:region:jc_main_wing",
+      "description": "上学与放学必经的百格木鞋柜，偶有无署名的借书条、折伞或社团通知悄然出现。",
+      "architectureStyle": "原木格栅玄关",
+      "tags": [
+        "投递点",
+        "日常起点"
+      ]
+    },
+    {
+      "uid": "sz:poi:jc_class_2c",
+      "name": "二年C班靠窗教室",
+      "kind": "campus",
+      "x": 370,
+      "y": 190,
+      "regionUid": "sz:region:jc_main_wing",
+      "description": "后排靠窗座位正好能望见坡道尽头的海面与电车白顶，放学后常留值日生擦拭黑板。",
+      "architectureStyle": "日式标准木框教室",
+      "tags": [
+        "主场景",
+        "视线锚点"
+      ]
+    },
+    {
+      "uid": "sz:poi:jc_library_annex",
+      "name": "旧砖图书室别馆",
+      "kind": "landmark",
+      "x": 740,
+      "y": 240,
+      "regionUid": "sz:region:jc_courtyard_track",
+      "description": "依然保留手写纸质借阅卡盒的老馆，靠窗第三架藏着创校以来的全部社团年刊。",
+      "architectureStyle": "红砖百叶窗旧馆",
+      "tags": [
+        "档案推理",
+        "安静空间"
+      ]
+    },
+    {
+      "uid": "sz:poi:jc_infirmary_room",
+      "name": "一楼东端保健室",
+      "kind": "building",
+      "x": 520,
+      "y": 430,
+      "regionUid": "sz:region:jc_courtyard_track",
+      "description": "弥漫淡淡消毒水与晒过被单气息的安静隔间，拉上浅绿布帘便是一处暂时免于寒暄的避风港。",
+      "architectureStyle": "布帘隔断医疗室",
+      "tags": [
+        "避风港",
+        "边界对话"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat-jc-corridor-1",
+      "layerId": "layer-flows",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 180,
+          "y": 280
+        },
+        {
+          "x": 370,
+          "y": 190
+        },
+        {
+          "x": 520,
+          "y": 430
+        },
+        {
+          "x": 740,
+          "y": 240
+        }
+      ],
+      "label": "雨天玻璃连廊动线",
+      "color": "#3b4f6b",
+      "props": {
+        "width": 2.5
+      }
+    }
+  ]
+}

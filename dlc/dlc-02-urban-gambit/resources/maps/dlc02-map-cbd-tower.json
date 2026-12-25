@@ -1,0 +1,296 @@
+{
+  "skeletonId": "dlc02-map-cbd-tower",
+  "dlcId": "dlc-02-urban-gambit",
+  "title": "CBD 核心写字楼与地下通道平面",
+  "archetype": "CBD核心写字楼",
+  "description": "以二十八层商战核心办公层与负三层车库交接通道为核心，精准标注VIP电梯、审计隔音室、公开大堂与避开监控的货运梯路径。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "总裁办/董事会室（明面摊牌）",
+    "财务审计封存室（数据核验）",
+    "负三层车库B区（私下递件）",
+    "货运梯与防火梯（绕开大堂耳目）"
+  ],
+  "namingRules": [
+    "区域按塔楼/功能编码（北塔28F/审控区）",
+    "通道标明门禁权限级别"
+  ],
+  "layerConventions": [
+    "楼宇平面与电梯井层（z=1）",
+    "权限控制与监听盲区层（z=2）",
+    "明线接待与暗线递件路线层（z=3）",
+    "谈判与证物POI层（z=4）"
+  ],
+  "exportRules": [
+    "支持按权限等级切换隐藏暗线路径",
+    "SVG 导出附带建筑制图坐标刻度"
+  ],
+  "enabledDeepGeoGroups": [
+    "门禁刷卡留痕",
+    "电梯运行耗时",
+    "隔音与视线盲区"
+  ],
+  "style": {
+    "palette": "modern-transit",
+    "seaColor": "#d3d9df",
+    "landColor": "#f2efe9",
+    "gridVisible": true,
+    "paper": "#f2efe9",
+    "ink": "#1f2328",
+    "accent": "#b88b3b",
+    "labelFont": "Noto Sans SC",
+    "iconPack": "dlc02-gambit"
+  },
+  "layers": [
+    {
+      "id": "plan",
+      "name": "写字楼核心筒与墙体",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "access",
+      "name": "门禁与保密权限分区",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.85,
+      "z": 2
+    },
+    {
+      "id": "trails",
+      "name": "会客明线与交接暗线",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.95,
+      "z": 3
+    },
+    {
+      "id": "nodes",
+      "name": "谈判与关键据点",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dlc02_cbd_exec",
+      "name": "28F 高管与董事会核心区",
+      "color": "#e6dcc8",
+      "polygon": [
+        {
+          "x": 70,
+          "y": 75
+        },
+        {
+          "x": 520,
+          "y": 75
+        },
+        {
+          "x": 520,
+          "y": 365
+        },
+        {
+          "x": 70,
+          "y": 365
+        }
+      ],
+      "biome": "executive_floor",
+      "climateZone": "恒温落地幕墙办公区",
+      "monsoonPattern": "中央新风低噪运行",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "高保密行政层",
+      "architectureNotes": "双层中空隔音玻璃，门外秘书台掌控所有入内视线",
+      "capitalName": "一号董事厅",
+      "tags": [
+        "正面交锋",
+        "门禁A级"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc02_cbd_audit",
+      "name": "28F 东翼风控与档案室",
+      "color": "#d8dfe4",
+      "polygon": [
+        {
+          "x": 545,
+          "y": 75
+        },
+        {
+          "x": 930,
+          "y": 75
+        },
+        {
+          "x": 930,
+          "y": 365
+        },
+        {
+          "x": 545,
+          "y": 365
+        }
+      ],
+      "biome": "audit_wing",
+      "climateZone": "低温机房与资料室",
+      "monsoonPattern": "独立消防气灭封闭区",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "审计复核与标书封口区",
+      "architectureNotes": "刷卡加密码双验证，打印室保留纸质日志",
+      "capitalName": "标书封口间",
+      "tags": [
+        "数据核验",
+        "双人复核"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc02_cbd_garage",
+      "name": "B3 地下车库与货运连廊",
+      "color": "#cfd4da",
+      "polygon": [
+        {
+          "x": 70,
+          "y": 395
+        },
+        {
+          "x": 930,
+          "y": 395
+        },
+        {
+          "x": 930,
+          "y": 580
+        },
+        {
+          "x": 70,
+          "y": 580
+        }
+      ],
+      "biome": "underground_garage",
+      "climateZone": "阴凉回声地下空间",
+      "monsoonPattern": "通风井低鸣盖住低声交谈",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "车辆进出与匿名交接区",
+      "architectureNotes": "B区09号立柱位于两台摄像头转向夹角，直通东塔货运梯",
+      "capitalName": "B3-09 立柱位",
+      "tags": [
+        "匿名递件",
+        "低曝光"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dlc02_cbd_boardroom",
+      "name": "28F 一号开标与董事厅",
+      "kind": "building",
+      "x": 280,
+      "y": 215,
+      "regionUid": "sz:region:dlc02_cbd_exec",
+      "description": "十六座胡桃木长桌，主位正对落地窗，谈判对手背光而坐。",
+      "tags": [
+        "核心牌桌",
+        "气场压制"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc02_cbd_sealroom",
+      "name": "标书密封与法务核验室",
+      "kind": "landmark",
+      "x": 745,
+      "y": 200,
+      "regionUid": "sz:region:dlc02_cbd_audit",
+      "description": "竞标前夜最后修改总价与加盖骑缝章的地方，离截止时间只剩分秒。",
+      "tags": [
+        "封口改价",
+        "核心底牌"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc02_cbd_freight",
+      "name": "东翼货运梯转接井",
+      "kind": "custom",
+      "x": 865,
+      "y": 350,
+      "regionUid": "sz:region:dlc02_cbd_audit",
+      "description": "物业保洁与夜间搬运通道，可绕开主大堂人脸闸机直下B3。",
+      "tags": [
+        "避人耳目",
+        "时间差"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc02_cbd_pillar",
+      "name": "B3 车库 09 号死角立柱",
+      "kind": "custom",
+      "x": 390,
+      "y": 495,
+      "regionUid": "sz:region:dlc02_cbd_garage",
+      "description": "三分半钟停车交换U盘或匿名函件的常用点位，紧邻南出口坡道。",
+      "tags": [
+        "地下交接",
+        "临牌线索"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "dlc02-cbd-dark-drop",
+      "layerId": "trails",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 745,
+          "y": 200
+        },
+        {
+          "x": 865,
+          "y": 350
+        },
+        {
+          "x": 865,
+          "y": 495
+        },
+        {
+          "x": 390,
+          "y": 495
+        }
+      ],
+      "label": "标书室至B3匿名递件路线（4分钟）",
+      "color": "#b88b3b",
+      "props": {
+        "bypassesLobby": true,
+        "durationMin": 4
+      }
+    },
+    {
+      "id": "dlc02-cbd-formal-line",
+      "layerId": "trails",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 120,
+          "y": 215
+        },
+        {
+          "x": 280,
+          "y": 215
+        },
+        {
+          "x": 530,
+          "y": 215
+        },
+        {
+          "x": 745,
+          "y": 200
+        }
+      ],
+      "label": "主电梯明线通道",
+      "color": "#3d434c",
+      "props": {
+        "monitored": true
+      }
+    }
+  ]
+}

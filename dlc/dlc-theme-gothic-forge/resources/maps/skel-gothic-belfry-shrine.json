@@ -1,0 +1,237 @@
+{
+  "skeletonId": "skel-gothic-belfry-shrine",
+  "dlcId": "dlc-theme-gothic-forge",
+  "title": "尖拱钟塔圣龛平面",
+  "archetype": "哥特圣龛与钟楼剖面",
+  "description": "上层宣誓、封存遗骨与抄录铁契的钟塔圣殿平面，包含礼拜长廊、地下骨匣库与悬钟齿轮阁。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "宣誓铜坛",
+    "战旗长廊",
+    "遗骨圣龛",
+    "钟摆齿轮间",
+    "行会抄录室"
+  ],
+  "namingRules": [
+    "圣龛堂室以「材质/仪式 + 空间」命名（如赤铜坛、缄默廊）",
+    "密室与暗梯以「旧职衔 + 编号」命名（如丙字检灯梯）"
+  ],
+  "layerConventions": [
+    "terrain：石砌穹顶墙体与柱网结构",
+    "political：内殿誓卫禁区与外廊准入区",
+    "routes：礼仪中轴线与墙内检修窄梯",
+    "poi：铜坛、战旗架、巨钟齿轮与账库门"
+  ],
+  "exportRules": [
+    "支持按楼层开关可见性，分别导出主殿平面与地下龛室平面",
+    "SVG 导出保留柱网对齐网格，方便打印为桌面推演图"
+  ],
+  "enabledDeepGeoGroups": [
+    "礼仪阶层禁区",
+    "声学与报时规律",
+    "档案与圣物分布"
+  ],
+  "style": {
+    "palette": "ink-dark",
+    "seaColor": "#15181d",
+    "landColor": "#22262e",
+    "gridVisible": true,
+    "paper": "#191c22",
+    "ink": "#e0d8c8",
+    "accent": "#a8382b",
+    "labelFont": "Noto Serif SC",
+    "textureRef": "dlc-theme-gothic-forge/stone-vellum",
+    "iconPack": "gf-icon-set-24px"
+  },
+  "layers": [
+    {
+      "id": "layer-wall",
+      "name": "尖拱石墙与柱网",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "layer-access",
+      "name": "阶层准入边界",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.45,
+      "z": 2
+    },
+    {
+      "id": "layer-paths",
+      "name": "仪仗线与暗梯",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.85,
+      "z": 3
+    },
+    {
+      "id": "layer-pois",
+      "name": "圣龛与钟阁节点",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:gf_nave_hall",
+      "name": "悬旗中殿长廊",
+      "color": "#2c313a",
+      "polygon": [
+        {
+          "x": 140,
+          "y": 120
+        },
+        {
+          "x": 600,
+          "y": 120
+        },
+        {
+          "x": 600,
+          "y": 500
+        },
+        {
+          "x": 140,
+          "y": 500
+        }
+      ],
+      "biome": "gothic_nave",
+      "climateZone": "阴冷回声石室",
+      "monsoonPattern": "高窗穿堂寒风",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "仪式与审判核心殿",
+      "architectureNotes": "十二对尖拱石柱排布，每柱悬旧工匠战旗与长明油盏。",
+      "tags": [
+        "仪典",
+        "公开审判"
+      ]
+    },
+    {
+      "uid": "sz:region:gf_belfry_spire",
+      "name": "齿轮钟塔内阁",
+      "color": "#3a2d2b",
+      "polygon": [
+        {
+          "x": 610,
+          "y": 110
+        },
+        {
+          "x": 890,
+          "y": 110
+        },
+        {
+          "x": 890,
+          "y": 520
+        },
+        {
+          "x": 610,
+          "y": 520
+        }
+      ],
+      "biome": "clockwork_spire",
+      "climateZone": "干燥机油气味高塔",
+      "monsoonPattern": "塔隙嘶风",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "行会高阶机密层",
+      "architectureNotes": "巨型黄铜擒纵轮与配重铁锤垂直贯通七层。",
+      "tags": [
+        "禁区",
+        "报时中枢"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:gf_brass_altar",
+      "name": "赤铜宣誓坛",
+      "kind": "landmark",
+      "x": 370,
+      "y": 310,
+      "regionUid": "sz:region:gf_nave_hall",
+      "description": "新任铸卫烙印誓牌与归还阵亡者铭片的铁台，台面留着数百年锤痕。",
+      "architectureStyle": "阶梯式铆铜高坛",
+      "tags": [
+        "宣誓",
+        "仪式核心"
+      ]
+    },
+    {
+      "uid": "sz:poi:gf_banner_gallery",
+      "name": "旧帜垂廊",
+      "kind": "building",
+      "x": 240,
+      "y": 220,
+      "regionUid": "sz:region:gf_nave_hall",
+      "description": "悬挂历代已撤编工坊残破绛红战旗的侧廊，旗角绣着失踪班组番号。",
+      "architectureStyle": "高窄尖拱回廊",
+      "tags": [
+        "历史证物",
+        "密谈点"
+      ]
+    },
+    {
+      "uid": "sz:poi:gf_bell_gear_room",
+      "name": "巨钟齿轮间",
+      "kind": "dungeon",
+      "x": 760,
+      "y": 250,
+      "regionUid": "sz:region:gf_belfry_spire",
+      "description": "每整点轰鸣震落石粉的机械阁楼，轮齿缝隙常被用作传递暗号的死信箱。",
+      "architectureStyle": "悬空铁架机房",
+      "tags": [
+        "声响掩护",
+        "机关"
+      ]
+    },
+    {
+      "uid": "sz:poi:gf_scribe_alcove",
+      "name": "火漆抄录暗龛",
+      "kind": "building",
+      "x": 730,
+      "y": 430,
+      "regionUid": "sz:region:gf_belfry_spire",
+      "description": "存放全城炭税底账与赦免契的石龛，仅凭行会双钥与封蜡印开启。",
+      "architectureStyle": "厚壁石窖",
+      "tags": [
+        "底账",
+        "高密级"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat-gf-procession",
+      "layerId": "layer-paths",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 160,
+          "y": 310
+        },
+        {
+          "x": 370,
+          "y": 310
+        },
+        {
+          "x": 610,
+          "y": 310
+        },
+        {
+          "x": 760,
+          "y": 250
+        }
+      ],
+      "label": "铁契仪仗轴线",
+      "color": "#a8382b",
+      "props": {
+        "width": 2
+      }
+    }
+  ]
+}

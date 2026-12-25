@@ -1,0 +1,291 @@
+{
+  "skeletonId": "skel-gothic-furnace-ward",
+  "dlcId": "dlc-theme-gothic-forge",
+  "title": "铸城下层熔炉区",
+  "archetype": "重工熔炉分层平面",
+  "description": "七号主炉与周边灰渣码头、鼓风环道构成的下层重工剖面骨架，可直接拖拽熔炉节点、手绘暗渠阀门与势力封锁线。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "主熔炉口",
+    "誓约闸门",
+    "淬火池",
+    "排汽暗廊",
+    "灰渣装卸台"
+  ],
+  "namingRules": [
+    "主设施采用「序数 + 工业职能」命名（如七号高炉、三号鼓风闸）",
+    "下层非正式地点采用「物料/缺陷 + 地貌」命名（如焦渣滩、漏汽弯）"
+  ],
+  "layerConventions": [
+    "terrain：铸铁底板与高低落差等高线",
+    "political：铸卫巡逻段与行会配额辖区",
+    "routes：铁轨矿车线、蒸汽主管道与走私检修道",
+    "poi：炉口、闸门、值班亭与神龛灯位",
+    "annotation：手绘警戒线、热压泄漏标记与事件便签"
+  ],
+  "exportRules": [
+    "支持 SVG 矢量导出，保留炭纸暗底与黄铜线稿分层",
+    "导出 MapDocument JSON 时完整保留深度地理字段与实体双向绑定 UID"
+  ],
+  "enabledDeepGeoGroups": [
+    "热力与煤烟气象",
+    "配额与能源动脉",
+    "铸卫与行会管辖",
+    "禁入热压禁忌"
+  ],
+  "style": {
+    "palette": "ink-dark",
+    "seaColor": "#161a20",
+    "landColor": "#232830",
+    "gridVisible": true,
+    "paper": "#191c22",
+    "ink": "#ddd4c4",
+    "accent": "#b87c38",
+    "labelFont": "Noto Serif SC",
+    "textureRef": "dlc-theme-gothic-forge/charcoal-paper",
+    "iconPack": "gf-icon-set-24px"
+  },
+  "layers": [
+    {
+      "id": "layer-terrain",
+      "name": "铸铁地基与热槽",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "layer-political",
+      "name": "行会配额辖区",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.55,
+      "z": 2
+    },
+    {
+      "id": "layer-routes",
+      "name": "矿轨与蒸汽管道",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.9,
+      "z": 3
+    },
+    {
+      "id": "layer-poi",
+      "name": "炉口与闸门地标",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    },
+    {
+      "id": "layer-annotation",
+      "name": "手绘巡查批注层",
+      "kind": "annotation",
+      "visible": true,
+      "opacity": 1,
+      "z": 5
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:gf_bellows_ring",
+      "name": "鼓风外环台",
+      "color": "#343b45",
+      "polygon": [
+        {
+          "x": 90,
+          "y": 90
+        },
+        {
+          "x": 520,
+          "y": 80
+        },
+        {
+          "x": 560,
+          "y": 340
+        },
+        {
+          "x": 110,
+          "y": 360
+        }
+      ],
+      "biome": "industrial_foundry",
+      "climateZone": "高热干燥烟尘带",
+      "monsoonPattern": "每四小时鼓风倒灌热风",
+      "oceanCurrent": "冷却暗渠回流水",
+      "urbanRuralMix": "纯重工高密度车间",
+      "architectureNotes": "尖拱铁骨桁架配铆接耐火砖壁，通道窄而高耸。",
+      "capitalName": "七号主熔炉",
+      "tags": [
+        "高热",
+        "行会直管"
+      ],
+      "deep": {
+        "koppen": "IND-Hot",
+        "monsoon": "鼓风机定时换气风",
+        "currents": "淬火回流渠",
+        "biomes": [
+          "铸铁栈道",
+          "耐火砖窑"
+        ],
+        "settlement": [
+          "三班炉工宿棚",
+          "铸卫值更亭"
+        ],
+        "products": [
+          "精炼玄铁锭",
+          "赤铜誓牌毛坯"
+        ],
+        "economy": 78,
+        "military": 64,
+        "population": 4200,
+        "unrest": 48
+      }
+    },
+    {
+      "uid": "sz:region:gf_slag_pit",
+      "name": "冷渣沉降坑",
+      "color": "#2b2626",
+      "polygon": [
+        {
+          "x": 560,
+          "y": 120
+        },
+        {
+          "x": 920,
+          "y": 140
+        },
+        {
+          "x": 900,
+          "y": 540
+        },
+        {
+          "x": 480,
+          "y": 550
+        }
+      ],
+      "biome": "slag_wasteland",
+      "climateZone": "湿冷硫烟沉降带",
+      "monsoonPattern": "停滞低空灰雾",
+      "oceanCurrent": "废液暗沟",
+      "urbanRuralMix": "废料棚与暗线维修窖",
+      "architectureNotes": "以报废炉壳与废弃钢缆搭成的半地下工棚。",
+      "tags": [
+        "锈带",
+        "暗线通道"
+      ],
+      "deep": {
+        "koppen": "IND-Smog",
+        "monsoon": "沉降硫雾",
+        "currents": "废油泄水沟",
+        "biomes": [
+          "铁渣坡",
+          "废阀堆场"
+        ],
+        "settlement": [
+          "拾荒棚户",
+          "黑市修械窖"
+        ],
+        "products": [
+          "翻新黄铜阀",
+          "回收煤块"
+        ],
+        "economy": 34,
+        "military": 22,
+        "population": 1850,
+        "unrest": 72
+      }
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:gf_furnace_seven",
+      "name": "七号主熔炉口",
+      "kind": "landmark",
+      "x": 280,
+      "y": 210,
+      "regionUid": "sz:region:gf_bellows_ring",
+      "description": "支撑下层三座配额塔的核心高炉，炉沿悬着十二面熏黑誓旗，每班交接须击铜钟三次。",
+      "architectureStyle": "哥特尖拱铆铁高炉",
+      "tags": [
+        "核心火源",
+        "禁私近"
+      ]
+    },
+    {
+      "uid": "sz:poi:gf_oath_gate",
+      "name": "赤铜誓约闸门",
+      "kind": "building",
+      "x": 510,
+      "y": 250,
+      "regionUid": "sz:region:gf_bellows_ring",
+      "description": "分隔主炉区与冷渣坑的厚重绞盘铁闸，过闸须验赤铜誓牌与当日炭票。",
+      "architectureStyle": "齿轮绞盘拱门",
+      "tags": [
+        "关卡",
+        "盘查点"
+      ]
+    },
+    {
+      "uid": "sz:poi:gf_quench_basin",
+      "name": "黑油淬火池",
+      "kind": "dungeon",
+      "x": 360,
+      "y": 330,
+      "regionUid": "sz:region:gf_bellows_ring",
+      "description": "终年弥漫焦油白雾的深槽，池底沉着数代报废的工具与未核销的旧誓牌。",
+      "architectureStyle": "沉降石槽",
+      "tags": [
+        "危险区",
+        "藏物点"
+      ]
+    },
+    {
+      "uid": "sz:poi:gf_valve_corridor",
+      "name": "三号废阀暗廊",
+      "kind": "ruin",
+      "x": 740,
+      "y": 390,
+      "regionUid": "sz:region:gf_slag_pit",
+      "description": "早已从官方图纸划去的旧泄压检修道，如今是锈带械师私运零件与药剂的通道。",
+      "architectureStyle": "拱券砖砌暗渠",
+      "tags": [
+        "密道",
+        "走私"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat-gf-rail-1",
+      "layerId": "layer-routes",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 160,
+          "y": 210
+        },
+        {
+          "x": 280,
+          "y": 210
+        },
+        {
+          "x": 510,
+          "y": 250
+        },
+        {
+          "x": 740,
+          "y": 390
+        }
+      ],
+      "label": "七号炉运渣铁轨",
+      "color": "#b87c38",
+      "props": {
+        "width": 3,
+        "dashed": false
+      }
+    }
+  ]
+}

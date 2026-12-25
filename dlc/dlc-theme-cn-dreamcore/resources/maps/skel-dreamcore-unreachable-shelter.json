@@ -1,0 +1,237 @@
+{
+  "skeletonId": "skel-dreamcore-unreachable-shelter",
+  "dlcId": "dlc-theme-cn-dreamcore",
+  "title": "无法抵达的地下防空长廊",
+  "archetype": "单向沉降与不可达密室剖面",
+  "description": "藏在家属院旧锅炉房台阶之下的弧形石灰防空通道，包含看似仅隔二十步却永远缩短不了距离的发光铁栅与门牌「000」不可达房间。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "地下斜坡铁门",
+    "停用暖气管分叉口",
+    "停摆挂钟壁龛",
+    "无法抵达的000室"
+  ],
+  "namingRules": [
+    "地下段以「旧人防标识 + 听觉特征」命名（如滴水拱道、三号风井口）",
+    "不可达终室保留空白或零号标识（如零号微光室、隔栅后的客厅）"
+  ],
+  "layerConventions": [
+    "terrain：弧形人防混凝土壁与沉降坡道",
+    "political：物理可达段与透视拉伸不可达段",
+    "routes：防爆笼灯轴线与失效折返通道",
+    "poi：铁栅门、锅炉管分叉、钟龛与不可达终室"
+  ],
+  "exportRules": [
+    "支持在不可达房间边界标注「可见不可入」视觉虚线与触发条件",
+    "导出 MapDocument 兼容手绘扩展任意支线洞室"
+  ],
+  "enabledDeepGeoGroups": [
+    "透视拉伸与不可达边界",
+    "回声与老电视声源",
+    "恒温微潮地脉"
+  ],
+  "style": {
+    "palette": "parchment",
+    "seaColor": "#d0d9d7",
+    "landColor": "#e3e2da",
+    "gridVisible": true,
+    "paper": "#e6e5dc",
+    "ink": "#242e2d",
+    "accent": "#5b807a",
+    "labelFont": "Noto Serif SC",
+    "textureRef": "dlc-theme-cn-dreamcore/lime-vault",
+    "iconPack": "dc-icon-set-24px"
+  },
+  "layers": [
+    {
+      "id": "layer-vault",
+      "name": "防空弧形墙与坡道",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "layer-unreachable",
+      "name": "不可达空间界线",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.5,
+      "z": 2
+    },
+    {
+      "id": "layer-lamps",
+      "name": "笼灯轴线与支道",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.9,
+      "z": 3
+    },
+    {
+      "id": "layer-vault-pois",
+      "name": "铁栅与不可达节点",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dc_ramp_entry",
+      "name": "地下斜坡与暖管前廊",
+      "color": "#d8e0dd",
+      "polygon": [
+        {
+          "x": 80,
+          "y": 150
+        },
+        {
+          "x": 580,
+          "y": 150
+        },
+        {
+          "x": 580,
+          "y": 490
+        },
+        {
+          "x": 80,
+          "y": 490
+        }
+      ],
+      "biome": "air_raid_corridor",
+      "climateZone": "常年十八度潮冷石灰通道",
+      "monsoonPattern": "远处风井缓慢送来似曾相识的饭菜热气",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "七八十年代旧式地下防空兼储物通道",
+      "architectureNotes": "刷白石灰的圆拱顶每隔八步垂下一只金属笼罩冷青灯泡。",
+      "tags": [
+        "可达段",
+        "回声清晰"
+      ]
+    },
+    {
+      "uid": "sz:region:dc_phantom_vault",
+      "name": "栅门后不可抵达微光区",
+      "color": "#e5ddd5",
+      "polygon": [
+        {
+          "x": 610,
+          "y": 160
+        },
+        {
+          "x": 920,
+          "y": 160
+        },
+        {
+          "x": 920,
+          "y": 480
+        },
+        {
+          "x": 610,
+          "y": 480
+        }
+      ],
+      "biome": "unreachable_liminal",
+      "climateZone": "透视凝滞暖白微光带",
+      "monsoonPattern": "静止无风",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "望得见却永远多隔两步的熟悉客厅投影",
+      "architectureNotes": "隔着锈红铁栅能看清里头那张铺着透明塑料布的木饭桌，但向前走五十步距离却丝毫不减。",
+      "tags": [
+        "不可达房间",
+        "梦核核心"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dc_iron_grate",
+      "name": "锅炉房地下斜坡入口",
+      "kind": "dungeon",
+      "x": 170,
+      "y": 320,
+      "regionUid": "sz:region:dc_ramp_entry",
+      "description": "贴着褪色「人防通道严禁堆物」红漆字的旧木门，门下渗出柔和的冷青灯光。",
+      "architectureStyle": "斜坡水泥人防门",
+      "tags": [
+        "入口",
+        "地下下沉"
+      ]
+    },
+    {
+      "uid": "sz:poi:dc_boiler_junction",
+      "name": "旧暖气管三岔拱口",
+      "kind": "landmark",
+      "x": 360,
+      "y": 260,
+      "regionUid": "sz:region:dc_ramp_entry",
+      "description": "三根包着旧麻布的铁管交汇于头顶，靠墙码着几只没拆封的九十年代橘子汽水玻璃瓶箱。",
+      "architectureStyle": "拱券管道交汇处",
+      "tags": [
+        "旧物记忆",
+        "岔路"
+      ]
+    },
+    {
+      "uid": "sz:poi:dc_clock_alcove",
+      "name": "停摆挂钟壁龛",
+      "kind": "building",
+      "x": 500,
+      "y": 390,
+      "regionUid": "sz:region:dc_ramp_entry",
+      "description": "浅灰墙壁凹进去一格，挂着一只没装电池却仍偶尔发出轻轻咔哒一声的老塑料方钟。",
+      "architectureStyle": "石灰墙凹龛",
+      "tags": [
+        "听觉错位",
+        "时间停滞"
+      ]
+    },
+    {
+      "uid": "sz:poi:dc_unreachable_room_zero",
+      "name": "无法抵达的零号微光室",
+      "kind": "ruin",
+      "x": 790,
+      "y": 320,
+      "regionUid": "sz:region:dc_phantom_vault",
+      "description": "永远停留在视野前方二十米处的虚掩房门，门缝漏出九十年代晚饭后的暖黄灯光与轻微新闻联播片尾余音。",
+      "architectureStyle": "不可达旧式家居投影",
+      "tags": [
+        "无法抵达",
+        "情感核心"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat-dc-shelter-axis",
+      "layerId": "layer-lamps",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 170,
+          "y": 320
+        },
+        {
+          "x": 360,
+          "y": 260
+        },
+        {
+          "x": 500,
+          "y": 390
+        },
+        {
+          "x": 790,
+          "y": 320
+        }
+      ],
+      "label": "灯距渐拉长的地下轴线",
+      "color": "#5b807a",
+      "props": {
+        "width": 2.5,
+        "dashed": true
+      }
+    }
+  ]
+}

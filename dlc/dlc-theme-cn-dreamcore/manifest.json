@@ -1,0 +1,84 @@
+{
+  "dlcId": "dlc-theme-cn-dreamcore",
+  "name": "褪色楼道",
+  "subtitle": "中式梦核回廊专题包：旧筒子楼、荧光灯嗡鸣、潮湿墙皮、老物件与熟悉而错位的回环家属院空间",
+  "version": "1.0.0",
+  "batch": "P4",
+  "axes": {
+    "audience": "general",
+    "tier": "art",
+    "era": "modern",
+    "mysteryMode": "unorthodox",
+    "specialTheme": "中式梦核",
+    "crossAxisCompatible": true
+  },
+  "dependencies": [
+    "dlc-00-origin"
+  ],
+  "reviewStatus": "gate-passed",
+  "ageRating": "all-ages-default",
+  "r18OverseasReserved": true,
+  "originalityBase": "original-and-public-domain-only",
+  "paletteLock": {
+    "lockName": "褪色楼道·冷青石灰暗红锁",
+    "tolerancePct": 10,
+    "paperBase": "#eae8df",
+    "inkLine": "#273130",
+    "primary": "#5b807a",
+    "secondary": "#cfc8b8",
+    "accent": "#8f473e",
+    "forbidden": [
+      "#000000",
+      "#ff0000",
+      "#00ff00",
+      "#ff00ff",
+      "#00ffff"
+    ],
+    "workbenchMode": "light",
+    "cssVars": {
+      "--ip-bg-canvas": "#e7e5dc",
+      "--ip-bg-rail": "#dcd9ce",
+      "--ip-bg-surface": "#f1efe8",
+      "--ip-bg-surface-raised": "#f8f7f2",
+      "--ip-text-primary": "#252e2d",
+      "--ip-text-secondary": "#5a6664",
+      "--ip-accent-brass": "#5b807a",
+      "--ip-accent-cinnabar": "#8f473e",
+      "--ip-accent-jade": "#758e87",
+      "--ip-border-subtle": "#cfc8b8",
+      "--ip-border-strong": "#a7a193"
+    }
+  },
+  "layerStatus": {
+    "art": "slots-and-prompts-ready-raster-pending",
+    "resources": "ready",
+    "assistant": "ready",
+    "tropes": "ready"
+  },
+  "artSlotCount": 15,
+  "mountedArtSlotCount": 0,
+  "pendingArtSlotCount": 15,
+  "mapSkeletonIds": [
+    "skel-dreamcore-looping-tenement",
+    "skel-dreamcore-duplicate-compound",
+    "skel-dreamcore-unreachable-shelter"
+  ],
+  "personaEmbryoIds": [
+    "embryo-dreamcore-tenant",
+    "embryo-dreamcore-gatekeeper",
+    "embryo-dreamcore-album-child"
+  ],
+  "assistantId": "jiuqiang",
+  "tropePackId": "trope-cn-dreamcore",
+  "pricing": {
+    "isFreeHook": false,
+    "assistantPoints": 180,
+    "artPackPoints": 240,
+    "bundlePoints": 360,
+    "creatorSharePct": 85,
+    "noDarkPatterns": true,
+    "notes": "P4 中式梦核艺术线专题包，专注熟悉日常中的认知偏移与回环空间，零廉价惊吓、四层完备。"
+  },
+  "aiDisclosureRequired": true,
+  "offlineCapable": true
+}

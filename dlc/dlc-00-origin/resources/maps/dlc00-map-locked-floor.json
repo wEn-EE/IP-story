@@ -1,0 +1,292 @@
+{
+  "skeletonId": "dlc00-map-locked-floor",
+  "dlcId": "dlc-00-origin",
+  "title": "钟楼公寓四层密室平面",
+  "archetype": "密室楼层",
+  "description": "专为本格推理与时间线核查设计的封闭楼层平面，精准标定唯一电梯、防火梯、天井窗距与各房门锁朝向。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "案发密室（核心物证）",
+    "出入口计时点（不在场证明）",
+    "天井/管道（物理诡计通道）",
+    "公共配电箱（环境操控）"
+  ],
+  "namingRules": [
+    "房间按“楼层+序号”编码（401-404）",
+    "机关与通道标明物理尺寸与锁具型号"
+  ],
+  "layerConventions": [
+    "建筑墙体与门锁层（z=1）",
+    "房间归属与视野区层（z=2）",
+    "嫌疑人移动时间线层（z=3）",
+    "物证与物理机关点位层（z=4）"
+  ],
+  "exportRules": [
+    "支持叠加多角色移动轨迹并单独隐藏真相层",
+    "导出 SVG 保留比例网格供读者复盘推理"
+  ],
+  "enabledDeepGeoGroups": [
+    "门锁物理结构",
+    "照明与配电回路",
+    "声音传导路径"
+  ],
+  "style": {
+    "palette": "parchment",
+    "seaColor": "#dde1e3",
+    "landColor": "#f4efe4",
+    "gridVisible": true,
+    "paper": "#f5f0e5",
+    "ink": "#241e19",
+    "accent": "#b33b2c",
+    "labelFont": "Noto Serif SC",
+    "iconPack": "dlc00-mystery"
+  },
+  "layers": [
+    {
+      "id": "structure",
+      "name": "楼层建筑结构",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "rooms",
+      "name": "房间与走廊分区",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.82,
+      "z": 2
+    },
+    {
+      "id": "movements",
+      "name": "人物移动与机关轨迹",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.92,
+      "z": 3
+    },
+    {
+      "id": "clues",
+      "name": "密室物证与锁具点",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dlc00_lock_401",
+      "name": "401 藏书套房（案发密室）",
+      "color": "#e9d3cc",
+      "polygon": [
+        {
+          "x": 80,
+          "y": 80
+        },
+        {
+          "x": 470,
+          "y": 80
+        },
+        {
+          "x": 470,
+          "y": 310
+        },
+        {
+          "x": 80,
+          "y": 310
+        }
+      ],
+      "biome": "locked_room",
+      "climateZone": "密闭室内",
+      "monsoonPattern": "仅北窗通向狭窄采光天井",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "单门独户套房",
+      "architectureNotes": "厚橡木门配内侧黄铜挂链，窗台距外檐仅八十厘米",
+      "capitalName": "401内室",
+      "tags": [
+        "密室现场",
+        "内锁挂链"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc00_lock_corridor",
+      "name": "四层中轴回廊",
+      "color": "#ebe3d3",
+      "polygon": [
+        {
+          "x": 80,
+          "y": 325
+        },
+        {
+          "x": 920,
+          "y": 325
+        },
+        {
+          "x": 920,
+          "y": 425
+        },
+        {
+          "x": 80,
+          "y": 425
+        }
+      ],
+      "biome": "corridor",
+      "climateZone": "公共走廊",
+      "monsoonPattern": "尽头防火门漏风",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "全层唯一水平通道",
+      "architectureNotes": "东端电梯厅与西端旋转防火梯成直线对望",
+      "capitalName": "电梯厅",
+      "tags": [
+        "目击轴线",
+        "时间核对"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc00_lock_402",
+      "name": "402 钟表修复室与天井阳台",
+      "color": "#d8e0d9",
+      "polygon": [
+        {
+          "x": 520,
+          "y": 80
+        },
+        {
+          "x": 920,
+          "y": 80
+        },
+        {
+          "x": 920,
+          "y": 310
+        },
+        {
+          "x": 520,
+          "y": 310
+        }
+      ],
+      "biome": "workshop_room",
+      "climateZone": "室内工作间",
+      "monsoonPattern": "与401共用北侧狭长采光天井",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "相邻套房",
+      "architectureNotes": "工作台备有细钢丝与游标卡尺，阳台栏杆可探至天井中线",
+      "capitalName": "402工作台",
+      "tags": [
+        "相邻房间",
+        "物理连通"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dlc00_lock_chain",
+      "name": "401 反锁黄铜门链",
+      "kind": "custom",
+      "x": 275,
+      "y": 305,
+      "regionUid": "sz:region:dlc00_lock_401",
+      "description": "破门前仅能开出六厘米门缝，挂链凹槽处留有一道新擦痕。",
+      "tags": [
+        "核心物证",
+        "物理诡计"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc00_lock_lightwell",
+      "name": "北侧采光天井窗台",
+      "kind": "landmark",
+      "x": 495,
+      "y": 120,
+      "regionUid": "sz:region:dlc00_lock_402",
+      "description": "宽度不足一米二的砖砌天井，雨夜排水管上有湿鞋印。",
+      "tags": [
+        "通道验证",
+        "距离测算"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc00_lock_elevator",
+      "name": "东端老式栅栏电梯",
+      "kind": "building",
+      "x": 865,
+      "y": 375,
+      "regionUid": "sz:region:dlc00_lock_corridor",
+      "description": "运行一次需四十二秒，机械楼层指针在四层走廊清晰可见。",
+      "tags": [
+        "时间证人",
+        "机械声响"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc00_lock_fusebox",
+      "name": "西侧走廊总配电箱",
+      "kind": "custom",
+      "x": 135,
+      "y": 375,
+      "regionUid": "sz:region:dlc00_lock_corridor",
+      "description": "四层照明独立空开，拉闸后应急灯延迟三秒才亮。",
+      "tags": [
+        "停电窗口",
+        "黑暗三秒"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "dlc00-lock-corridor-sight",
+      "layerId": "movements",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 135,
+          "y": 375
+        },
+        {
+          "x": 275,
+          "y": 375
+        },
+        {
+          "x": 690,
+          "y": 375
+        },
+        {
+          "x": 865,
+          "y": 375
+        }
+      ],
+      "label": "走廊目击通视线",
+      "color": "#a5793a",
+      "props": {
+        "clearSight": true
+      }
+    },
+    {
+      "id": "dlc00-lock-trick-path",
+      "layerId": "movements",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 430,
+          "y": 120
+        },
+        {
+          "x": 495,
+          "y": 120
+        },
+        {
+          "x": 560,
+          "y": 120
+        }
+      ],
+      "label": "天井窗沿跨越路径",
+      "color": "#b33b2c",
+      "props": {
+        "distanceCm": 115,
+        "requiresKey": false
+      }
+    }
+  ]
+}

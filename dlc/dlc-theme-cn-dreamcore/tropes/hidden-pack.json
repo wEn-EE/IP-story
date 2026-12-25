@@ -1,0 +1,267 @@
+{
+  "tropePackId": "trope-cn-dreamcore",
+  "dlcId": "dlc-theme-cn-dreamcore",
+  "exposurePolicy": "four-modules-only-sealed-internals",
+  "targetFirstFinishMinutes": 20,
+  "publicModules": [
+    {
+      "key": "定人",
+      "title": "选定梦核亲历者",
+      "subtitle": "确定角色与老家属院的记忆亲疏及认知基准",
+      "options": [
+        {
+          "optionId": "ren-tenant",
+          "label": "归乡收拾遗物的临时租客",
+          "hint": "凭肌肉记忆认路，却在熟悉细节里一寸寸觉出错拍"
+        },
+        {
+          "optionId": "ren-gatekeeper",
+          "label": "时间停滞的夜班门卫",
+          "hint": "用无比平常的家常口吻把怪异空间说成日常小事"
+        },
+        {
+          "optionId": "ren-child",
+          "label": "旧相册里的安静邻童",
+          "hint": "停在八岁暑假的纯粹视角，悄声提醒避开回环台阶"
+        },
+        {
+          "optionId": "ren-inspector",
+          "label": "来抄最后一次水表的老职工",
+          "hint": "习惯核对精确数字，却撞见倒转指针与重复门牌"
+        }
+      ]
+    },
+    {
+      "key": "定场",
+      "title": "锚定熟悉错位场域",
+      "subtitle": "挑选最具九十年代中式质感与空间偏移张力的起点",
+      "options": [
+        {
+          "optionId": "chang-tenement",
+          "label": "绿墙裙回环筒子楼四层",
+          "hint": "冷青日光灯嗡鸣、404/404B双门与三楼半水磨石转角"
+        },
+        {
+          "optionId": "chang-compound",
+          "label": "重复门牌家属院中庭",
+          "hint": "红砖传达室、静止晾衣床单、水泥球台与镜像三单元"
+        },
+        {
+          "optionId": "chang-shelter",
+          "label": "无法抵达的地下防空长廊",
+          "hint": "弧形石灰顶、冷青笼灯与永远差二十步的暖光铁栅"
+        },
+        {
+          "optionId": "chang-washroom",
+          "label": "公共水房与废弃走廊厨房",
+          "hint": "微温自来水、倒走水表箱与冰冷灶台上的热白粥"
+        }
+      ]
+    },
+    {
+      "key": "定局",
+      "title": "锁定认知偏移异象",
+      "subtitle": "纯氛围累积与温和错位，零血腥、零突脸惊吓",
+      "options": [
+        {
+          "optionId": "ju-duplicate",
+          "label": "重复门牌与镜像信报箱",
+          "hint": "同一把钥匙或同一张折角单据在两处完全对称地出现"
+        },
+        {
+          "optionId": "ju-loop",
+          "label": "连下三层仍回原点的回环楼梯",
+          "hint": "按步数核对却怎么也走不到地面，唯有换一种走法破局"
+        },
+        {
+          "optionId": "ju-time",
+          "label": "停在 1998 年的挂历与倒走水表",
+          "hint": "物件温度、播音报时与现代手表悄然劈开两条时间线"
+        },
+        {
+          "optionId": "ju-unreachable",
+          "label": "望得见却永远走不近的熟悉微光",
+          "hint": "门后是记忆里未凉的晚饭声，跨前五十步仍隔二十米"
+        }
+      ]
+    },
+    {
+      "key": "定钩",
+      "title": "埋下怅惘余韵钩子",
+      "subtitle": "留下一个不强行解释却令人心头微空的平常物象",
+      "options": [
+        {
+          "optionId": "gou-photo",
+          "label": "旧相册塑封膜下悄然敞开的门洞",
+          "hint": "每次翻页，背景照片里的铁门似乎又多开了一寸"
+        },
+        {
+          "optionId": "gou-key",
+          "label": "严丝合缝拧开 404B 的旧铜钥匙",
+          "hint": "门缝透出刚蒸好米饭的暖湿气，推或不推悬而未决"
+        },
+        {
+          "optionId": "gou-sound",
+          "label": "断线座机或实心墙后的准点报时",
+          "hint": "没有来源却无比礼貌的九十年代声音，暗示尚未醒来"
+        },
+        {
+          "optionId": "gou-marble",
+          "label": "顺着水磨石台阶滚到鞋尖的玻璃珠",
+          "hint": "牵出旧相册里的邻童与当年错过的那次郑重告别"
+        }
+      ]
+    }
+  ],
+  "internalRecipes": [
+    {
+      "recipeId": "dc-recipe-duplicate-door",
+      "matchAxes": {
+        "dingRen": "ren-tenant",
+        "dingChang": "chang-tenement",
+        "dingJu": "ju-duplicate",
+        "dingGou": "gou-key",
+        "keywords": [
+          "门牌",
+          "404",
+          "走廊",
+          "钥匙",
+          "防盗门"
+        ]
+      },
+      "internalWeight": 10,
+      "openingBeatTemplate": "从「{{seed_sentence}}」切入，{{role_a}}在{{place}}听见头顶长条日光灯管平稳低鸣，手里那件{{prop}}泛着微凉旧漆光泽。",
+      "escalationBeatTemplate": "面对「{{conflict}}」，没有丝毫喧哗或险恶气息，只有一种严丝合缝得近乎礼貌的日常重复；顺着「{{direction}}」静静核对划痕与尺寸，越核对越觉得熟悉感悄悄滑偏了半寸。",
+      "twistBeatTemplate": "当视线转向{{alt_place}}时，一处原本不可能同时存在的老物件或微温水汽安静浮现，让「大概是记错了」的自我安慰再也盖不住心底的轻空。",
+      "hookBeatTemplate": "整个午后依旧无风无声，唯有{{hook}}静静停在眼前，把是否推开那半寸记忆门缝的抉择留给了{{role_a}}。",
+      "candidateDirections": [
+        "冷静用旧钥匙核验重复门锁却克制不入",
+        "在墙皮或灰尘上刻下记号测试是否对称同步",
+        "向院口门卫家常打听反被温柔的话语带偏时间感"
+      ],
+      "originalityAssertion": "100% 原创中式九十年代日常梦核重复门牌与零惊吓叙事配方。"
+    },
+    {
+      "recipeId": "dc-recipe-loop-stairs",
+      "matchAxes": {
+        "dingRen": "ren-tenant",
+        "dingChang": "chang-tenement",
+        "dingJu": "ju-loop",
+        "dingGou": "gou-marble",
+        "keywords": [
+          "楼梯",
+          "水磨石",
+          "回环",
+          "三楼半",
+          "弹珠"
+        ]
+      },
+      "internalWeight": 9,
+      "openingBeatTemplate": "紧随「{{seed_sentence}}」，{{role_a}}踩上{{place}}磨亮的绿水磨石台阶，指尖顺手搭在微凉扶手上，掌中{{prop}}轻轻一晃。",
+      "escalationBeatTemplate": "陷入「{{conflict}}」，数清的步数与眼前重复出现的磨砂窗台形成安静而固执的悖论；沿着「{{direction}}」尝试打破习惯走法，越着急越发现上下两段台阶像镜面般彼此衔接。",
+      "twistBeatTemplate": "直到在{{alt_place}}边缘听见一声再平常不过的童年细响，才意识到真正困住脚步的不是砖墙，而是自己按旧习惯数错的那半层。",
+      "hookBeatTemplate": "惨白雾光平稳铺满窗格，{{hook}}安静滚落在鞋尖前，隐约指明了一条只存在于记忆里的偏僻折角。",
+      "candidateDirections": [
+        "在窗台薄灰做记号冷静验证循环周期",
+        "松开习惯扶栏的右手改按记忆里的旧路拐进水房",
+        "蹲下倾听拐角细响顺着童年信物寻找出口"
+      ],
+      "originalityAssertion": "100% 原创老式水磨石回环楼梯与步数错位梦核配方。"
+    },
+    {
+      "recipeId": "dc-recipe-time-drift",
+      "matchAxes": {
+        "dingRen": "ren-gatekeeper",
+        "dingChang": "chang-compound",
+        "dingJu": "ju-time",
+        "dingGou": "gou-sound",
+        "keywords": [
+          "收发室",
+          "挂历",
+          "1998",
+          "水表",
+          "座机",
+          "班车"
+        ]
+      },
+      "internalWeight": 9,
+      "openingBeatTemplate": "沿着「{{seed_sentence}}」展开，{{role_a}}在{{place}}停在温热的家常气息前，案头那只{{prop}}像从来没经历过二十年搬迁似的完好无损。",
+      "escalationBeatTemplate": "触及「{{conflict}}」，一切违背现代历法与常识的细节都被身边人以无比温和、理所当然的九十年代口吻轻轻带过；顺着「{{direction}}」细察水表刻度或停摆钟面，时间正安静地向后渗漏。",
+      "twistBeatTemplate": "目光越过{{alt_place}}的灰白院墙望向外头，原本早已修起高架桥的方向却只剩平整无风的雾色水泥路与遥远汽笛。",
+      "hookBeatTemplate": "暖水瓶白汽缓缓升起，{{hook}}恰在此时准点响起，分不清是旧时光忘了散场，还是自己误闯了某个未撕页的午后。",
+      "candidateDirections": [
+        "顺着门卫的家常话试探院墙之外的真实年份",
+        "悄悄核对旧值班簿或水表数字寻找时间停点",
+        "接过那杯温白开暂且在静止午后里安静倾听"
+      ],
+      "originalityAssertion": "100% 原创九十年代家属院时间停滞与温和错位配方。"
+    },
+    {
+      "recipeId": "dc-recipe-unreachable-glow",
+      "matchAxes": {
+        "dingRen": "ren-child",
+        "dingChang": "chang-shelter",
+        "dingJu": "ju-unreachable",
+        "dingGou": "gou-photo",
+        "keywords": [
+          "防空",
+          "地下",
+          "铁栅",
+          "不可达",
+          "相册",
+          "晚饭"
+        ]
+      },
+      "internalWeight": 8,
+      "openingBeatTemplate": "接住「{{seed_sentence}}」，{{role_a}}步入{{place}}恒温微潮的石灰拱道，手里攥紧的{{prop}}在冷青笼灯光下泛出淡旧微影。",
+      "escalationBeatTemplate": "面对「{{conflict}}」，尽头那片暖黄光晕熟悉得让人鼻尖发酸，仿佛跨过去就能回到没搬家前的傍晚；沿着「{{direction}}」实打实走过五十步，栏杆却始终固执地停在二十米外。",
+      "twistBeatTemplate": "停步回望{{alt_place}}来路，连原本紧贴身后的斜坡木门也拉远成一枚微小的方框，四周只余极轻的旧电视余音。",
+      "hookBeatTemplate": "不必恐慌也不必强求解释，{{hook}}在掌心或门缝间安静亮起，提醒着有些回不去的地方，只能带着温柔记住它原本的样子。",
+      "candidateDirections": [
+        "停止追赶栏杆静静听完那段熟悉的晚间余音",
+        "借助旧相册实物信物校准自己来时的台阶方向",
+        "隔着二十米不可逾越的距离补上一句未说出的道别"
+      ],
+      "originalityAssertion": "100% 原创不可达地下防空长廊与怀旧怅惘梦核配方。"
+    },
+    {
+      "recipeId": "dc-recipe-domestic-warmth",
+      "matchAxes": {
+        "dingRen": "ren-inspector",
+        "dingChang": "chang-washroom",
+        "dingJu": "ju-time",
+        "dingGou": "gou-key",
+        "keywords": [
+          "水房",
+          "白粥",
+          "暖水瓶",
+          "床单",
+          "雨声",
+          "电视"
+        ]
+      },
+      "internalWeight": 8,
+      "openingBeatTemplate": "起于「{{seed_sentence}}」，{{role_a}}在{{place}}触到一股与空楼不符的微温烟火气，随身带着的{{prop}}一时竟显得格格不入。",
+      "escalationBeatTemplate": "围绕「{{conflict}}」，断了气的灶台旁冒着细烟，无雨的窗外响着清晰落雨声；循着「{{direction}}」逐一伸手触摸管壁、布角或玻璃温度，感官给出彼此矛盾却同样真实的回答。",
+      "twistBeatTemplate": "转身看向{{alt_place}}的微凉反光面，记忆里熟悉的生活剪影静静叠合了一瞬，又在真正回头时礼貌退回空荡。",
+      "hookBeatTemplate": "一切未曾伤害任何人，一切也无法用常理解清，唯有{{hook}}静静留在手边，把这段淡青色的午后悄悄折进记忆夹层。",
+      "candidateDirections": [
+        "保持礼貌克制不触碰热食只留下一句轻声道谢",
+        "反手关合旧铁窗对比内外两种截然不同的天气与年代",
+        "替空屋扶正歪掉的旧靠垫后从容转身走向晨光出口"
+      ],
+      "originalityAssertion": "100% 原创中式居家物件温度反差与温柔梦核配方。"
+    }
+  ],
+  "observability": {
+    "anonymousAggregationDefaultOn": false,
+    "trackedMetrics": [
+      "trope_hit_rate",
+      "first_playable_completion_rate",
+      "minutes_to_first_finish",
+      "candidate_adoption_rate",
+      "branch_revision_rate",
+      "export_success_rate"
+    ]
+  }
+}

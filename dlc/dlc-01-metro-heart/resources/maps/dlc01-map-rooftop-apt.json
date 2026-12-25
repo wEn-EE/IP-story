@@ -1,0 +1,288 @@
+{
+  "skeletonId": "dlc01-map-rooftop-apt",
+  "dlcId": "dlc-01-metro-heart",
+  "title": "云杉高层公寓与黄昏天台",
+  "archetype": "高层公寓与天台",
+  "description": "呈现现代独居青年日常动线的垂直生活平面，包含对门玄关、电梯厅、客厅飘窗与顶楼天台，天然制造邻居与分寸边界。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "对门电梯厅（门禁/偶遇）",
+    "玄关半步界线（邀入还是止步）",
+    "客厅飘窗（深夜长谈）",
+    "顶楼天台风口（情绪卸防）"
+  ],
+  "namingRules": [
+    "户号按楼层编排（2401/2402）",
+    "天台设施按朝向标注日落视野"
+  ],
+  "layerConventions": [
+    "楼层户型与天台边界层（z=1）",
+    "私密距离分级层（z=2）",
+    "门厅与垂直电梯动线层（z=3）",
+    "物件交接与停留点层（z=4）"
+  ],
+  "exportRules": [
+    "支持切换单层平面与顶楼天台视图",
+    "SVG 导出标注安全边界与门扇开合角"
+  ],
+  "enabledDeepGeoGroups": [
+    "邻里隔音边界",
+    "日落视线角度",
+    "门禁刷卡权限"
+  ],
+  "style": {
+    "palette": "parchment",
+    "seaColor": "#dce5ec",
+    "landColor": "#f7f1f0",
+    "gridVisible": true,
+    "paper": "#f7f1f0",
+    "ink": "#2a2224",
+    "accent": "#6f8fa6",
+    "labelFont": "Noto Serif SC",
+    "iconPack": "dlc01-apt"
+  },
+  "layers": [
+    {
+      "id": "floorplan",
+      "name": "公寓户型与天台围栏",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "privacy",
+      "name": "公共与私密距离分区",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.82,
+      "z": 2
+    },
+    {
+      "id": "paths",
+      "name": "归家与上天台路径",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.92,
+      "z": 3
+    },
+    {
+      "id": "markers",
+      "name": "门厅与天台关键点",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dlc01_apt_unit_a",
+      "name": "2401 东户独居公寓",
+      "color": "#efe0e2",
+      "polygon": [
+        {
+          "x": 75,
+          "y": 80
+        },
+        {
+          "x": 430,
+          "y": 80
+        },
+        {
+          "x": 430,
+          "y": 380
+        },
+        {
+          "x": 75,
+          "y": 380
+        }
+      ],
+      "biome": "apartment_interior",
+      "climateZone": "恒温南向采光层",
+      "monsoonPattern": "开窗可闻远处高架低鸣",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "都市独居一居室",
+      "architectureNotes": "浅木地板、落地飘窗与两米玄关，规整克制",
+      "capitalName": "飘窗角落",
+      "tags": [
+        "私人领域",
+        "分寸感"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc01_apt_lobby",
+      "name": "24层梯厅与消防楼梯间",
+      "color": "#e3e8ee",
+      "polygon": [
+        {
+          "x": 455,
+          "y": 80
+        },
+        {
+          "x": 645,
+          "y": 80
+        },
+        {
+          "x": 645,
+          "y": 380
+        },
+        {
+          "x": 455,
+          "y": 380
+        }
+      ],
+      "biome": "shared_corridor",
+      "climateZone": "半公共感应灯带",
+      "monsoonPattern": "电梯门开合带起轻微气压风",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "一梯两户共享区",
+      "architectureNotes": "声控灯三十秒熄灭，两扇入户门相距四米",
+      "capitalName": "电梯厅",
+      "tags": [
+        "门禁边界",
+        "偶遇缓冲区"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc01_apt_rooftop",
+      "name": "顶楼共享晾晒天台",
+      "color": "#dce4eb",
+      "polygon": [
+        {
+          "x": 675,
+          "y": 80
+        },
+        {
+          "x": 935,
+          "y": 80
+        },
+        {
+          "x": 935,
+          "y": 560
+        },
+        {
+          "x": 675,
+          "y": 560
+        }
+      ],
+      "biome": "rooftop_terrace",
+      "climateZone": "高空晚风视野带",
+      "monsoonPattern": "黄昏西风轻拂，气温比室内低三度",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "开阔观景露台",
+      "architectureNotes": "水泥矮墙配不锈钢晾衣架，可远眺整片江湾日落",
+      "capitalName": "西侧观景栏杆",
+      "tags": [
+        "黄昏风",
+        "卸防对话"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dlc01_apt_doorstep",
+      "name": "2401 密码门与玄关垫",
+      "kind": "custom",
+      "x": 420,
+      "y": 230,
+      "regionUid": "sz:region:dlc01_apt_unit_a",
+      "description": "跨不跨过这道一米宽的玄关，往往决定一段关系是否越过礼貌线。",
+      "tags": [
+        "边界隐喻",
+        "交接物件"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc01_apt_window",
+      "name": "南向雨夜飘窗",
+      "kind": "building",
+      "x": 180,
+      "y": 165,
+      "regionUid": "sz:region:dlc01_apt_unit_a",
+      "description": "放着一只旧蓝釉花盆和两只马克杯，视野直对城市跨江大桥。",
+      "tags": [
+        "独处视角",
+        "暖光"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc01_apt_elevator",
+      "name": "24层双开门电梯口",
+      "kind": "landmark",
+      "x": 550,
+      "y": 230,
+      "regionUid": "sz:region:dlc01_apt_lobby",
+      "description": "加班归来最常撞见对门邻居的地方，声控灯三十秒暗一次。",
+      "tags": [
+        "偶遇",
+        "声控灯"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc01_apt_rail",
+      "name": "天台西侧日落栏杆",
+      "kind": "landmark",
+      "x": 845,
+      "y": 310,
+      "regionUid": "sz:region:dlc01_apt_rooftop",
+      "description": "风声刚好盖住沉默时的尴尬，适合并肩站着递一罐汽水或披外套。",
+      "tags": [
+        "黄昏",
+        "心动瞬间"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "dlc01-apt-stairs-up",
+      "layerId": "paths",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 420,
+          "y": 230
+        },
+        {
+          "x": 550,
+          "y": 230
+        },
+        {
+          "x": 645,
+          "y": 310
+        },
+        {
+          "x": 845,
+          "y": 310
+        }
+      ],
+      "label": "玄关至顶楼天台步道",
+      "color": "#b87a82",
+      "props": {
+        "floorsUp": 1,
+        "keyRequired": false
+      }
+    },
+    {
+      "id": "dlc01-apt-sunset-view",
+      "layerId": "paths",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 180,
+          "y": 165
+        },
+        {
+          "x": 845,
+          "y": 310
+        }
+      ],
+      "label": "同望江桥日落视线",
+      "color": "#6f8fa6",
+      "props": {
+        "sharedView": true
+      }
+    }
+  ]
+}

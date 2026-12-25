@@ -20,3 +20,4 @@ export * from './entity-snapshot.js';
 export * from './screenplay.js';
 export * from './ui-profile.js';
 export * from './room.js';
+export * from './dlc.js';

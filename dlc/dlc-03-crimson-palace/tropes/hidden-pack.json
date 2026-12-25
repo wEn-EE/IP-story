@@ -1,0 +1,243 @@
+{
+  "tropePackId": "dlc03-trope-crimson-palace",
+  "dlcId": "dlc-03-crimson-palace",
+  "exposurePolicy": "four-modules-only-sealed-internals",
+  "targetFirstFinishMinutes": 19,
+  "publicModules": [
+    {
+      "key": "定人",
+      "title": "定人 · 谁在深宅礼法里执棋",
+      "subtitle": "确定主角与对手的尊卑名分及当前升降处境",
+      "options": [
+        {
+          "optionId": "ren-di-calm",
+          "label": "遭冷落却手握旧账的嫡长女",
+          "hint": "仪态无懈可击，静待对手接不住赏赐露馅"
+        },
+        {
+          "optionId": "ren-new-bride",
+          "label": "初入侯门验嫁妆的新妇主母",
+          "hint": "以礼制与官契立威，绝不吞暗亏"
+        },
+        {
+          "optionId": "ren-banquet-guest",
+          "label": "赴宗室雅集借势破局的清贵闺秀",
+          "hint": "在座次与典故间借更高权势护身"
+        },
+        {
+          "optionId": "ren-arbiter",
+          "label": "临危接掌双牌的冷峻当家人",
+          "hint": "赏罚分明，善用实利契约收服暗线"
+        }
+      ]
+    },
+    {
+      "key": "定场",
+      "title": "定场 · 哪一处朱墙高院定尊卑",
+      "subtitle": "锚定古代礼制、座次与耳目边界",
+      "options": [
+        {
+          "optionId": "chang-rongshou",
+          "label": "荣寿堂晨昏请安正厅",
+          "hint": "满堂管事见证赏罚、茶盏与座次风向"
+        },
+        {
+          "optionId": "chang-ledger",
+          "label": "烛下库房与年终合账案",
+          "hint": "炭火银两、红契桑皮纸与画押对簿"
+        },
+        {
+          "optionId": "chang-banquet",
+          "label": "长公主梅园雅集与水阁夜宴",
+          "hint": "高门舆论场，一言一行直通京中清望"
+        },
+        {
+          "optionId": "chang-backgate",
+          "label": "雨夜佛堂与后角门暗廊",
+          "hint": "香灰蜡泪、车辙泥点与私传密信"
+        }
+      ]
+    },
+    {
+      "key": "定局",
+      "title": "定局 · 这一幕如何完成局面反转",
+      "subtitle": "确保每支皆有清晰可指认的权力升降与凭据",
+      "options": [
+        {
+          "optionId": "ju-reward-trap",
+          "label": "表面顺从接冷遇，暗中把烫手赏赐变考卷",
+          "hint": "捧杀急功近利者，留待封账收网"
+        },
+        {
+          "optionId": "ju-etiquette-counter",
+          "label": "借祖制宗谱与孝道反将一军",
+          "hint": "用对手最不敢违背的礼法压死刁难"
+        },
+        {
+          "optionId": "ju-ledger-proof",
+          "label": "亮出晴雨录、官纸纹或女医验渣铁证",
+          "hint": "以古制实证当堂击穿假病假账"
+        },
+        {
+          "optionId": "ju-mercy-deal",
+          "label": "险境留半步生路换取暗线投诚",
+          "hint": "不做无谓善人，精准置换更核心把柄"
+        }
+      ]
+    },
+    {
+      "key": "定钩",
+      "title": "定钩 · 留给下一回的朱墙暗涌",
+      "subtitle": "用微小赏罚或门外消息把宅斗推向更深朝局",
+      "options": [
+        {
+          "optionId": "gou-favor-shift",
+          "label": "老夫人破例多赏一碟点心或一盏热茶",
+          "hint": "无声宣告满府风向悄然松动"
+        },
+        {
+          "optionId": "gou-secret-token",
+          "label": "门槛暗影里多出一枚票号水印或暗牌",
+          "hint": "内宅私怨瞬间牵出外院巨债"
+        },
+        {
+          "optionId": "gou-palace-edict",
+          "label": "宫中女官或宗室长史突携帖子登门",
+          "hint": "更高层权势介入改写原定亲事"
+        },
+        {
+          "optionId": "gou-outside-witness",
+          "label": "廊柱后或门外传来细微异响",
+          "hint": "另一房眼线已将今夜变局看进眼里"
+        }
+      ]
+    }
+  ],
+  "internalRecipes": [
+    {
+      "recipeId": "dlc03-recipe-reward-shift",
+      "matchAxes": {
+        "dingRen": "ren-di-calm",
+        "dingChang": "chang-rongshou",
+        "dingJu": "ju-reward-trap",
+        "dingGou": "gou-favor-shift",
+        "keywords": [
+          "对牌",
+          "老夫人",
+          "庶妹",
+          "请安",
+          "赏赐",
+          "座次"
+        ]
+      },
+      "internalWeight": 1.5,
+      "openingBeatTemplate": "{{place}}内请安声齐落一拍，{{role_a}}端正垂手按住袖中{{prop}}，连眉梢都未轻动半寸，便稳稳接住了「{{seed_sentence}}」掷来的明贬暗考。",
+      "escalationBeatTemplate": "满堂耳目皆在等一场失仪争吵，然围绕「{{conflict}}」，主角句句恭顺合礼，反将市价底账、旧年规矩顺水推给得意之人，依着「{{direction}}」悄然把烫手权柄变成了众目睽睽下的考卷。",
+      "twistBeatTemplate": "狠话轻说之下，原本捧场起哄的管事婆子率先变了神色——看似升了位分的人这才发觉，接过手的是填不平的旧亏空，而礼让退后的人反倒站在了居高临下的清白高处。",
+      "hookBeatTemplate": "散席将往{{alt_place}}回转时，{{hook}}不轻不重落定在案头，满屋低垂的眉眼瞬间读懂了尊长心中那杆重新倾斜的秤。",
+      "candidateDirections": [
+        "温顺接考·捧高对方露破绽",
+        "轻点旧例·当众埋下查账钉子",
+        "不争眼前·暗留尊长好印象"
+      ],
+      "originalityAssertion": "原创古风礼法权衡配方：以赏罚、座次与账目凭据推进宅斗，绝不借鉴任何受版权保护宫斗/宅斗剧人物与桥段。"
+    },
+    {
+      "recipeId": "dlc03-recipe-ledger-reckoning",
+      "matchAxes": {
+        "dingRen": "ren-new-bride",
+        "dingChang": "chang-ledger",
+        "dingJu": "ju-ledger-proof",
+        "dingGou": "gou-secret-token",
+        "keywords": [
+          "账",
+          "炭",
+          "嫁妆",
+          "地契",
+          "田庄",
+          "药渣"
+        ]
+      },
+      "internalWeight": 1.45,
+      "openingBeatTemplate": "烛光在{{place}}案头轻晃，{{role_a}}抬手拂过{{prop}}，不听跪地哭诉，只拿实打实的市价、纸纹与印鉴切入「{{seed_sentence}}」。",
+      "escalationBeatTemplate": "围绕「{{conflict}}」，一番轻声细语的质询步步紧扣大宁律例与侯府祖制；循着「{{direction}}」，假账、陈料与苦肉计在可查验的古制物证面前接连塌方。",
+      "twistBeatTemplate": "人赃俱在却不急于赶尽杀绝，反借保全门第清誉的大义逼得主谋当众吐出原物或交出权柄，一升一降凭据确凿，连偏心之人亦无辞可辩。",
+      "hookBeatTemplate": "正待封匣押往{{alt_place}}入库，{{hook}}却从纸页夹层或门外暗影浮现，直指内宅背后盘根错节的外院暗债。",
+      "candidateDirections": [
+        "当堂拿证·雷厉撤换立新威",
+        "借公堂律例逼对方吐出原契",
+        "暂留一线·顺藤摸瓜查幕后"
+      ],
+      "originalityAssertion": "原创古代实务查账与本格物证配方，考据自洽、零现代词汇、完全原创。"
+    },
+    {
+      "recipeId": "dlc03-recipe-banquet-leverage",
+      "matchAxes": {
+        "dingRen": "ren-banquet-guest",
+        "dingChang": "chang-banquet",
+        "dingJu": "ju-etiquette-counter",
+        "dingGou": "gou-palace-edict",
+        "keywords": [
+          "宴",
+          "长公主",
+          "聘礼",
+          "步摇",
+          "古画",
+          "宗谱"
+        ]
+      },
+      "internalWeight": 1.4,
+      "openingBeatTemplate": "{{place}}衣香鬓影间暗流涌动，{{role_a}}轻执{{prop}}行止端方，面对「{{seed_sentence}}」设下的羞辱或试探，反以一丝不苟的礼度立稳脚跟。",
+      "escalationBeatTemplate": "京中清望最重风度与典故；围绕「{{conflict}}」，三言两语借画寓意、借孝立身，沿着「{{direction}}」不争一口闲气，反将更高位阶的尊长与舆论拉成了自己的护身符。",
+      "twistBeatTemplate": "原先等着看笑话的众贵女与设局之人猝不及防，眼睁睁见座次易位、恩典改向，原本逼人的算计反倒烧回设局者自己袖边。",
+      "hookBeatTemplate": "筵席将散、车驾备于{{alt_place}}之际，{{hook}}骤然而至，把一桩内宅交锋正式推进了京城权贵棋局。",
+      "candidateDirections": [
+        "借典递信·得宗室明印护持",
+        "避重就轻·巧辞逾制毒赏赐",
+        "以祖训宗谱压服旁支僭越"
+      ],
+      "originalityAssertion": "原创京城雅集与礼法反制配方，聚焦含蓄留白与尊卑流动，原创合规。"
+    },
+    {
+      "recipeId": "dlc03-recipe-night-pact",
+      "matchAxes": {
+        "dingRen": "ren-arbiter",
+        "dingChang": "chang-backgate",
+        "dingJu": "ju-mercy-deal",
+        "dingGou": "gou-outside-witness",
+        "keywords": [
+          "夜",
+          "佛堂",
+          "角门",
+          "行宫",
+          "密",
+          "契约"
+        ]
+      },
+      "internalWeight": 1.35,
+      "openingBeatTemplate": "夜露微寒的{{place}}里，{{role_a}}借着微光辨清{{prop}}上的细微痕迹，抢在巡查灯笼抵达之前截住了「{{seed_sentence}}」的关键破口。",
+      "escalationBeatTemplate": "此处容不得妇人之仁，围绕「{{conflict}}」，冷静掂量抓小卒与挖大鱼的轻重；按「{{direction}}」，留给绝境之人半步体面活路，稳稳换回足以反制幕后主谋的要害实据。",
+      "twistBeatTemplate": "白纸黑字落下私章的刹那，昔日针锋相对的对手化作审慎同盟，而匣中翻出的那一页署名却赫然牵连出意想不到的朝堂劲敌。",
+      "hookBeatTemplate": "掩好门扉欲回{{alt_place}}安歇，{{hook}}打破了庭院深沉的静寂，预示着真正的暴风雪才刚刚叩响朱漆大门。",
+      "candidateDirections": [
+        "恩威并施·留人活口换实据",
+        "立契画押·收编宿敌拆对手后路",
+        "不动声色·借巡夜灯影反设套"
+      ],
+      "originalityAssertion": "原创深宅暗夜查证与实利结盟配方，坚持清醒权衡不降智，原创可商用。"
+    }
+  ],
+  "observability": {
+    "anonymousAggregationDefaultOn": false,
+    "trackedMetrics": [
+      "套路卡命中率",
+      "首次成品率",
+      "首个成品耗时",
+      "候选采纳率",
+      "改支率",
+      "分享率",
+      "导出成功率",
+      "次日/7日回访"
+    ]
+  }
+}

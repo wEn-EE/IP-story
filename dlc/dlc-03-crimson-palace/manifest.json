@@ -1,0 +1,83 @@
+{
+  "dlcId": "dlc-03-crimson-palace",
+  "name": "DLC-03 朱墙深锁",
+  "subtitle": "女频 × 精品 × 古代 × 本格｜留白式阴狠、礼法称谓自洽、赏罚座次暗藏乾坤",
+  "version": "1.0.0",
+  "batch": "P1",
+  "axes": {
+    "audience": "female",
+    "tier": "premium",
+    "era": "ancient",
+    "mysteryMode": "orthodox",
+    "crossAxisCompatible": false
+  },
+  "dependencies": [
+    "dlc-00-origin"
+  ],
+  "reviewStatus": "gate-passed",
+  "ageRating": "all-ages-default",
+  "r18OverseasReserved": true,
+  "originalityBase": "original-and-public-domain-only",
+  "paletteLock": {
+    "lockName": "DLC-03 朱墙深锁 · 朱砂鎏金锁",
+    "tolerancePct": 10,
+    "paperBase": "#f4ede0",
+    "inkLine": "#231a15",
+    "primary": "#b33b2c",
+    "secondary": "#c89b3c",
+    "accent": "#4e6b58",
+    "forbidden": [
+      "#00ffff",
+      "#ff00ff",
+      "#39ff14",
+      "#2962ff",
+      "#d500f9"
+    ],
+    "workbenchMode": "light",
+    "cssVars": {
+      "--ip-bg-canvas": "#f4ede0",
+      "--ip-bg-rail": "#e9decc",
+      "--ip-bg-surface": "#faf5eb",
+      "--ip-bg-surface-raised": "#fffcf5",
+      "--ip-text-primary": "#231a15",
+      "--ip-text-secondary": "#59483c",
+      "--ip-accent-brass": "#c89b3c",
+      "--ip-accent-cinnabar": "#b33b2c",
+      "--ip-accent-jade": "#4e6b58",
+      "--ip-border-subtle": "#dfd1ba",
+      "--ip-border-strong": "#c2ae8e"
+    }
+  },
+  "layerStatus": {
+    "art": "slots-and-prompts-ready-raster-pending",
+    "resources": "ready",
+    "assistant": "ready",
+    "tropes": "ready"
+  },
+  "artSlotCount": 15,
+  "mountedArtSlotCount": 0,
+  "pendingArtSlotCount": 15,
+  "mapSkeletonIds": [
+    "dlc03-map-marquis-manor",
+    "dlc03-map-capital-wards",
+    "dlc03-map-palace-annex"
+  ],
+  "personaEmbryoIds": [
+    "dlc03-embryo-di-daughter",
+    "dlc03-embryo-shu-rival",
+    "dlc03-embryo-matriarch-elder"
+  ],
+  "assistantId": "shensuo",
+  "tropePackId": "dlc03-trope-crimson-palace",
+  "pricing": {
+    "isFreeHook": false,
+    "assistantPoints": 30,
+    "artPackPoints": 50,
+    "bundlePoints": 68,
+    "creatorSharePct": 85,
+    "noDarkPatterns": true,
+    "notes": "P1 精品古风宅斗权谋包：风格助手 30 点、美术包 50 点、四层整包 68 点，全部原创古制底座零版权争议。"
+  },
+  "aiDisclosureRequired": true,
+  "offlineCapable": true
+}

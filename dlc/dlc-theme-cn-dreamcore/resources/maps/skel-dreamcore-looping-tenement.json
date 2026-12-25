@@ -1,0 +1,273 @@
+{
+  "skeletonId": "skel-dreamcore-looping-tenement",
+  "dlcId": "dlc-theme-cn-dreamcore",
+  "title": "回环老式筒子楼",
+  "archetype": "回环楼道与错层平面",
+  "description": "以九十年代厂区筒子楼四层为蓝本的可编辑错位平面：左右并排两扇 404/404B 防盗门、连下三层仍回到同一转角的绿水磨石楼梯与无人打水却微温的公共水房。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "404主门",
+    "404B重复门牌",
+    "回环水磨石转角",
+    "公共水房与水表箱",
+    "声控灯死角"
+  ],
+  "namingRules": [
+    "房间采用「老式编号 + 异常复刻后缀」命名（如 404 室、404B 室、三楼半夹层）",
+    "公用设施采用「九十年代厂区生活词」命名（如北头公共水房、总水表铁箱）"
+  ],
+  "layerConventions": [
+    "terrain：承重砖墙、绿墙裙走道与水磨石楼梯折返结构",
+    "political：物理可达楼层与仅在认知偏移时显现的回环段",
+    "routes：正常上下楼路线与无声折返的闭合环路虚线",
+    "poi：重复门牌、水房、水表箱与声控灯位",
+    "annotation：手绘「步数偏差」「钟面停点」与老物件触发批注"
+  ],
+  "exportRules": [
+    "支持以老建筑竣工纸质平面样式导出 SVG，保留冷青虚线回环标示",
+    "保留重复门牌与空间拓扑自指属性，方便变格推演与剧情节点跳转"
+  ],
+  "enabledDeepGeoGroups": [
+    "空间回环与步数偏移",
+    "日光灯声光周期",
+    "旧记忆物件锚点"
+  ],
+  "style": {
+    "palette": "parchment",
+    "seaColor": "#dce2df",
+    "landColor": "#ebe9e0",
+    "gridVisible": true,
+    "paper": "#eae8df",
+    "ink": "#273130",
+    "accent": "#5b807a",
+    "labelFont": "Noto Serif SC",
+    "textureRef": "dlc-theme-cn-dreamcore/terrazzo-paper",
+    "iconPack": "dc-icon-set-24px"
+  },
+  "layers": [
+    {
+      "id": "layer-walls",
+      "name": "筒子楼砖墙与隔间",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "layer-drift",
+      "name": "认知偏移与回环区",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.45,
+      "z": 2
+    },
+    {
+      "id": "layer-loops",
+      "name": "单向走廊与回环路径",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.9,
+      "z": 3
+    },
+    {
+      "id": "layer-room-pois",
+      "name": "重复门牌与公用点",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    },
+    {
+      "id": "layer-memos",
+      "name": "手绘异常刻度批注",
+      "kind": "annotation",
+      "visible": true,
+      "opacity": 1,
+      "z": 5
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dc_east_corridor",
+      "name": "四层绿墙裙长廊",
+      "color": "#d8e2df",
+      "polygon": [
+        {
+          "x": 90,
+          "y": 120
+        },
+        {
+          "x": 620,
+          "y": 120
+        },
+        {
+          "x": 620,
+          "y": 340
+        },
+        {
+          "x": 90,
+          "y": 340
+        }
+      ],
+      "biome": "vintage_corridor",
+      "climateZone": "微潮石灰与肥皂余香室内带",
+      "monsoonPattern": "无风但偶有极缓穿堂凉气",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "九十年代国营老厂筒子楼四层",
+      "architectureNotes": "齐胸高荧光冷青油漆绿墙裙，顶装裸露白灯管镇流器持续低鸣。",
+      "capitalName": "404 / 404B 双门拐角",
+      "tags": [
+        "回环主轴",
+        "重复门牌"
+      ],
+      "deep": {
+        "koppen": "INDOOR-Damp",
+        "monsoon": "静止低湿回风",
+        "currents": "微温暗管回水",
+        "biomes": [
+          "绿墙裙走廊",
+          "公共水房"
+        ],
+        "settlement": [
+          "空置旧宿舍",
+          "临时归乡单间"
+        ],
+        "products": [
+          "旧水电单",
+          "停摆挂历"
+        ],
+        "economy": 20,
+        "military": 0,
+        "population": 12,
+        "unrest": 35
+      }
+    },
+    {
+      "uid": "sz:region:dc_loop_stairwell",
+      "name": "三楼半回环楼梯井",
+      "color": "#ded8cb",
+      "polygon": [
+        {
+          "x": 630,
+          "y": 120
+        },
+        {
+          "x": 910,
+          "y": 120
+        },
+        {
+          "x": 910,
+          "y": 520
+        },
+        {
+          "x": 460,
+          "y": 520
+        }
+      ],
+      "biome": "looping_stairwell",
+      "climateZone": "恒温灰白雾光楼梯间",
+      "monsoonPattern": "磨砂铁窗外永远无风",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "绿色水磨石折返楼梯",
+      "architectureNotes": "每段十二级台阶配锈铁暗红扶手，下行三段后磨砂窗外仍是同一截树梢。",
+      "tags": [
+        "空间回环",
+        "楼层错位"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dc_room_404a",
+      "name": "404室（旧锁原门）",
+      "kind": "building",
+      "x": 220,
+      "y": 220,
+      "regionUid": "sz:region:dc_east_corridor",
+      "description": "贴着泛黄蓝白铁皮门牌的旧防盗门，门框残留十年前揭了一半的红纸福字边角。",
+      "architectureStyle": "暗红栅栏防盗门",
+      "tags": [
+        "起点居所",
+        "重复门牌A"
+      ]
+    },
+    {
+      "uid": "sz:poi:dc_room_404b",
+      "name": "404B室（镜像重复门）",
+      "kind": "building",
+      "x": 340,
+      "y": 220,
+      "regionUid": "sz:region:dc_east_corridor",
+      "description": "本应是406的位置却钉着另一块404B蓝白牌，门缝底下偶尔能听见微弱老电视雪花声。",
+      "architectureStyle": "同款镜像防盗门",
+      "tags": [
+        "重复门牌B",
+        "认知错位"
+      ]
+    },
+    {
+      "uid": "sz:poi:dc_public_sink",
+      "name": "北头公共水房与水表箱",
+      "kind": "landmark",
+      "x": 520,
+      "y": 240,
+      "regionUid": "sz:region:dc_east_corridor",
+      "description": "整排老式水泥洗手池与玻璃水表箱，龙头拧开先流出微温清水，三号表红色小针在慢速倒转。",
+      "architectureStyle": "水泥贴白砖水房",
+      "tags": [
+        "日常反常",
+        "时间错位"
+      ]
+    },
+    {
+      "uid": "sz:poi:dc_terrazzo_turn",
+      "name": "三楼半磨砂窗转角",
+      "kind": "landmark",
+      "x": 780,
+      "y": 350,
+      "regionUid": "sz:region:dc_loop_stairwell",
+      "description": "无论往上走两层还是往下走三层，转角窗台上总放着那只半旧铝壳保温瓶与半块晒干肥皂。",
+      "architectureStyle": "绿水磨石折返平台",
+      "tags": [
+        "回环锚点",
+        "老物件"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat-dc-loop-path",
+      "layerId": "layer-loops",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 220,
+          "y": 220
+        },
+        {
+          "x": 340,
+          "y": 220
+        },
+        {
+          "x": 520,
+          "y": 240
+        },
+        {
+          "x": 780,
+          "y": 350
+        },
+        {
+          "x": 220,
+          "y": 220
+        }
+      ],
+      "label": "不知不觉折返原点的回环动线",
+      "color": "#8f473e",
+      "props": {
+        "width": 2,
+        "dashed": true
+      }
+    }
+  ]
+}

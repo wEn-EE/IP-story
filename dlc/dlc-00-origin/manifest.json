@@ -1,0 +1,83 @@
+{
+  "dlcId": "dlc-00-origin",
+  "name": "DLC-00 原皮 · 通用基线",
+  "subtitle": "通用 × 精品 × 现代 × 本格｜免费获客基线与全平台四层挂载基准",
+  "version": "1.0.0",
+  "batch": "P0",
+  "axes": {
+    "audience": "general",
+    "tier": "premium",
+    "era": "modern",
+    "mysteryMode": "orthodox",
+    "crossAxisCompatible": true
+  },
+  "dependencies": [],
+  "reviewStatus": "gate-passed",
+  "ageRating": "all-ages-default",
+  "r18OverseasReserved": true,
+  "originalityBase": "original-and-public-domain-only",
+  "paletteLock": {
+    "lockName": "DLC-00 纸上造物原皮 · 黄铜朱砂锁",
+    "tolerancePct": 10,
+    "paperBase": "#f5f0e5",
+    "inkLine": "#241e19",
+    "primary": "#a5793a",
+    "secondary": "#b33b2c",
+    "accent": "#2c6b5b",
+    "forbidden": [
+      "#ff00ff",
+      "#00ffff",
+      "#39ff14",
+      "#7f00ff",
+      "#ff1493"
+    ],
+    "workbenchMode": "light",
+    "cssVars": {
+      "--ip-bg-canvas": "#f5f0e5",
+      "--ip-bg-rail": "#ece4d4",
+      "--ip-bg-surface": "#fbf8f2",
+      "--ip-bg-surface-raised": "#fffdf8",
+      "--ip-text-primary": "#241e19",
+      "--ip-text-secondary": "#584e43",
+      "--ip-accent-brass": "#a5793a",
+      "--ip-accent-cinnabar": "#b33b2c",
+      "--ip-accent-jade": "#2c6b5b",
+      "--ip-border-subtle": "#dfd5c3",
+      "--ip-border-strong": "#c7b89e"
+    }
+  },
+  "layerStatus": {
+    "art": "slots-and-prompts-ready-raster-pending",
+    "resources": "ready",
+    "assistant": "ready",
+    "tropes": "ready"
+  },
+  "artSlotCount": 15,
+  "mountedArtSlotCount": 5,
+  "pendingArtSlotCount": 10,
+  "mapSkeletonIds": [
+    "dlc00-map-street-grid",
+    "dlc00-map-salon-interior",
+    "dlc00-map-city-domain",
+    "dlc00-map-locked-floor"
+  ],
+  "personaEmbryoIds": [
+    "dlc00-embryo-modern-f",
+    "dlc00-embryo-modern-m",
+    "dlc00-embryo-ancient-gen",
+    "dlc00-embryo-neutral-any"
+  ],
+  "assistantId": "baimiao",
+  "tropePackId": "dlc00-trope-origin",
+  "pricing": {
+    "isFreeHook": true,
+    "assistantPoints": 0,
+    "artPackPoints": 0,
+    "bundlePoints": 0,
+    "creatorSharePct": 85,
+    "noDarkPatterns": true,
+    "notes": "平台免费原皮基线，零门槛体验一句话成稿、可手绘地图、酒馆兼容人物卡与离线导出。"
+  },
+  "aiDisclosureRequired": true,
+  "offlineCapable": true
+}

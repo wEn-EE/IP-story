@@ -1,0 +1,258 @@
+{
+  "skeletonId": "skel-gothic-orbital-lanes",
+  "dlcId": "dlc-theme-gothic-forge",
+  "title": "轨舰商道星图",
+  "archetype": "重工轨舰航路星图",
+  "description": "环绕高穹铸城外圈的煤烟尘带与低轨驳船商道图，标记税关尖塔、信标灯站与废舰暗礁。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "主铸城锚坞",
+    "信标灯站",
+    "行会税关拱门",
+    "废舰浅滩",
+    "加煤浮站"
+  ],
+  "namingRules": [
+    "官方航点采用「方位/序数 + 航务词」命名（如九号引航灯、北拱税关）",
+    "危险尘带采用「沉船/事故意象」命名（如断缆浅滩、哑钟盲区）"
+  ],
+  "layerConventions": [
+    "terrain：尘埃流带与引力浅滩等值线",
+    "political：行会关税区与无主漂浮带",
+    "routes：官方曳引航道与偷渡惯性漂移线",
+    "poi：灯塔、税关、停泊坞与废舰残骸"
+  ],
+  "exportRules": [
+    "支持在航线上标注航期天数与燃料耗损备注",
+    "可一键切换为纯线条版画样式用于打印或章节扉页"
+  ],
+  "enabledDeepGeoGroups": [
+    "尘带潮汐与能见度",
+    "关税与补给瓶颈",
+    "武装护航势力"
+  ],
+  "style": {
+    "palette": "ink-dark",
+    "seaColor": "#13161b",
+    "landColor": "#252a32",
+    "gridVisible": true,
+    "paper": "#161920",
+    "ink": "#d9d0be",
+    "accent": "#b87c38",
+    "labelFont": "Noto Serif SC",
+    "textureRef": "dlc-theme-gothic-forge/star-engraving",
+    "iconPack": "gf-icon-set-24px"
+  },
+  "layers": [
+    {
+      "id": "layer-dust",
+      "name": "煤烟尘带等值线",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 0.75,
+      "z": 1
+    },
+    {
+      "id": "layer-jurisdiction",
+      "name": "税关与护航辖区",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.4,
+      "z": 2
+    },
+    {
+      "id": "layer-lanes",
+      "name": "轨舰航线网络",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.95,
+      "z": 3
+    },
+    {
+      "id": "layer-beacons",
+      "name": "停泊坞与信标点",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:gf_toll_arch",
+      "name": "内环关税拱域",
+      "color": "#2d333d",
+      "polygon": [
+        {
+          "x": 80,
+          "y": 100
+        },
+        {
+          "x": 500,
+          "y": 100
+        },
+        {
+          "x": 470,
+          "y": 540
+        },
+        {
+          "x": 90,
+          "y": 520
+        }
+      ],
+      "biome": "orbital_corridor",
+      "climateZone": "高密度信标照明区",
+      "monsoonPattern": "规律尘潮",
+      "oceanCurrent": "低轨拖曳风带",
+      "urbanRuralMix": "重装坞堡与检疫浮台",
+      "architectureNotes": "连成环形铁拱的系泊桁架，悬挂巨型铜号。",
+      "tags": [
+        "税关",
+        "严控"
+      ]
+    },
+    {
+      "uid": "sz:region:gf_cinder_belt",
+      "name": "外缘灰烬浅滩",
+      "color": "#372b28",
+      "polygon": [
+        {
+          "x": 520,
+          "y": 120
+        },
+        {
+          "x": 930,
+          "y": 130
+        },
+        {
+          "x": 910,
+          "y": 550
+        },
+        {
+          "x": 500,
+          "y": 540
+        }
+      ],
+      "biome": "debris_shoal",
+      "climateZone": "信号盲区尘暴带",
+      "monsoonPattern": "突发性铁屑静风暴",
+      "oceanCurrent": "逆向碎片流",
+      "urbanRuralMix": "拆船坞与无籍灯船",
+      "architectureNotes": "用失事驳船龙骨焊成的临时泊位。",
+      "tags": [
+        "走私航路",
+        "高危"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:gf_iron_citadel",
+      "name": "铁穹主锚坞",
+      "kind": "capital",
+      "x": 220,
+      "y": 310,
+      "regionUid": "sz:region:gf_toll_arch",
+      "description": "所有重货轨舰交纳燃料贡与卸下精矿的母港，十二座尖塔日夜喷吐余汽。",
+      "architectureStyle": "垂悬尖拱巨坞",
+      "tags": [
+        "母港",
+        "枢纽"
+      ]
+    },
+    {
+      "uid": "sz:poi:gf_guild_customs",
+      "name": "铜秤税关浮堡",
+      "kind": "port",
+      "x": 430,
+      "y": 230,
+      "regionUid": "sz:region:gf_toll_arch",
+      "description": "抄录官登船核验货单与封蜡的必经关卡，私货一旦查出即刻充公并扣留誓牌。",
+      "architectureStyle": "双拱铁堡",
+      "tags": [
+        "海关",
+        "验契"
+      ]
+    },
+    {
+      "uid": "sz:poi:gf_beacon_nine",
+      "name": "九号孤灯哨站",
+      "kind": "landmark",
+      "x": 690,
+      "y": 210,
+      "regionUid": "sz:region:gf_cinder_belt",
+      "description": "每七天需人工更换碳棒的孤立灯塔，守灯人多为戴罪赎誓的旧铸卫。",
+      "architectureStyle": "铁骨棱柱灯塔",
+      "tags": [
+        "孤立",
+        "补给点"
+      ]
+    },
+    {
+      "uid": "sz:poi:gf_scrap_shoal",
+      "name": "断缆废舰湾",
+      "kind": "ruin",
+      "x": 780,
+      "y": 440,
+      "regionUid": "sz:region:gf_cinder_belt",
+      "description": "堆满历次尘暴失事货舰的死水湾，是锈带械师寻觅停产黄铜阀的险地。",
+      "architectureStyle": "漂浮残骸群",
+      "tags": [
+        "拾荒",
+        "伏击风险"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat-gf-lane-official",
+      "layerId": "layer-lanes",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 220,
+          "y": 310
+        },
+        {
+          "x": 430,
+          "y": 230
+        },
+        {
+          "x": 690,
+          "y": 210
+        }
+      ],
+      "label": "主商道引航线",
+      "color": "#b87c38",
+      "props": {
+        "width": 2.5
+      }
+    },
+    {
+      "id": "feat-gf-lane-smuggle",
+      "layerId": "layer-lanes",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 220,
+          "y": 310
+        },
+        {
+          "x": 560,
+          "y": 420
+        },
+        {
+          "x": 780,
+          "y": 440
+        }
+      ],
+      "label": "哑灯漂流暗线",
+      "color": "#a8382b",
+      "props": {
+        "width": 2,
+        "dashed": true
+      }
+    }
+  ]
+}

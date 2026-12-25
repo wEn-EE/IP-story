@@ -1,0 +1,269 @@
+{
+  "skeletonId": "skel-campus-slope-station",
+  "dlcId": "dlc-theme-jp-campus",
+  "title": "通学坡道与海边电车站",
+  "archetype": "滨海通学路网图",
+  "description": "从校门延伸至老文具店、转角凸面镜、铁道遮断杆与海边无人站台的放学散步路网，承载日常偶遇、错身与克制道别。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "樱荫长坡凸面镜",
+    "老式街角文具店",
+    "临海铁道遮断杆",
+    "海边无人电车站"
+  ],
+  "namingRules": [
+    "坡道与街角以「路标/商店姓氏」命名（如小林文具店、三号平交道）",
+    "车站与海岸以「地形 + 方位」命名（如汐见无人站、东防波堤阶）"
+  ],
+  "layerConventions": [
+    "terrain：海岸防波堤、坡道等高线与街区民宅",
+    "political：校外风纪巡查界线与通学巴士范围",
+    "routes：步行石阶、单车缓坡与单线滨海铁道",
+    "poi：凸面镜、文具店、平交道与无人站台"
+  ],
+  "exportRules": [
+    "支持在铁道线上标注电车发车间隔（如每 12 分钟一班）",
+    "导出 SVG 时保留海岸虚线与手绘电线感装饰线条"
+  ],
+  "enabledDeepGeoGroups": [
+    "电车发车时刻律",
+    "日落与潮汐视野",
+    "放学偶遇概率带"
+  ],
+  "style": {
+    "palette": "modern-transit",
+    "seaColor": "#c9d7e3",
+    "landColor": "#f5f0e6",
+    "gridVisible": true,
+    "paper": "#f6f2ea",
+    "ink": "#232d3b",
+    "accent": "#3b4f6b",
+    "labelFont": "Noto Serif SC",
+    "textureRef": "dlc-theme-jp-campus/coastal-paper",
+    "iconPack": "jc-icon-set-24px"
+  },
+  "layers": [
+    {
+      "id": "layer-coast",
+      "name": "海岸线与坡道地形",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "layer-district",
+      "name": "通学区与滨海界",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.35,
+      "z": 2
+    },
+    {
+      "id": "layer-transit",
+      "name": "通学坡道与单线铁道",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.95,
+      "z": 3
+    },
+    {
+      "id": "layer-stops",
+      "name": "沿途地标与站台",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:jc_sakura_slope",
+      "name": "樱荫通学缓坡带",
+      "color": "#efe3e5",
+      "polygon": [
+        {
+          "x": 90,
+          "y": 90
+        },
+        {
+          "x": 520,
+          "y": 110
+        },
+        {
+          "x": 480,
+          "y": 380
+        },
+        {
+          "x": 100,
+          "y": 370
+        }
+      ],
+      "biome": "hillside_town",
+      "climateZone": "向阳微风缓坡街区",
+      "monsoonPattern": "傍晚自海面吹来的微凉上坡风",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "安静低矮住宅与老文具店",
+      "architectureNotes": "青灰瓦顶民宅夹着石阶小径，每隔五十米立一根木质电线杆。",
+      "tags": [
+        "归途对话",
+        "季节变化"
+      ]
+    },
+    {
+      "uid": "sz:region:jc_seaside_crossing",
+      "name": "汐见铁道与防波堤",
+      "color": "#d8e3ec",
+      "polygon": [
+        {
+          "x": 490,
+          "y": 240
+        },
+        {
+          "x": 920,
+          "y": 240
+        },
+        {
+          "x": 920,
+          "y": 560
+        },
+        {
+          "x": 450,
+          "y": 560
+        }
+      ],
+      "biome": "coastal_railway",
+      "climateZone": "咸风湿润临海平交带",
+      "monsoonPattern": "海浪拍岸伴清越道口铃声",
+      "oceanCurrent": "近海温和潮汐",
+      "urbanRuralMix": "单线电车铁道与防波石堤",
+      "architectureNotes": "一条黄黑条纹遮断杆隔开城镇与大海，站台仅设一把蓝木长椅与简易雨棚。",
+      "tags": [
+        "道别场景",
+        "时刻表机关"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:jc_convex_mirror",
+      "name": "坡道转角凸面镜",
+      "kind": "landmark",
+      "x": 210,
+      "y": 210,
+      "regionUid": "sz:region:jc_sakura_slope",
+      "description": "下坡前能提前三秒照见巷口来人的橘边大镜子，常是刻意放慢脚步或偶遇的起点。",
+      "architectureStyle": "街角道路镜",
+      "tags": [
+        "偶遇节点",
+        "视线交错"
+      ]
+    },
+    {
+      "uid": "sz:poi:jc_stationery_shop",
+      "name": "青木旧文具店",
+      "kind": "building",
+      "x": 390,
+      "y": 270,
+      "regionUid": "sz:region:jc_sakura_slope",
+      "description": "柜台玻璃下压着历年社团活动传单，还能买到停产多年的蓝黑钢笔墨水与旧式借书卡。",
+      "architectureStyle": "木门老商铺",
+      "tags": [
+        "物证来源",
+        "日常补给"
+      ]
+    },
+    {
+      "uid": "sz:poi:jc_rail_crossing",
+      "name": "三号临海铁道遮断杆",
+      "kind": "landmark",
+      "x": 610,
+      "y": 370,
+      "regionUid": "sz:region:jc_seaside_crossing",
+      "description": "铃声响起后需等待三十五秒方可通过，恰够说出或咽下一句憋了一整个下午的话。",
+      "architectureStyle": "单线平交道口",
+      "tags": [
+        "节奏卡点",
+        "克制告白"
+      ]
+    },
+    {
+      "uid": "sz:poi:jc_unmanned_platform",
+      "name": "汐见海边无人站台",
+      "kind": "port",
+      "x": 820,
+      "y": 430,
+      "regionUid": "sz:region:jc_seaside_crossing",
+      "description": "放学后仅有寥寥几名学生候车的海边小站，错过十七点十二分便要多等半小时黄昏。",
+      "architectureStyle": "单侧雨棚旧站台",
+      "tags": [
+        "告别地标",
+        "时刻线索"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat-jc-slope-walk",
+      "layerId": "layer-transit",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 140,
+          "y": 150
+        },
+        {
+          "x": 210,
+          "y": 210
+        },
+        {
+          "x": 390,
+          "y": 270
+        },
+        {
+          "x": 610,
+          "y": 370
+        },
+        {
+          "x": 820,
+          "y": 430
+        }
+      ],
+      "label": "放学步行通学路",
+      "color": "#c98f96",
+      "props": {
+        "width": 2.5
+      }
+    },
+    {
+      "id": "feat-jc-coastal-rail",
+      "layerId": "layer-transit",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 520,
+          "y": 540
+        },
+        {
+          "x": 610,
+          "y": 370
+        },
+        {
+          "x": 820,
+          "y": 430
+        },
+        {
+          "x": 940,
+          "y": 360
+        }
+      ],
+      "label": "滨海单线电车道",
+      "color": "#3b4f6b",
+      "props": {
+        "width": 3,
+        "dashed": true
+      }
+    }
+  ]
+}

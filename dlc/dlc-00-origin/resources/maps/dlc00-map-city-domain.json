@@ -1,0 +1,374 @@
+{
+  "skeletonId": "dlc00-map-city-domain",
+  "dlcId": "dlc-00-origin",
+  "title": "两江三岸城邦疆域图",
+  "archetype": "城邦疆域",
+  "description": "跨题材中宏观地理骨架，适合势力割据、商道博弈、远行历险与宏观世界观推演，内建完整深度地理参数。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "治所都城（政治中枢）",
+    "关隘津渡（税收与军事咽喉）",
+    "矿镇/集市（经济命脉）",
+    "边陲废墟（禁忌与秘密）"
+  ],
+  "namingRules": [
+    "城邦以山川物产命名（如“白鹭州”“铁矿关”）",
+    "水系统一后缀“江/川/渡”"
+  ],
+  "layerConventions": [
+    "地形山脉水系层（z=1）",
+    "势力疆界填色层（z=2）",
+    "官道与水运商路层（z=3）",
+    "城邑与关隘POI层（z=4）"
+  ],
+  "exportRules": [
+    "支持疆界多边形独立重绘并同步更新邻接关系",
+    "SVG 导出自动附带图例框与风玫瑰指北针"
+  ],
+  "enabledDeepGeoGroups": [
+    "气候与季风",
+    "物产与商道",
+    "势力控制与民心"
+  ],
+  "style": {
+    "palette": "parchment",
+    "seaColor": "#cad9de",
+    "landColor": "#efe7d6",
+    "gridVisible": true,
+    "paper": "#f5f0e5",
+    "ink": "#241e19",
+    "accent": "#2c6b5b",
+    "labelFont": "Noto Serif SC",
+    "iconPack": "dlc00-domain"
+  },
+  "layers": [
+    {
+      "id": "terrain",
+      "name": "山脉与两江水系",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "factions",
+      "name": "三岸势力疆域",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.78,
+      "z": 2
+    },
+    {
+      "id": "trade",
+      "name": "官道与水运商路",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.95,
+      "z": 3
+    },
+    {
+      "id": "settlements",
+      "name": "城邑关隘地标",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dlc00_dom_north",
+      "name": "北原石城邦",
+      "color": "#e3d5bc",
+      "polygon": [
+        {
+          "x": 60,
+          "y": 55
+        },
+        {
+          "x": 610,
+          "y": 55
+        },
+        {
+          "x": 540,
+          "y": 290
+        },
+        {
+          "x": 80,
+          "y": 260
+        }
+      ],
+      "biome": "highland_steppe",
+      "climateZone": "温带半干旱高地",
+      "monsoonPattern": "冬季西北干风强劲",
+      "oceanCurrent": "上游急流",
+      "urbanRuralMix": "堡垒城邑与牧矿村落",
+      "architectureNotes": "厚石砌城墙配烽燧哨塔，控扼铁矿脉",
+      "capitalName": "苍岩城",
+      "tags": [
+        "重兵",
+        "矿产",
+        "高地"
+      ],
+      "deep": {
+        "koppen": "BSk",
+        "monsoon": "西北朔风",
+        "currents": "上游冰融水",
+        "biomes": [
+          "石原",
+          "矿谷"
+        ],
+        "settlement": [
+          "苍岩城",
+          "铁峡关"
+        ],
+        "products": [
+          "精铁",
+          "良马",
+          "毛毡"
+        ],
+        "economy": 64,
+        "military": 85,
+        "population": 210000,
+        "unrest": 22
+      }
+    },
+    {
+      "uid": "sz:region:dlc00_dom_south",
+      "name": "南泽商盟州",
+      "color": "#d3e1d6",
+      "polygon": [
+        {
+          "x": 90,
+          "y": 315
+        },
+        {
+          "x": 560,
+          "y": 330
+        },
+        {
+          "x": 530,
+          "y": 585
+        },
+        {
+          "x": 90,
+          "y": 575
+        }
+      ],
+      "biome": "river_delta",
+      "climateZone": "温润水乡季风区",
+      "monsoonPattern": "春夏多雨，舟楫畅通",
+      "oceanCurrent": "感潮宽江段",
+      "urbanRuralMix": "密集市镇与运河仓储",
+      "architectureNotes": "白墙黛瓦枕水而建，商会行馆林立",
+      "capitalName": "白鹭港",
+      "tags": [
+        "富庶",
+        "水运",
+        "商会"
+      ],
+      "deep": {
+        "koppen": "Cfa",
+        "monsoon": "东南暖湿季风",
+        "currents": "平缓河网",
+        "biomes": [
+          "三角洲湿地",
+          "稻田"
+        ],
+        "settlement": [
+          "白鹭港",
+          "青芦市"
+        ],
+        "products": [
+          "丝绸",
+          "稻米",
+          "盐引",
+          "票号"
+        ],
+        "economy": 92,
+        "military": 48,
+        "population": 430000,
+        "unrest": 18
+      }
+    },
+    {
+      "uid": "sz:region:dlc00_dom_east",
+      "name": "东岭缓冲谷",
+      "color": "#dfc9c3",
+      "polygon": [
+        {
+          "x": 600,
+          "y": 80
+        },
+        {
+          "x": 940,
+          "y": 80
+        },
+        {
+          "x": 940,
+          "y": 565
+        },
+        {
+          "x": 575,
+          "y": 565
+        }
+      ],
+      "biome": "montane_forest",
+      "climateZone": "山地湿冷林区",
+      "monsoonPattern": "谷地多浓雾，春秋易塌方",
+      "oceanCurrent": "山涧暗河",
+      "urbanRuralMix": "零散驿站与古老遗迹",
+      "architectureNotes": "木栅哨卡与旧石碑共存，各方势力皆不敢独吞",
+      "capitalName": "雾关驿",
+      "tags": [
+        "中立地带",
+        "禁忌遗迹",
+        "走私道"
+      ],
+      "deep": {
+        "koppen": "Cwb",
+        "monsoon": "山谷逆温雾",
+        "currents": "暗河支流",
+        "biomes": [
+          "针阔混交林",
+          "断崖峡谷"
+        ],
+        "settlement": [
+          "雾关驿",
+          "旧观星台"
+        ],
+        "products": [
+          "药材",
+          "杉木",
+          "古籍残卷"
+        ],
+        "economy": 38,
+        "military": 52,
+        "population": 42000,
+        "unrest": 44
+      }
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dlc00_dom_cangyan",
+      "name": "苍岩城（北原治所）",
+      "kind": "capital",
+      "x": 270,
+      "y": 155,
+      "regionUid": "sz:region:dlc00_dom_north",
+      "description": "依断崖而建的石城，掌握北原军政与铁矿采办权。",
+      "population": 95000,
+      "architectureStyle": "青灰巨石堡垒",
+      "tags": [
+        "权力中心",
+        "军防"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc00_dom_bailu",
+      "name": "白鹭港（商盟总埠）",
+      "kind": "port",
+      "x": 310,
+      "y": 455,
+      "regionUid": "sz:region:dlc00_dom_south",
+      "description": "两江交汇处的自由商埠，七大商号在此定立汇兑与货税。",
+      "population": 180000,
+      "architectureStyle": "水阁货栈与石桥群",
+      "tags": [
+        "贸易枢纽",
+        "信息中心"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc00_dom_wuguan",
+      "name": "雾关驿（三界咽喉）",
+      "kind": "town",
+      "x": 690,
+      "y": 300,
+      "regionUid": "sz:region:dlc00_dom_east",
+      "description": "南北陆路必经的峡口驿站，各路密使常在此匿名换马。",
+      "population": 11000,
+      "architectureStyle": "石基木楼驿馆",
+      "tags": [
+        "谈判中立点",
+        "关卡"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc00_dom_ruin",
+      "name": "东岭旧观星台",
+      "kind": "ruin",
+      "x": 845,
+      "y": 470,
+      "regionUid": "sz:region:dlc00_dom_east",
+      "description": "前朝废弃的石砌高台，地底据传留有旧水文志与断界碑。",
+      "architectureStyle": "风化圆拱石坛",
+      "tags": [
+        "探索点",
+        "旧史秘密"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "dlc00-dom-river",
+      "layerId": "trade",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 65,
+          "y": 295
+        },
+        {
+          "x": 310,
+          "y": 310
+        },
+        {
+          "x": 560,
+          "y": 325
+        },
+        {
+          "x": 690,
+          "y": 300
+        },
+        {
+          "x": 935,
+          "y": 260
+        }
+      ],
+      "label": "沧澜主江水路",
+      "color": "#2c6b5b",
+      "props": {
+        "transport": "boat",
+        "tollGate": "雾关驿"
+      }
+    },
+    {
+      "id": "dlc00-dom-road",
+      "layerId": "trade",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 270,
+          "y": 155
+        },
+        {
+          "x": 460,
+          "y": 270
+        },
+        {
+          "x": 310,
+          "y": 455
+        }
+      ],
+      "label": "南北官道",
+      "color": "#a5793a",
+      "props": {
+        "transport": "carriage",
+        "travelDays": 3
+      }
+    }
+  ]
+}

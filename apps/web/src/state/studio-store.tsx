@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { Toast } from '@douyinfe/semi-ui';
 import type {
   CandidatePool,
+  DlcBundle,
   MountablePack,
   SceneProfileId,
   UID,
@@ -11,6 +12,7 @@ import type {
 } from '@ip-hua/contracts';
 import {
   AssistantMarketEngine,
+  BUILTIN_DLC_BUNDLES,
   CapabilitySandbox,
   CommerceEngine,
   ContentAddressedStore,
@@ -19,13 +21,20 @@ import {
   SummaryEngine,
   TokenMeter,
   VersionDagEngine,
+  buildDlcAssistantArtifact,
   captureNodeEntitySnapshots,
   commitCandidatePick,
+  createBuiltinAssistants,
   createUid,
+  getDlcBundle,
   getUiProfile,
+  instantiateDlcMapSkeleton,
+  instantiateDlcPersonaEmbryo,
   plantWorldTree,
   runFourEnginePipeline,
+  runHiddenTropeOneSentenceStudio,
   type EngineSlotMounts,
+  type OneSentenceTropeOutput,
   type ProjectWorkspaceData,
 } from '@ip-hua/core';
 import {
@@ -126,9 +135,20 @@ export interface StudioContextValue {
     options?: { spawnNextSnapshotNode?: boolean },
   ) => void;
 
-  // Mountable skins & packs
+  // Mountable skins, packs & 4-Layer DLC system
   activeSkinId: string;
   mountPack: (packId: string) => void;
+  activeDlcId: string;
+  activeDlc: DlcBundle;
+  mountDlcBundle: (dlcId: string) => void;
+  applyDlcMapSkeleton: (skeletonId: string, dlcId?: string) => void;
+  spawnPersonaFromDlcEmbryo: (embryoId: string, customName?: string, dlcId?: string) => void;
+  createNodeFromOneSentenceTrope: (params: {
+    dlcId?: string;
+    oneSentence: string;
+    selections: { 定人?: string; 定场?: string; 定局?: string; 定钩?: string };
+    seed?: number;
+  }) => { output: OneSentenceTropeOutput; nodeUid: UID; poolUid: UID };
   updateAiGatewayConfig: (patch: Partial<AiGatewayConfig>) => void;
 
   // Golden path progress tracker (§15 10 steps — persisted in IndexedDB KV!)
@@ -147,7 +167,12 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const sandboxRef = useRef(new CapabilitySandbox({ tier: 'readonly', writableRoot: 'play://' }));
   const searchRef = useRef(new MultiFacetSearchAdapter());
   const summaryRef = useRef(new SummaryEngine());
-  const assistantRef = useRef(new AssistantMarketEngine());
+  const assistantRef = useRef(
+    new AssistantMarketEngine([
+      ...createBuiltinAssistants(),
+      ...BUILTIN_DLC_BUNDLES.map((b) => buildDlcAssistantArtifact(b)),
+    ]),
+  );
   const commerceRef = useRef(new CommerceEngine('local-author'));
   const mountRef = useRef(new MountSystem(BUILTIN_MOUNTABLE_PACKS));
   const forumRef = useRef(new CommunityForumAdapter());
@@ -164,6 +189,8 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [selectedUid, setSelectedUid] = useState<UID | null>(project.narrativeGraph.nodes[0]?.uid ?? null);
   const [leftRailCollapsed, setLeftRailCollapsed] = useState(false);
   const [activeSkinId, setActiveSkinId] = useState('pack-female-modern-orthodox-premium');
+  const [activeDlcId, setActiveDlcId] = useState('dlc-00-origin');
+  const [useDlcPaletteOverride, setUseDlcPaletteOverride] = useState(false);
   const [activeProfileId, setActiveProfileIdState] = useState<SceneProfileId>('all');
   const [uiDensity, setUiDensityState] = useState<UiDensity>('standard');
   const [uiAnimTier, setUiAnimTierState] = useState<UiAnimTier>('lite');
@@ -183,6 +210,10 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [savedProjects, setSavedProjects] = useState<Array<{ uid: string; title: string; updatedAt: string }>>([]);
 
   const activeProfile = useMemo(() => getUiProfile(activeProfileId), [activeProfileId]);
+  const activeDlc = useMemo(
+    () => getDlcBundle(activeDlcId) ?? BUILTIN_DLC_BUNDLES[0]!,
+    [activeDlcId],
+  );
   const bumpRev = useCallback(() => setRev((r) => r + 1), []);
 
   const setActiveProfileId = useCallback((id: SceneProfileId) => {
@@ -290,22 +321,30 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Apply mounted skin tokens + density + animation tier onto document root
+  // Apply mounted skin tokens (or active 4-Layer DLC color lock) onto document root
   useEffect(() => {
-    const tokens = THEME_TOKEN_MAP[activeSkinId] ?? THEME_TOKEN_MAP['pack-female-modern-orthodox-premium'];
-    const vars = tokensToCssVars(tokens);
+    const baseTokens =
+      useDlcPaletteOverride && activeDlc.manifest.paletteLock.workbenchMode === 'dark'
+        ? THEME_TOKEN_MAP['pack-dark-ink-theater']
+        : (THEME_TOKEN_MAP[activeSkinId] ?? THEME_TOKEN_MAP['pack-female-modern-orthodox-premium']);
+    const vars = {
+      ...tokensToCssVars(baseTokens),
+      ...(useDlcPaletteOverride ? activeDlc.manifest.paletteLock.cssVars : {}),
+    };
+    const mode = useDlcPaletteOverride ? activeDlc.manifest.paletteLock.workbenchMode : baseTokens.mode;
     const root = document.documentElement;
     for (const [k, v] of Object.entries(vars)) {
       root.style.setProperty(k, v);
     }
-    document.body.setAttribute('data-ip-mode', tokens.mode);
-    document.body.setAttribute('data-ip-skin', tokens.id);
-    if (tokens.mode === 'dark') {
+    document.body.setAttribute('data-ip-mode', mode);
+    document.body.setAttribute('data-ip-skin', useDlcPaletteOverride ? activeDlc.manifest.dlcId : baseTokens.id);
+    document.body.setAttribute('data-ip-dlc', activeDlc.manifest.dlcId);
+    if (mode === 'dark') {
       document.body.setAttribute('theme-mode', 'dark');
     } else {
       document.body.removeAttribute('theme-mode');
     }
-  }, [activeSkinId]);
+  }, [activeSkinId, activeDlc, useDlcPaletteOverride]);
 
   useEffect(() => {
     document.body.setAttribute('data-ip-density', uiDensity);
@@ -317,13 +356,14 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     let cancelled = false;
     (async () => {
       try {
-        const [lastUid, savedProf, savedDen, savedAnim, savedGolden, savedSkin, metas] = await Promise.all([
+        const [lastUid, savedProf, savedDen, savedAnim, savedGolden, savedSkin, savedDlc, metas] = await Promise.all([
           idbRef.current.getKv<string>('active-work-uid'),
           idbRef.current.getKv<SceneProfileId>('ui-profile-id'),
           idbRef.current.getKv<UiDensity>('ui-density'),
           idbRef.current.getKv<UiAnimTier>('ui-anim-tier'),
           idbRef.current.getKv<string[]>('golden-steps-done'),
           idbRef.current.getKv<string>('active-skin-id'),
+          idbRef.current.getKv<string>('active-dlc-id'),
           idbRef.current.listProjectMetas(),
         ]);
         if (cancelled) return;
@@ -332,6 +372,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (savedAnim) setUiAnimTierState(savedAnim);
         if (Array.isArray(savedGolden) && savedGolden.length > 0) setGoldenStepsDone(new Set(savedGolden));
         if (savedSkin && THEME_TOKEN_MAP[savedSkin]) setActiveSkinId(savedSkin);
+        if (savedDlc && getDlcBundle(savedDlc)) setActiveDlcId(savedDlc);
         setSavedProjects(metas);
 
         if (lastUid) {
@@ -747,6 +788,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (packId: string) => {
       const pack: MountablePack = mountRef.current.mountPack(packId);
       if (pack.packKind === 'skin' && THEME_TOKEN_MAP[pack.id]) {
+        setUseDlcPaletteOverride(false);
         setActiveSkinId(pack.id);
         void idbRef.current.setKv('active-skin-id', pack.id);
       }
@@ -758,6 +800,154 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       Toast.success(`已热挂载「${pack.name}」（零代码改动即刻生效）`);
     },
     [markGoldenStep, bumpRev],
+  );
+
+  /** 一键挂载整套 4-Layer DLC（色彩锁皮肤 + 风格助手入槽 + 隐藏套路卡激活 + 地图/人物资源就绪） */
+  const mountDlcBundle = useCallback(
+    (dlcId: string) => {
+      const bundle = getDlcBundle(dlcId);
+      if (!bundle) {
+        Toast.error(`未找到 DLC：${dlcId}`);
+        return;
+      }
+      setActiveDlcId(dlcId);
+      setUseDlcPaletteOverride(true);
+      void idbRef.current.setKv('active-dlc-id', dlcId);
+
+      // 将该 DLC 专属风格助手挂入对应四引擎槽位
+      const assistantUid = createUid('assistant', `dlc:${bundle.assistant.assistantId}`);
+      setEngineSlotUids((prev) => {
+        const next = { ...prev };
+        for (const slot of bundle.assistant.engineSlots) {
+          next[slot] = assistantUid;
+        }
+        return next;
+      });
+      markGoldenStep('style');
+      bumpRev();
+      Toast.success(
+        `已挂载四层 DLC「${bundle.manifest.name}」：色彩锁已换肤、风格助手「${bundle.assistant.name}」已入槽、地图骨架(${bundle.mapSkeletons.length})与人物胚子(${bundle.personaEmbryos.length})就绪！`,
+      );
+    },
+    [markGoldenStep, bumpRev],
+  );
+
+  /** 从指定或当前 DLC 套用可编辑地图骨架（保留手绘层） */
+  const applyDlcMapSkeleton = useCallback(
+    (skeletonId: string, dlcId?: string) => {
+      const bundle = (dlcId ? getDlcBundle(dlcId) : activeDlc) ?? BUILTIN_DLC_BUNDLES[0]!;
+      const skel = bundle.mapSkeletons.find((s) => s.skeletonId === skeletonId) ?? bundle.mapSkeletons[0];
+      if (!skel) return;
+      const freshDoc = instantiateDlcMapSkeleton(skel, project.work.uid);
+      updateProject((prev) => {
+        prev.mapDoc = freshDoc;
+        return prev;
+      }, `套用 DLC「${bundle.manifest.name}」地图骨架：${skel.title}`);
+      markGoldenStep('map');
+      Toast.success(`已载入地图骨架「${skel.title}」（支持自由手绘、拖拽 POI 与节点双向绑定）`);
+    },
+    [activeDlc, project.work.uid, updateProject, markGoldenStep],
+  );
+
+  /** 从指定或当前 DLC 孵化完整 26 项 + 14 维人物胚子 */
+  const spawnPersonaFromDlcEmbryo = useCallback(
+    (embryoId: string, customName?: string, dlcId?: string) => {
+      const bundle = (dlcId ? getDlcBundle(dlcId) : activeDlc) ?? BUILTIN_DLC_BUNDLES[0]!;
+      const embryo = bundle.personaEmbryos.find((e) => e.embryoId === embryoId) ?? bundle.personaEmbryos[0];
+      if (!embryo) return;
+      const card = instantiateDlcPersonaEmbryo(embryo, project.work.uid, customName);
+      updateProject((prev) => {
+        prev.personas.push(card);
+        return prev;
+      }, `从 DLC「${bundle.manifest.name}」孵化人物胚子：${card.deep.identity.name}`);
+      setSelectedUid(card.uid);
+      markGoldenStep('persona');
+      Toast.success(`已孵化完整 26 字段 / 14 维角色「${card.deep.identity.name}」`);
+    },
+    [activeDlc, project.work.uid, updateProject, markGoldenStep],
+  );
+
+  /** 一句话快速成稿（内置隐藏套路卡四模块驱动，0 Token 离线可跑，绝不暴露配方原文） */
+  const createNodeFromOneSentenceTrope = useCallback(
+    (params: {
+      dlcId?: string;
+      oneSentence: string;
+      selections: { 定人?: string; 定场?: string; 定局?: string; 定钩?: string };
+      seed?: number;
+    }) => {
+      const bundle = (params.dlcId ? getDlcBundle(params.dlcId) : activeDlc) ?? BUILTIN_DLC_BUNDLES[0]!;
+      const output = runHiddenTropeOneSentenceStudio({
+        bundle,
+        oneSentence: params.oneSentence,
+        selections: params.selections,
+        seed: params.seed ?? Math.floor(Date.now() % 900000) + 1000,
+        offlineOnly: offlineTestLock || aiGatewayRef.current.getConfig().mode === 'procedural-offline',
+      });
+      const nodeUid = createUid('node');
+      const poolUid = createUid('pool');
+      const now = new Date().toISOString();
+      const firstCand = output.candidates[0]!;
+      const pool: CandidatePool = {
+        uid: poolUid,
+        work: project.work.uid,
+        nodeUid,
+        n: output.candidates.length,
+        candidates: output.candidates,
+        createdAt: now,
+      };
+
+      updateProject((prev) => {
+        const lastNode = prev.narrativeGraph.nodes[prev.narrativeGraph.nodes.length - 1];
+        const newNode = {
+          uid: nodeUid,
+          work: prev.work.uid,
+          title: output.nodeTitle,
+          kind: 'real' as const,
+          format: 'prose' as const,
+          canonLevel: 'canonical' as const,
+          summary: `${bundle.manifest.name} · 一句话成稿（${output.selectedModulesSummary.定人} / ${output.selectedModulesSummary.定局}）`,
+          body: firstCand.text,
+          locationUid: prev.mapDoc.pois[0]?.uid,
+          participantUids: prev.personas.slice(0, 2).map((p) => p.uid),
+          loreUids: prev.loreEntries.slice(0, 2).map((l) => l.uid),
+          storyTimeLabel: `第 ${prev.narrativeGraph.nodes.length + 1} 幕`,
+          storyTimestamp: prev.narrativeGraph.nodes.length + 1,
+          discourseOrder: prev.narrativeGraph.nodes.length,
+          activePoolUid: poolUid,
+          position: {
+            x: lastNode ? lastNode.position.x + 280 : 120,
+            y: lastNode ? lastNode.position.y + 40 : 140,
+          },
+          tags: [bundle.manifest.name, output.selectedModulesSummary.定人, output.selectedModulesSummary.定钩],
+        };
+        prev.narrativeGraph.nodes.push(newNode);
+        if (lastNode) {
+          prev.narrativeGraph.edges.push({
+            uid: createUid('edge'),
+            from: lastNode.uid,
+            to: nodeUid,
+            label: output.selectedModulesSummary.定钩,
+            weight: 1.2,
+            canonLevel: 'canonical',
+          });
+        }
+        prev.candidatePools = [pool, ...prev.candidatePools];
+        return prev;
+      }, `一句话快速成稿：${output.nodeTitle}（${bundle.manifest.name}）`);
+
+      setSelectedUid(nodeUid);
+      markGoldenStep('narrative');
+      meterRef.current.recordCreation({
+        work: project.work.uid,
+        action: 'generate_candidates',
+        targetUid: poolUid,
+        summary: `DLC「${bundle.manifest.name}」一句话四模块生成 3 支候选`,
+        wordDelta: firstCand.text.length,
+        actorKind: 'system',
+      });
+      return { output, nodeUid, poolUid };
+    },
+    [activeDlc, offlineTestLock, project.work.uid, updateProject, markGoldenStep],
   );
 
   const updateAiGatewayConfig = useCallback(
@@ -818,6 +1008,12 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       pickCandidateInPool,
       activeSkinId,
       mountPack,
+      activeDlcId,
+      activeDlc,
+      mountDlcBundle,
+      applyDlcMapSkeleton,
+      spawnPersonaFromDlcEmbryo,
+      createNodeFromOneSentenceTrope,
       updateAiGatewayConfig,
       goldenStepsDone,
       markGoldenStep,
@@ -855,6 +1051,12 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       pickCandidateInPool,
       activeSkinId,
       mountPack,
+      activeDlcId,
+      activeDlc,
+      mountDlcBundle,
+      applyDlcMapSkeleton,
+      spawnPersonaFromDlcEmbryo,
+      createNodeFromOneSentenceTrope,
       updateAiGatewayConfig,
       goldenStepsDone,
       markGoldenStep,

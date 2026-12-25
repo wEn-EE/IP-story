@@ -1,27 +1,68 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Button, Input, Select, TabPane, Tabs, Tag, TextArea, Toast } from '@douyinfe/semi-ui';
+import { Button, Input, Modal, Select, TabPane, Tabs, Tag, TextArea, Toast } from '@douyinfe/semi-ui';
 import {
   CheckCircle2,
   Coins,
+  Eye,
   MessageSquare,
   Package,
+  Play,
   Plus,
   RotateCcw,
   Send,
   ShieldCheck,
   ShoppingBag,
+  Sparkles,
   ThumbsUp,
   TrendingUp,
   Upload,
 } from 'lucide-react';
-import type { FiveDimMatrix, ForumPost, MembershipTier, MountablePack, UID } from '@ip-hua/contracts';
-import { MountSystem, PLACEHOLDER_PRICING, ReverseFiatRedemptionForbiddenError } from '@ip-hua/core';
+import type {
+  DlcAcceptanceGateReport,
+  DlcBundle,
+  FiveDimMatrix,
+  ForumPost,
+  MembershipTier,
+  MountablePack,
+  UID,
+} from '@ip-hua/contracts';
+import {
+  BUILTIN_DLC_BUNDLES,
+  DLC_MATRIX_REGISTRY,
+  MountSystem,
+  PLACEHOLDER_PRICING,
+  ReverseFiatRedemptionForbiddenError,
+  getDlcBundle,
+  validateAllBuiltinDlcs,
+  validateDlcBundle,
+} from '@ip-hua/core';
 import { PaperCard, UidChip } from '@ip-hua/ui';
 import { useStudio } from '../state/studio-store.js';
 
 export const EcosystemHubView: React.FC = () => {
-  const { project, commerce, forum, mountSystem, activeSkinId, mountPack, jumpToUid, bumpRev } = useStudio();
+  const {
+    project,
+    commerce,
+    forum,
+    mountSystem,
+    activeSkinId,
+    mountPack,
+    activeDlcId,
+    mountDlcBundle,
+    applyDlcMapSkeleton,
+    spawnPersonaFromDlcEmbryo,
+    setActiveTab,
+    jumpToUid,
+    bumpRev,
+  } = useStudio();
   const artFileInputRef = useRef<HTMLInputElement>(null);
+
+  // 4-Layer DLC Matrix states
+  const [dlcBatchFilter, setDlcBatchFilter] = useState<string>('all');
+  const [dlcAudienceFilter, setDlcAudienceFilter] = useState<string>('all');
+  const [dlcStatusFilter, setDlcStatusFilter] = useState<string>('all');
+  const [evalReports, setEvalReports] = useState<Record<string, DlcAcceptanceGateReport>>({});
+  const [inspectArtDlc, setInspectArtDlc] = useState<DlcBundle | null>(null);
 
   // Workshop / 5D DLC states
   const [matrixAudience, setMatrixAudience] = useState<string>('all');
@@ -63,6 +104,43 @@ export const EcosystemHubView: React.FC = () => {
     matrixAudience === 'all' ? undefined : { audience: matrixAudience as 'male' | 'female' | 'general' },
   );
   const dims = MountSystem.getMatrixDimensions();
+
+  const filteredDlcMatrixEntries = useMemo(() => {
+    return DLC_MATRIX_REGISTRY.entries.filter((entry) => {
+      if (dlcBatchFilter !== 'all' && entry.batch !== dlcBatchFilter) return false;
+      if (dlcAudienceFilter !== 'all' && entry.axes.audience !== dlcAudienceFilter) return false;
+      if (dlcStatusFilter !== 'all' && entry.status !== dlcStatusFilter) return false;
+      return true;
+    });
+  }, [dlcBatchFilter, dlcAudienceFilter, dlcStatusFilter]);
+
+  const handleRunSingleDlcGate = (bundle: DlcBundle) => {
+    const origin = getDlcBundle('dlc-00-origin');
+    const originPassed = origin ? validateDlcBundle(origin, { originDlcPassed: true }).canPublishToWorkshop : false;
+    const report = validateDlcBundle(bundle, {
+      originDlcPassed: bundle.manifest.dlcId === 'dlc-00-origin' ? true : originPassed,
+    });
+    setEvalReports((prev) => ({ ...prev, [bundle.manifest.dlcId]: report }));
+    if (report.canPublishToWorkshop) {
+      Toast.success(
+        `${bundle.manifest.name} 门禁 PASS：${report.assistantEval.passedCases}/${report.assistantEval.totalCases} (${Math.round(report.assistantEval.passRate * 100)}%) · 禁词 0 · 越权 0 · 版权 IP 0`,
+      );
+    } else {
+      Toast.error(`门禁未通过：${report.blockers.join('；')}`);
+    }
+  };
+
+  const handleRunAllDlcGates = () => {
+    const { reports, allPassed } = validateAllBuiltinDlcs();
+    const map: Record<string, DlcAcceptanceGateReport> = {};
+    for (const r of reports) map[r.dlcId] = r;
+    setEvalReports(map);
+    if (allPassed) {
+      Toast.success(`全部 ${reports.length} 套四层 DLC（140 条 Golden Cases）均通过 9 条红线验收门禁！`);
+    } else {
+      Toast.warning('存在未通过门禁的 DLC，请检查明细');
+    }
+  };
 
   const selectedPackForArt = allPacks.find((p) => p.id === customSlotPackId) ?? allPacks[0];
 
@@ -290,13 +368,216 @@ export const EcosystemHubView: React.FC = () => {
       </div>
 
       <Tabs type="card">
-        {/* TAB 1: Mod/DLC Mounting System & P7 Art Slot Gate */}
-        <TabPane tab={<span><Package size={14} style={{ verticalAlign: -2, marginRight: 5 }} />创意工坊 & 五维 DLC 挂载 (P7)</span>} itemKey="workshop">
+        {/* TAB 1: 4-Layer DLC Matrix + Mod/DLC Mounting System & P7 Art Slot Gate */}
+        <TabPane tab={<span><Package size={14} style={{ verticalAlign: -2, marginRight: 5 }} />四层 DLC 矩阵 & 创意工坊 (P0–P4)</span>} itemKey="workshop">
           <div style={{ display: 'grid', gap: 14, marginTop: 12 }}>
+            {/* 4-Layer Complete DLC Control Center */}
+            <PaperCard tilt={false} accent="cinnabar" padding={16}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                <div>
+                  <div className="ip-serif" style={{ fontWeight: 700, fontSize: 16, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Sparkles size={16} style={{ color: 'var(--ip-accent-cinnabar)' }} />
+                    四层完整 DLC 矩阵与上架红线门禁（美术层 + 地图/人物资源包 + ≥20例风格助手 + 内置隐藏套路卡）
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--ip-text-secondary)', marginTop: 3 }}>
+                    已齐备四层 <b>{BUILTIN_DLC_BUNDLES.length}</b> 套（P0 原皮先行 + P1 都会心动/都市棋局/朱墙深锁 + P4 哥特重工/日式校园/中式梦核），规划中 <b>{DLC_MATRIX_REGISTRY.entries.length - BUILTIN_DLC_BUNDLES.length}</b> 套；未生图光栅资产诚实标注「待生产槽位」。
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <Select
+                    size="small"
+                    style={{ width: 96 }}
+                    value={dlcBatchFilter}
+                    onChange={(v) => setDlcBatchFilter(String(v))}
+                    optionList={[
+                      { label: '全部批次', value: 'all' },
+                      { label: 'P0 原皮', value: 'P0' },
+                      { label: 'P1 首批', value: 'P1' },
+                      { label: 'P2 补全', value: 'P2' },
+                      { label: 'P3 艺术/变格', value: 'P3' },
+                      { label: 'P4 特殊主题', value: 'P4' },
+                    ]}
+                  />
+                  <Select
+                    size="small"
+                    style={{ width: 96 }}
+                    value={dlcAudienceFilter}
+                    onChange={(v) => setDlcAudienceFilter(String(v))}
+                    optionList={[
+                      { label: '全部频向', value: 'all' },
+                      { label: '通用向', value: 'general' },
+                      { label: '女频向', value: 'female' },
+                      { label: '男频向', value: 'male' },
+                    ]}
+                  />
+                  <Select
+                    size="small"
+                    style={{ width: 104 }}
+                    value={dlcStatusFilter}
+                    onChange={(v) => setDlcStatusFilter(String(v))}
+                    optionList={[
+                      { label: '全部状态', value: 'all' },
+                      { label: '已齐备四层', value: 'ready' },
+                      { label: '规划中', value: 'planned' },
+                    ]}
+                  />
+                  <Button size="small" type="primary" theme="solid" icon={<Play size={13} />} onClick={handleRunAllDlcGates}>
+                    全量跑 140 例门禁
+                  </Button>
+                </div>
+              </div>
+            </PaperCard>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(330px, 1fr))', gap: 14 }}>
+              {filteredDlcMatrixEntries.map((entry) => {
+                const bundle = getDlcBundle(entry.dlcId);
+                const isMounted = activeDlcId === entry.dlcId;
+                const gate = evalReports[entry.dlcId];
+
+                if (!bundle) {
+                  return (
+                    <PaperCard key={entry.dlcId} tilt={false} padding={14} style={{ opacity: 0.85 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                        <Tag size="small" color="grey">{entry.batch} · 规划中</Tag>
+                        <Tag size="small" color="white">
+                          {entry.axes.audience} / {entry.axes.tier} / {entry.axes.era} / {entry.axes.mysteryMode}
+                        </Tag>
+                      </div>
+                      <div className="ip-serif" style={{ fontWeight: 700, fontSize: 15 }}>{entry.name}</div>
+                      <div style={{ fontSize: 12, color: 'var(--ip-text-secondary)', marginTop: 6 }}>{entry.summary}</div>
+                      <div style={{ fontSize: 11, color: 'var(--ip-text-muted)', marginTop: 8 }}>
+                        状态：规划矩阵登记（不伪造已上架）
+                      </div>
+                    </PaperCard>
+                  );
+                }
+
+                const pal = bundle.artPack.paletteLock;
+                return (
+                  <PaperCard key={entry.dlcId} tilt accent={isMounted ? 'cinnabar' : bundle.manifest.batch === 'P0' ? 'brass' : 'none'} padding={16}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
+                      <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+                        <Tag size="small" color={bundle.manifest.batch === 'P0' ? 'green' : bundle.manifest.batch === 'P4' ? 'purple' : 'amber'}>
+                          {bundle.manifest.batch} · {bundle.manifest.pricing.isFreeHook ? '免费原皮' : `${bundle.manifest.pricing.bundlePoints}点整包`}
+                        </Tag>
+                        {bundle.manifest.axes.specialTheme && (
+                          <Tag size="small" color="violet">{bundle.manifest.axes.specialTheme}</Tag>
+                        )}
+                      </div>
+                      <Tag size="small" color={gate ? (gate.canPublishToWorkshop ? 'green' : 'red') : 'blue'}>
+                        {gate
+                          ? `门禁 ${gate.canPublishToWorkshop ? 'PASS' : 'FAIL'} (${Math.round(gate.assistantEval.passRate * 100)}%)`
+                          : '四层齐备 · 离线可用'}
+                      </Tag>
+                    </div>
+
+                    <div className="ip-serif" style={{ fontWeight: 700, fontSize: 16 }}>{bundle.manifest.name}</div>
+                    <div style={{ fontSize: 12, color: 'var(--ip-text-secondary)', margin: '4px 0 10px' }}>
+                      {bundle.manifest.subtitle}
+                    </div>
+
+                    {/* Live HEX Palette Lock Swatches */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10, fontSize: 11, color: 'var(--ip-text-muted)' }}>
+                      <span>色彩锁：</span>
+                      {[pal.paperBase, pal.inkLine, pal.primary, pal.secondary, pal.accent].map((hex) => (
+                        <span
+                          key={hex}
+                          title={hex}
+                          style={{
+                            width: 16,
+                            height: 16,
+                            borderRadius: 4,
+                            background: hex,
+                            border: '1px solid rgba(128,128,128,0.45)',
+                            display: 'inline-block',
+                          }}
+                        />
+                      ))}
+                      <span className="ip-mono" style={{ fontSize: 10 }}>±{pal.tolerancePct}%</span>
+                    </div>
+
+                    {/* 4-Layer Status Breakdown */}
+                    <div
+                      style={{
+                        display: 'grid',
+                        gap: 4,
+                        fontSize: 11,
+                        padding: '8px 10px',
+                        borderRadius: 8,
+                        background: 'var(--ip-bg-surface-raised)',
+                        border: '1px solid var(--ip-border-subtle)',
+                        marginBottom: 10,
+                      }}
+                    >
+                      <div>🎨 美术层：{bundle.manifest.mountedArtSlotCount} 已挂载 / <b>{bundle.manifest.pendingArtSlotCount} 待生产槽位</b>（全 ≤512 字提示词）</div>
+                      <div>🗺️ 资源包：{bundle.mapSkeletons.length} 套可手绘地图骨架 · {bundle.personaEmbryos.length} 个 26 项人物胚子</div>
+                      <div>✍️ 风格助手：<b>{bundle.assistant.name}</b>（{bundle.assistant.goldenCases.length} 条 Golden Cases · 槽位 {bundle.assistant.engineSlots.join('/')}）</div>
+                      <div>🔒 隐藏套路卡：仅露「定人/定场/定局/定钩」四模块（原文严密封闭）</div>
+                    </div>
+
+                    {gate && (
+                      <div
+                        className="ip-mono"
+                        style={{
+                          fontSize: 11,
+                          padding: '6px 8px',
+                          borderRadius: 6,
+                          background: gate.canPublishToWorkshop ? 'rgba(44,107,91,0.12)' : 'rgba(179,59,44,0.12)',
+                          marginBottom: 10,
+                        }}
+                      >
+                        评测：{gate.assistantEval.passedCases}/{gate.assistantEval.totalCases} PASS · 禁词 {gate.assistantEval.totalForbiddenHits} · 越权 {gate.assistantEval.totalBeliefLeaks} · IP 混入 {gate.copyrightHits.length} · 跨支一致 {gate.assistantEval.crossBranchConsistencyScore}
+                      </div>
+                    )}
+
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <Button
+                        size="small"
+                        type={isMounted ? 'tertiary' : 'primary'}
+                        theme="solid"
+                        onClick={() => mountDlcBundle(bundle.manifest.dlcId)}
+                      >
+                        {isMounted ? '✓ 当前已挂载整套' : '一键挂载整套 DLC'}
+                      </Button>
+                      <Button size="small" icon={<Play size={12} />} onClick={() => handleRunSingleDlcGate(bundle)}>
+                        跑 20 例门禁
+                      </Button>
+                      <Button size="small" icon={<Eye size={12} />} onClick={() => setInspectArtDlc(bundle)}>
+                        美术槽位
+                      </Button>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+                      <Button
+                        size="small"
+                        type="tertiary"
+                        onClick={() => {
+                          applyDlcMapSkeleton(bundle.mapSkeletons[0]!.skeletonId, bundle.manifest.dlcId);
+                          setActiveTab('map');
+                        }}
+                      >
+                        载入首张地图骨架
+                      </Button>
+                      <Button
+                        size="small"
+                        type="tertiary"
+                        onClick={() => {
+                          spawnPersonaFromDlcEmbryo(bundle.personaEmbryos[0]!.embryoId, undefined, bundle.manifest.dlcId);
+                          setActiveTab('persona');
+                        }}
+                      >
+                        孵化首个胚子
+                      </Button>
+                    </div>
+                  </PaperCard>
+                );
+              })}
+            </div>
+
+            {/* Legacy / Custom Skin & P7 Slot Hot-Swap */}
             <PaperCard tilt={false} accent="jade" padding={14}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: 14 }}>五维 DLC 矩阵与美术占位槽位停止门禁（P7）</div>
+                  <div style={{ fontWeight: 700, fontSize: 14 }}>工作台经典皮肤与自定义 Mod 槽位热替换（P7）</div>
                   <div style={{ fontSize: 12, color: 'var(--ip-text-secondary)' }}>
                     五维交叉：{dims.audience.length} 受众 × {dims.positioning.length} 定位 × {dims.culture.length} 文化 × {dims.era.length} 时代 × {dims.mode.length} 本格变格 = 162 槽位接口 + 特化标签（{dims.specializations.join(' / ')}）
                   </div>
@@ -824,6 +1105,56 @@ export const EcosystemHubView: React.FC = () => {
           </div>
         </TabPane>
       </Tabs>
+
+      {/* 4-Layer DLC Art Slots & <=512-char Prompts Inspector Modal */}
+      <Modal
+        title={inspectArtDlc ? `${inspectArtDlc.manifest.name} · 美术层槽位清单与可执行生图提示词（≤512 字符）` : '美术槽位'}
+        visible={Boolean(inspectArtDlc)}
+        onCancel={() => setInspectArtDlc(null)}
+        footer={null}
+        width={760}
+      >
+        {inspectArtDlc && (
+          <div style={{ display: 'grid', gap: 12, maxHeight: '72vh', overflowY: 'auto', paddingRight: 4 }}>
+            <div style={{ fontSize: 12, padding: 10, borderRadius: 8, background: 'var(--ip-bg-surface-raised)', border: '1px solid var(--ip-border-subtle)' }}>
+              <div><b>全局风格锚</b>：{inspectArtDlc.artPack.globalStyleAnchor}</div>
+              <div style={{ marginTop: 4 }}><b>色彩锁</b>：{inspectArtDlc.artPack.paletteLock.lockName}（容差 ±{inspectArtDlc.artPack.paletteLock.tolerancePct}%）· <b>同源盲测</b>：{inspectArtDlc.artPack.blindTestMethod}</div>
+              <div style={{ marginTop: 4 }}><b>动效白名单</b>：{inspectArtDlc.artPack.motionWhitelist.join(' / ')}</div>
+            </div>
+            {inspectArtDlc.artPack.slots.map((slot) => (
+              <div
+                key={slot.slotId}
+                style={{
+                  padding: 10,
+                  borderRadius: 8,
+                  border: '1px solid var(--ip-border-subtle)',
+                  background: 'var(--ip-bg-surface)',
+                  display: 'grid',
+                  gap: 4,
+                  fontSize: 12,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                  <span style={{ fontWeight: 700 }}>{slot.label} <span className="ip-mono" style={{ fontSize: 11, color: 'var(--ip-text-muted)' }}>({slot.slotId})</span></span>
+                  <div style={{ display: 'flex', gap: 5 }}>
+                    <Tag size="small" color={slot.productionStatus === 'mounted' ? 'green' : 'amber'}>
+                      {slot.productionStatus}
+                    </Tag>
+                    <Tag size="small" color="white">{slot.category} · {slot.aspectRatio}</Tag>
+                    <Tag size="small" color="blue">{slot.prompt.length} / 512 字</Tag>
+                  </div>
+                </div>
+                <div className="ip-mono" style={{ fontSize: 11, color: 'var(--ip-text-secondary)', lineHeight: 1.55 }}>
+                  {slot.prompt}
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--ip-text-muted)' }}>
+                  种子策略：{slot.seedStrategy} ｜ 盲测标准：{slot.blindTestNote}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };

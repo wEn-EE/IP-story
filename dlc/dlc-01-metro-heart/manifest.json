@@ -1,0 +1,83 @@
+{
+  "dlcId": "dlc-01-metro-heart",
+  "name": "DLC-01 都会心动",
+  "subtitle": "女频 × 精品 × 现代 × 本格｜克制拉扯、势均力敌、以细节物件写都市心动",
+  "version": "1.0.0",
+  "batch": "P1",
+  "axes": {
+    "audience": "female",
+    "tier": "premium",
+    "era": "modern",
+    "mysteryMode": "orthodox",
+    "crossAxisCompatible": false
+  },
+  "dependencies": [
+    "dlc-00-origin"
+  ],
+  "reviewStatus": "gate-passed",
+  "ageRating": "all-ages-default",
+  "r18OverseasReserved": true,
+  "originalityBase": "original-and-public-domain-only",
+  "paletteLock": {
+    "lockName": "DLC-01 都会心动 · 灰玫瑰雾蓝锁",
+    "tolerancePct": 10,
+    "paperBase": "#f7f1f0",
+    "inkLine": "#2a2224",
+    "primary": "#b87a82",
+    "secondary": "#6f8fa6",
+    "accent": "#5a7f8c",
+    "forbidden": [
+      "#ff00aa",
+      "#00ffff",
+      "#ffeb3b",
+      "#39ff14",
+      "#8b00ff"
+    ],
+    "workbenchMode": "light",
+    "cssVars": {
+      "--ip-bg-canvas": "#f7f1f0",
+      "--ip-bg-rail": "#eee4e4",
+      "--ip-bg-surface": "#fdf9f8",
+      "--ip-bg-surface-raised": "#fffdfd",
+      "--ip-text-primary": "#2a2224",
+      "--ip-text-secondary": "#615458",
+      "--ip-accent-brass": "#b87a82",
+      "--ip-accent-cinnabar": "#6f8fa6",
+      "--ip-accent-jade": "#5a7f8c",
+      "--ip-border-subtle": "#e3d5d6",
+      "--ip-border-strong": "#c9b5b8"
+    }
+  },
+  "layerStatus": {
+    "art": "slots-and-prompts-ready-raster-pending",
+    "resources": "ready",
+    "assistant": "ready",
+    "tropes": "ready"
+  },
+  "artSlotCount": 15,
+  "mountedArtSlotCount": 0,
+  "pendingArtSlotCount": 15,
+  "mapSkeletonIds": [
+    "dlc01-map-rain-commercial",
+    "dlc01-map-rooftop-apt",
+    "dlc01-map-cafe-commute"
+  ],
+  "personaEmbryoIds": [
+    "dlc01-embryo-heroine-cool",
+    "dlc01-embryo-hero-restrained",
+    "dlc01-embryo-foil-spark"
+  ],
+  "assistantId": "xindongbi",
+  "tropePackId": "dlc01-trope-metro-heart",
+  "pricing": {
+    "isFreeHook": false,
+    "assistantPoints": 30,
+    "artPackPoints": 50,
+    "bundlePoints": 68,
+    "creatorSharePct": 85,
+    "noDarkPatterns": true,
+    "notes": "P1 精品女频现代包：风格助手 30 点、美术包 50 点、四层整包 68 点，无诱导续费与盲盒机制。"
+  },
+  "aiDisclosureRequired": true,
+  "offlineCapable": true
+}

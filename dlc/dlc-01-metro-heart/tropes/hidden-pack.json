@@ -1,0 +1,242 @@
+{
+  "tropePackId": "dlc01-trope-metro-heart",
+  "dlcId": "dlc-01-metro-heart",
+  "exposurePolicy": "four-modules-only-sealed-internals",
+  "targetFirstFinishMinutes": 16,
+  "publicModules": [
+    {
+      "key": "定人",
+      "title": "定人 · 哪一对清醒大人开始交锋",
+      "subtitle": "确定关系起点与双方主动权分布",
+      "options": [
+        {
+          "optionId": "ren-blinddate",
+          "label": "体面相亲的试探双方",
+          "hint": "先礼后爱，每句客套底下都藏着记分"
+        },
+        {
+          "optionId": "ren-rivals",
+          "label": "职场同标的势均力敌对手",
+          "hint": "台上寸步不让，台下暗自留糖"
+        },
+        {
+          "optionId": "ren-neighbors",
+          "label": "一梯两户的克制对门邻居",
+          "hint": "隔着一道玄关线反复试探分寸"
+        },
+        {
+          "optionId": "ren-reunion",
+          "label": "久别重逢的旧项目拍档",
+          "hint": "旧物重现勾出当年未挑明的默契"
+        }
+      ]
+    },
+    {
+      "key": "定场",
+      "title": "定场 · 情绪最容易显影的都市切片",
+      "subtitle": "挑选具备物理距离张力的现代日常空间",
+      "options": [
+        {
+          "optionId": "chang-rain-store",
+          "label": "雨夜便利店与共伞步廊",
+          "hint": "暖灯、湿衣袖与共享一把伞的距离"
+        },
+        {
+          "optionId": "chang-rooftop",
+          "label": "高层公寓天台黄昏",
+          "hint": "晚风、冰饮与卸下防备的并肩"
+        },
+        {
+          "optionId": "chang-subway",
+          "label": "晚班地铁三站车厢",
+          "hint": "九分钟定时封闭空间与玻璃倒影"
+        },
+        {
+          "optionId": "chang-gallery",
+          "label": "闭馆前美术馆或咖啡馆",
+          "hint": "借画谈人、安静克制的潜台词场"
+        }
+      ]
+    },
+    {
+      "key": "定局",
+      "title": "定局 · 这一幕用什么推近半步",
+      "subtitle": "锚定具体事件与物件，绝不空洞撒糖",
+      "options": [
+        {
+          "optionId": "ju-bill-tug",
+          "label": "抢着买单后的下次邀约拉扯",
+          "hint": "以规矩掩饰不想彻底结束的念头"
+        },
+        {
+          "optionId": "ju-detail-care",
+          "label": "不声张的微小照拂被察觉",
+          "hint": "记清忌口、留温饮、挡风口"
+        },
+        {
+          "optionId": "ju-public-ally",
+          "label": "社交场或会议桌上的默契护航",
+          "hint": "不抢话锋却在背后稳稳托住对方"
+        },
+        {
+          "optionId": "ju-boundary-step",
+          "label": "主动迈前半步检验对方反应",
+          "hint": "打破礼貌平衡，试探是退还是留"
+        }
+      ]
+    },
+    {
+      "key": "定钩",
+      "title": "定钩 · 留给下一幕的心动余韵",
+      "subtitle": "自然引导出下一轮约见或回复选择",
+      "options": [
+        {
+          "optionId": "gou-message",
+          "label": "车窗外跳出一条藏着记忆的消息",
+          "hint": "证明对方一直把随口提过的小事放在心上"
+        },
+        {
+          "optionId": "gou-borrowed-item",
+          "label": "一件必须下次再见才能还的物件",
+          "hint": "大衣、钥匙、画册或雨伞成为重逢理由"
+        },
+        {
+          "optionId": "gou-unmasked-excuse",
+          "label": "随口说的「顺路」露出可爱破绽",
+          "hint": "拆不拆穿全看下一支怎么选"
+        },
+        {
+          "optionId": "gou-counter-invite",
+          "label": "把决定权反抛回去的一句反问",
+          "hint": "把主动权交回用户手中继续拉扯"
+        }
+      ]
+    }
+  ],
+  "internalRecipes": [
+    {
+      "recipeId": "dlc01-recipe-bill-pull",
+      "matchAxes": {
+        "dingRen": "ren-blinddate",
+        "dingChang": "chang-rain-store",
+        "dingJu": "ju-bill-tug",
+        "dingGou": "gou-message",
+        "keywords": [
+          "相亲",
+          "买单",
+          "账单",
+          "消息",
+          "出租车"
+        ]
+      },
+      "internalWeight": 1.5,
+      "openingBeatTemplate": "散场后的微雨还没歇，{{role_a}}在{{place}}里摩挲着刚收起的{{prop}}，先把「{{seed_sentence}}」里那股克制的失衡稳稳接住。",
+      "escalationBeatTemplate": "表面聊的都是体面分寸与「{{conflict}}」，字句干净得挑不出毛病，可一停顿就能听出谁都不想把今晚当成句号，节奏顺着「{{direction}}」悄然拉近半寸。",
+      "twistBeatTemplate": "原本按规矩结清就行的小事，偏偏被一个不经意记住的忌口或细节轻轻拨动——那份不动声色的周到，比直白夸赞更让人一时答不上礼貌客套。",
+      "hookBeatTemplate": "车灯滑向{{alt_place}}的路口，{{hook}}恰好在此刻落定，留给下一幕一个既体面又无法假装没看见的心动理由。",
+      "candidateDirections": [
+        "以规矩还击·留出下次主动权",
+        "装作未察觉·暗记细节回温",
+        "直球半句·试探对方真心"
+      ],
+      "originalityAssertion": "原创现代都市克制情感节拍配方，聚焦双强平等拉扯与日常物件显影，零借鉴任何受保护作品。"
+    },
+    {
+      "recipeId": "dlc01-recipe-rival-tender",
+      "matchAxes": {
+        "dingRen": "ren-rivals",
+        "dingChang": "chang-gallery",
+        "dingJu": "ju-public-ally",
+        "dingGou": "gou-counter-invite",
+        "keywords": [
+          "会议",
+          "方案",
+          "竞标",
+          "酒会",
+          "画",
+          "展览"
+        ]
+      },
+      "internalWeight": 1.45,
+      "openingBeatTemplate": "{{place}}里的灯光冷静克制，{{role_a}}捏着随身{{prop}}没有退让半步，正面迎上了「{{seed_sentence}}」抛出的考题。",
+      "escalationBeatTemplate": "专业交锋与礼貌分寸缠在一起，围绕「{{conflict}}」，两句话里藏着三层潜台词；顺着「{{direction}}」，彼此反而在针锋相对中确认了对方的势均力敌。",
+      "twistBeatTemplate": "人群暂散的间隙里，一枚不动声色推过来的小物件或一句留足体面的台阶，把刚硬的立场松开了一道柔软细缝。",
+      "hookBeatTemplate": "走出{{alt_place}}玻璃门时，{{hook}}顺着晚风递到耳边，下一场交手究竟算公事还是私约，只等一句回应。",
+      "candidateDirections": [
+        "公私分明·笑纳台阶",
+        "借题反将·逼出真心话",
+        "暂缓表态·约好下场再战"
+      ],
+      "originalityAssertion": "原创职场双强潜台词配方：用专业尊重替代套路救美，完全原创合规。"
+    },
+    {
+      "recipeId": "dlc01-recipe-neighbor-boundary",
+      "matchAxes": {
+        "dingRen": "ren-neighbors",
+        "dingChang": "chang-rooftop",
+        "dingJu": "ju-detail-care",
+        "dingGou": "gou-borrowed-item",
+        "keywords": [
+          "天台",
+          "门禁",
+          "钥匙",
+          "外套",
+          "邻居",
+          "风"
+        ]
+      },
+      "internalWeight": 1.4,
+      "openingBeatTemplate": "晚风掠过{{place}}的护栏，{{role_a}}低头看了一眼手边的{{prop}}，将「{{seed_sentence}}」化作一次安静却不容忽视的停步。",
+      "escalationBeatTemplate": "没有急于越界，围绕「{{conflict}}」，对方把体贴放到了触手可及却绝不强迫的半米线上，沿着「{{direction}}」悄悄卸下成年人白日里的紧绷。",
+      "twistBeatTemplate": "原本只打算礼貌道谢的瞬间，对方顺手留下的体温、习惯或一句轻描淡写的关心，让那条原本清晰的玄关界线微微松动了一寸。",
+      "hookBeatTemplate": "临回{{alt_place}}前，{{hook}}被稳稳托付在掌心里，既给了体面退路，也把下一次敲门的时间钉在了日程上。",
+      "candidateDirections": [
+        "坦然收下·约好归还时间",
+        "礼貌留白·先试探边界",
+        "顺水推舟·递出下一拍邀请"
+      ],
+      "originalityAssertion": "原创都市邻里慢热配方：围绕物理玄关与日常照拂构建张力，纯原创。"
+    },
+    {
+      "recipeId": "dlc01-recipe-commute-glimpse",
+      "matchAxes": {
+        "dingRen": "ren-reunion",
+        "dingChang": "chang-subway",
+        "dingJu": "ju-boundary-step",
+        "dingGou": "gou-unmasked-excuse",
+        "keywords": [
+          "地铁",
+          "顺路",
+          "耳机",
+          "咖啡",
+          "旧物",
+          "重逢"
+        ]
+      },
+      "internalWeight": 1.35,
+      "openingBeatTemplate": "{{place}}的喧嚣刚退成模糊背景，{{role_a}}指尖触到那件旧{{prop}}，顺势接住了「{{seed_sentence}}」里久违的默契。",
+      "escalationBeatTemplate": "限时几分钟的同路容不下客套铺陈，围绕「{{conflict}}」，两人借着倒影、物件与半拍沉默，把关系顺着「{{direction}}」往前推了实打实的一步。",
+      "twistBeatTemplate": "一句听似随口带过的「恰好顺路」，在细节对照下露出了藏不住的偏爱破绽，原本各守城池的平静瞬间漾开一层暖意。",
+      "hookBeatTemplate": "抵达{{alt_place}}分岔口时，{{hook}}让脚步不自觉慢了半拍，拆穿还是装傻，正好成为下一支最耐人寻味的抉择。",
+      "candidateDirections": [
+        "笑而不破·留待下回拆台",
+        "轻点破绽·看对方如何圆场",
+        "主动迈前半步·直接定约"
+      ],
+      "originalityAssertion": "原创通勤切片与旧物重逢配方，零抄袭零低俗，全年龄向精品情感底座。"
+    }
+  ],
+  "observability": {
+    "anonymousAggregationDefaultOn": false,
+    "trackedMetrics": [
+      "套路卡命中率",
+      "首次成品率",
+      "首个成品耗时",
+      "候选采纳率",
+      "改支率",
+      "分享率",
+      "导出成功率",
+      "次日/7日回访"
+    ]
+  }
+}

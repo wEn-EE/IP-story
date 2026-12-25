@@ -1,0 +1,290 @@
+{
+  "skeletonId": "dlc01-map-rain-commercial",
+  "dlcId": "dlc-01-metro-heart",
+  "title": "雨夜商业街区与梧桐慢行道",
+  "archetype": "雨夜商业街区",
+  "description": "专为都市偶遇、并肩避雨、送回出租车与便利店停留设计的慢行街区图，清楚标示屋檐连廊、打车口与24小时亮灯点。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "便利店暖灯（临时避雨与买热饮）",
+    "餐厅门口打车点（拉扯告别）",
+    "美术馆广场（约会/偶遇）",
+    "梧桐林荫步廊（并肩步行对话）"
+  ],
+  "namingRules": [
+    "街区以植物或温柔音节命名（如“晚风里”“白榆路”）",
+    "店铺以简约两至四字名区分调性"
+  ],
+  "layerConventions": [
+    "街块与雨檐覆盖层（z=1）",
+    "慢行与车行片区层（z=2）",
+    "步行共伞与打车路线层（z=3）",
+    "情绪触发地标POI层（z=4）"
+  ],
+  "exportRules": [
+    "支持导出带共伞步行路径的互动地图 JSON",
+    "支持灰玫瑰雾蓝纸面 SVG 导出"
+  ],
+  "enabledDeepGeoGroups": [
+    "夜间照明氛围",
+    "避雨连廊覆盖",
+    "高峰打车等待时长"
+  ],
+  "style": {
+    "palette": "modern-transit",
+    "seaColor": "#d4dfe6",
+    "landColor": "#f6efef",
+    "gridVisible": true,
+    "paper": "#f7f1f0",
+    "ink": "#2a2224",
+    "accent": "#b87a82",
+    "labelFont": "Noto Serif SC",
+    "iconPack": "dlc01-metro"
+  },
+  "layers": [
+    {
+      "id": "blocks",
+      "name": "商业街块与绿荫基底",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "zones",
+      "name": "夜生活与静谧分区",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.82,
+      "z": 2
+    },
+    {
+      "id": "walks",
+      "name": "步行共伞与车行道",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.95,
+      "z": 3
+    },
+    {
+      "id": "spots",
+      "name": "心动触发地点",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dlc01_comm_banyu",
+      "name": "白榆路慢行艺文区",
+      "color": "#eddce0",
+      "polygon": [
+        {
+          "x": 65,
+          "y": 75
+        },
+        {
+          "x": 480,
+          "y": 75
+        },
+        {
+          "x": 465,
+          "y": 375
+        },
+        {
+          "x": 65,
+          "y": 360
+        }
+      ],
+      "biome": "urban_art_street",
+      "climateZone": "温润滨海都市微气候",
+      "monsoonPattern": "夜雨细密，梧桐叶挡风却滴水",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "画廊、买手店与私房餐馆混布",
+      "architectureNotes": "低层红砖改造洋房配挑出雨篷，路灯偏暖黄",
+      "capitalName": "晚风里餐厅",
+      "tags": [
+        "慢节奏",
+        "暖光雨夜",
+        "步行友好"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc01_comm_plaza",
+      "name": "中庭霓虹商业带",
+      "color": "#dae4ec",
+      "polygon": [
+        {
+          "x": 505,
+          "y": 75
+        },
+        {
+          "x": 935,
+          "y": 75
+        },
+        {
+          "x": 935,
+          "y": 390
+        },
+        {
+          "x": 495,
+          "y": 380
+        }
+      ],
+      "biome": "urban_plaza",
+      "climateZone": "高楼霓虹商业区",
+      "monsoonPattern": "下沉通道穿堂风明显",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "写字楼底商与大型艺术中心",
+      "architectureNotes": "玻璃廊桥串联三栋塔楼，雨夜地面反光清晰",
+      "capitalName": "西岸美术馆",
+      "tags": [
+        "玻璃廊桥",
+        "打车排队区"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc01_comm_canal",
+      "name": "运河夜灯步道",
+      "color": "#e5e3ea",
+      "polygon": [
+        {
+          "x": 65,
+          "y": 405
+        },
+        {
+          "x": 935,
+          "y": 415
+        },
+        {
+          "x": 935,
+          "y": 580
+        },
+        {
+          "x": 65,
+          "y": 580
+        }
+      ],
+      "biome": "urban_waterfront",
+      "climateZone": "水岸夜风区",
+      "monsoonPattern": "晚风略凉，适合递外套或慢走半小时",
+      "oceanCurrent": "景观缓流河道",
+      "urbanRuralMix": "人车分流河岸绿道",
+      "architectureNotes": "低矮暖光地灯与石凳间隔五十米，游人十点后渐稀",
+      "capitalName": "青石拱桥",
+      "tags": [
+        "散步长谈",
+        "私密感"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dlc01_comm_bistro",
+      "name": "白榆七号餐酒馆",
+      "kind": "building",
+      "x": 210,
+      "y": 205,
+      "regionUid": "sz:region:dlc01_comm_banyu",
+      "description": "预约制安静小馆，靠窗双人位常被用来相亲或谈正事。",
+      "tags": [
+        "相亲场",
+        "买单拉扯"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc01_comm_store",
+      "name": "街角 24h 便利店",
+      "kind": "landmark",
+      "x": 410,
+      "y": 285,
+      "regionUid": "sz:region:dlc01_comm_banyu",
+      "description": "雨夜最亮的暖光橱窗，门口屋檐刚好容下两个人躲雨并排喝热饮。",
+      "tags": [
+        "避雨",
+        "热饮细节"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc01_comm_gallery",
+      "name": "西岸当代美术馆",
+      "kind": "building",
+      "x": 745,
+      "y": 195,
+      "regionUid": "sz:region:dlc01_comm_plaza",
+      "description": "每周五延后至晚九点闭馆，顶楼露台可望见整条白榆路灯带。",
+      "tags": [
+        "约会",
+        "潜台词评画"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc01_comm_taxi",
+      "name": "中庭南口出租车港湾",
+      "kind": "custom",
+      "x": 645,
+      "y": 350,
+      "regionUid": "sz:region:dlc01_comm_plaza",
+      "description": "雨天叫车需等七八分钟，恰好足够说完一句迟疑了一整晚的话。",
+      "tags": [
+        "送别",
+        "车窗消息"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "dlc01-comm-umbrella-walk",
+      "layerId": "walks",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 210,
+          "y": 205
+        },
+        {
+          "x": 410,
+          "y": 285
+        },
+        {
+          "x": 645,
+          "y": 350
+        }
+      ],
+      "label": "共伞步行十分钟线",
+      "color": "#b87a82",
+      "props": {
+        "walkMinutes": 10,
+        "shelterCoverage": 0.4
+      }
+    },
+    {
+      "id": "dlc01-comm-river-stroll",
+      "layerId": "walks",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 160,
+          "y": 495
+        },
+        {
+          "x": 520,
+          "y": 495
+        },
+        {
+          "x": 840,
+          "y": 490
+        }
+      ],
+      "label": "运河夜风慢行道",
+      "color": "#6f8fa6",
+      "props": {
+        "walkMinutes": 20,
+        "quietAfter": "21:30"
+      }
+    }
+  ]
+}

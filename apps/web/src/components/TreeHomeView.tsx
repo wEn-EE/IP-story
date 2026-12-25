@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Button, Input, Switch, Tag, Toast } from '@douyinfe/semi-ui';
+import React, { useMemo, useState } from 'react';
+import { Button, Input, Select, Switch, Tag, Toast } from '@douyinfe/semi-ui';
 import {
   CheckCircle2,
   Circle,
@@ -9,13 +9,21 @@ import {
   FolderOpen,
   GitBranch,
   Layers,
+  Lock,
+  Package,
+  Play,
   Sparkles,
   Sprout,
   Trash2,
   Users,
   Wand2,
 } from 'lucide-react';
-import { TREE_TEMPLATES } from '@ip-hua/core';
+import {
+  BUILTIN_DLC_BUNDLES,
+  TREE_TEMPLATES,
+  getPublicTropeSelectorView,
+  type OneSentenceTropeOutput,
+} from '@ip-hua/core';
 import { ART_ASSET_MAP } from '@ip-hua/design-tokens';
 import { PaperCard, UidChip } from '@ip-hua/ui';
 import { useStudio, type StudioTab } from '../state/studio-store.js';
@@ -47,12 +55,53 @@ export const TreeHomeView: React.FC = () => {
     mountSystem,
     activeSkinId,
     mountPack,
+    activeDlc,
+    mountDlcBundle,
+    createNodeFromOneSentenceTrope,
+    pickCandidateInPool,
   } = useStudio();
 
   const [customTitle, setCustomTitle] = useState('');
   const [customLogline, setCustomLogline] = useState('');
   const [editingMeta, setEditingMeta] = useState(false);
   const [newGenreTag, setNewGenreTag] = useState('');
+
+  // Sealed 4-module Hidden Trope Studio state (ONLY exposes 定人 / 定场 / 定局 / 定钩!)
+  const publicTropeView = useMemo(
+    () => getPublicTropeSelectorView(activeDlc.hiddenTropePack),
+    [activeDlc],
+  );
+  const [oneSentence, setOneSentence] = useState('暴雨把巷口封住的那个晚上，她把沾水的旧信封拍在桌角，只要对方给一个真话。');
+  const [tropePick, setTropePick] = useState<Record<'定人' | '定场' | '定局' | '定钩', string>>({
+    定人: '',
+    定场: '',
+    定局: '',
+    定钩: '',
+  });
+  const [lastQuickDraft, setLastQuickDraft] = useState<{
+    output: OneSentenceTropeOutput;
+    nodeUid: string;
+    poolUid: string;
+  } | null>(null);
+
+  const handleRunOneSentenceQuickStart = () => {
+    if (!oneSentence.trim()) {
+      Toast.warning('请先输入一句话故事灵感');
+      return;
+    }
+    const res = createNodeFromOneSentenceTrope({
+      dlcId: activeDlc.manifest.dlcId,
+      oneSentence: oneSentence.trim(),
+      selections: {
+        定人: tropePick.定人 || publicTropeView.modules[0]?.options[0]?.optionId,
+        定场: tropePick.定场 || publicTropeView.modules[1]?.options[0]?.optionId,
+        定局: tropePick.定局 || publicTropeView.modules[2]?.options[0]?.optionId,
+        定钩: tropePick.定钩 || publicTropeView.modules[3]?.options[0]?.optionId,
+      },
+    });
+    setLastQuickDraft(res);
+    Toast.success(`已用「${activeDlc.manifest.name}」一句话生成 3 支平行草稿（0 Token 离线完成）！`);
+  };
 
   const skins = mountSystem.listPacks({ packKind: 'skin' });
   const defaultPack = mountSystem.listPacks({ packKind: 'skin' }).find((p) => p.id === 'pack-female-modern-orthodox-premium');
@@ -334,6 +383,147 @@ export const TreeHomeView: React.FC = () => {
             ))}
           </div>
         </div>
+      </PaperCard>
+
+      {/* One-Sentence Quick Studio: Sealed 4-Module Hidden Trope Entry (定人 / 定场 / 定局 / 定钩) */}
+      <PaperCard tilt={false} accent="cinnabar" padding={18}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+          <div>
+            <div className="ip-serif" style={{ fontWeight: 700, fontSize: 17, display: 'flex', alignItems: 'center', gap: 7 }}>
+              <Wand2 size={17} style={{ color: 'var(--ip-accent-cinnabar)' }} />
+              一句话快速成稿 · 四模块引导台（≤30 分钟免文档首个可玩可分享成品）
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--ip-text-secondary)', marginTop: 2 }}>
+              当前已挂载 DLC：<b>{activeDlc.manifest.name}</b>（风格助手「{activeDlc.assistant.name}」）· 仅开放「定人 / 定场 / 定局 / 定钩」四入口，底层结构配方自动静默驱动
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+            <Tag size="small" color="green">
+              <Lock size={11} style={{ verticalAlign: -1, marginRight: 3 }} />
+              离线 0 Token 可用
+            </Tag>
+            <Select
+              size="small"
+              style={{ width: 210 }}
+              value={activeDlc.manifest.dlcId}
+              onChange={(v) => {
+                mountDlcBundle(String(v));
+                setTropePick({ 定人: '', 定场: '', 定局: '', 定钩: '' });
+              }}
+              optionList={BUILTIN_DLC_BUNDLES.map((b) => ({
+                label: `${b.manifest.batch} · ${b.manifest.name}`,
+                value: b.manifest.dlcId,
+              }))}
+            />
+          </div>
+        </div>
+
+        {/* 4 Public Modules ONLY (定人 / 定场 / 定局 / 定钩) */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginBottom: 12 }}>
+          {publicTropeView.modules.map((mod) => {
+            const currentVal = tropePick[mod.key] || mod.options[0]?.optionId || '';
+            return (
+              <div
+                key={mod.key}
+                style={{
+                  padding: '9px 11px',
+                  borderRadius: 10,
+                  background: 'var(--ip-bg-surface-raised)',
+                  border: '1px solid var(--ip-border-subtle)',
+                }}
+              >
+                <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
+                  <span style={{ color: 'var(--ip-accent-cinnabar)', marginRight: 4 }}>{mod.key}</span>
+                  <span>{mod.title}</span>
+                </div>
+                <Select
+                  size="small"
+                  style={{ width: '100%' }}
+                  value={currentVal}
+                  onChange={(v) => setTropePick((prev) => ({ ...prev, [mod.key]: String(v) }))}
+                  optionList={mod.options.map((o) => ({ label: o.label, value: o.optionId }))}
+                />
+                <div style={{ fontSize: 11, color: 'var(--ip-text-muted)', marginTop: 4 }}>
+                  {mod.options.find((o) => o.optionId === currentVal)?.hint ?? mod.subtitle}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Input
+            style={{ flex: 1, minWidth: 260 }}
+            prefix="一句话灵感"
+            value={oneSentence}
+            onChange={setOneSentence}
+            placeholder="写下你的一个画面、冲突或反转，立即出 3 支平行草稿…"
+            onEnterPress={handleRunOneSentenceQuickStart}
+          />
+          <Button
+            type="primary"
+            theme="solid"
+            icon={<Sparkles size={15} />}
+            onClick={handleRunOneSentenceQuickStart}
+          >
+            一句话生成 3 支平行草稿
+          </Button>
+          <Button icon={<Package size={14} />} onClick={() => setActiveTab('ecosystem')}>
+            切换更多 DLC
+          </Button>
+        </div>
+
+        {lastQuickDraft && (
+          <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px dashed var(--ip-border-subtle)', display: 'grid', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <div style={{ fontSize: 12, fontWeight: 700 }}>
+                已写入叙事树新节点「{lastQuickDraft.output.nodeTitle}」· 复现种子 #{lastQuickDraft.output.replaySeed}（0 越权 · 0 禁词）
+              </div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <Button size="small" type="primary" onClick={() => setActiveTab('narrative')}>
+                  进入叙事树精修
+                </Button>
+                <Button size="small" icon={<Play size={12} />} onClick={() => setActiveTab('player-export')}>
+                  立即试玩与导出分享卡
+                </Button>
+              </div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10 }}>
+              {lastQuickDraft.output.candidates.map((cand) => (
+                <div
+                  key={cand.id}
+                  style={{
+                    padding: 12,
+                    borderRadius: 10,
+                    background: 'var(--ip-bg-surface-raised)',
+                    border: '1px solid var(--ip-border-subtle)',
+                    display: 'grid',
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span className="ip-serif" style={{ fontWeight: 700, fontSize: 13 }}>{cand.title}</span>
+                    <Tag size="small" color="amber">{cand.wordCount ?? cand.text.length} 字</Tag>
+                  </div>
+                  <div style={{ fontSize: 12, lineHeight: 1.7, color: 'var(--ip-text-secondary)', maxHeight: 140, overflowY: 'auto', whiteSpace: 'pre-wrap' }}>
+                    {cand.text}
+                  </div>
+                  <Button
+                    size="small"
+                    type="primary"
+                    theme="solid"
+                    onClick={() => {
+                      pickCandidateInPool(lastQuickDraft.poolUid as `sz:pool:${string}`, cand.id, undefined, '一句话快速成稿拍板');
+                      setActiveTab('narrative');
+                    }}
+                  >
+                    拍板采用此分支
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </PaperCard>
 
       {/* Local-First IndexedDB Multi-Project Library (Survives F5 Reloads!) */}

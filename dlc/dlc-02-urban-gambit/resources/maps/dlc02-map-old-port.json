@@ -1,0 +1,329 @@
+{
+  "skeletonId": "dlc02-map-old-port",
+  "dlcId": "dlc-02-urban-gambit",
+  "title": "东湾旧港仓储与供应链廊道",
+  "archetype": "旧港仓储与供应链廊",
+  "description": "立足实体供应链博弈的硬核工业地理骨架，涵盖集装箱泊位、保税冷库、地磅检斤口与公路疏港干线。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "泊位吊机（到船滞港计费）",
+    "保税冷库（质押与封仓风险）",
+    "地磅与卡口（提单真伪核验）",
+    "跨海物流干道（替代运力通道）"
+  ],
+  "namingRules": [
+    "泊位与库区按方位+数字编排（东湾三号泊位/冷库B2）",
+    "干道标注通行限重与时效"
+  ],
+  "layerConventions": [
+    "岸线水域与港区地坪层（z=1）",
+    "海关保税与自贸作业区层（z=2）",
+    "海陆联运与备用路线层（z=3）",
+    "卡口仓库POI层（z=4）"
+  ],
+  "exportRules": [
+    "支持标记滞港时间与库存状态字段导出",
+    "SVG 导出采用工业测绘线框风格"
+  ],
+  "enabledDeepGeoGroups": [
+    "滞港违约费率",
+    "卡口查验放行窗口",
+    "冷链运力调度半径"
+  ],
+  "style": {
+    "palette": "modern-transit",
+    "seaColor": "#c8d4dc",
+    "landColor": "#efece6",
+    "gridVisible": true,
+    "paper": "#f2efe9",
+    "ink": "#1f2328",
+    "accent": "#4a6b73",
+    "labelFont": "Noto Sans SC",
+    "iconPack": "dlc02-port"
+  },
+  "layers": [
+    {
+      "id": "coast",
+      "name": "东湾岸线与码头地坪",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "customs",
+      "name": "保税区与堆场归属",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.8,
+      "z": 2
+    },
+    {
+      "id": "logistics",
+      "name": "疏港公路与水运航道",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.95,
+      "z": 3
+    },
+    {
+      "id": "facilities",
+      "name": "泊位仓库与卡口",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dlc02_port_berth",
+      "name": "东湾三号深水泊位区",
+      "color": "#d4dfe5",
+      "polygon": [
+        {
+          "x": 60,
+          "y": 70
+        },
+        {
+          "x": 460,
+          "y": 70
+        },
+        {
+          "x": 460,
+          "y": 340
+        },
+        {
+          "x": 60,
+          "y": 340
+        }
+      ],
+      "biome": "industrial_port",
+      "climateZone": "海湾湿冷多雾带",
+      "monsoonPattern": "凌晨三至六点海雾频发易延误靠泊",
+      "oceanCurrent": "潮差两米半深水航道",
+      "urbanRuralMix": "重型装卸作业区",
+      "architectureNotes": "六台轨道龙门吊日夜运作，滞港费按小时跳表",
+      "capitalName": "三号泊位",
+      "tags": [
+        "时效死线",
+        "海运到港"
+      ],
+      "deep": {
+        "koppen": "Cfa",
+        "monsoon": "东北港风",
+        "currents": "半日潮",
+        "biomes": [
+          "码头堆场"
+        ],
+        "settlement": [
+          "调度塔",
+          "理货站"
+        ],
+        "products": [
+          "工业组件",
+          "冷链原材"
+        ],
+        "economy": 88,
+        "military": 40,
+        "population": 4800,
+        "unrest": 32
+      }
+    },
+    {
+      "uid": "sz:region:dlc02_port_bonded",
+      "name": "旧港保税冷库与仓单区",
+      "color": "#e4dfd3",
+      "polygon": [
+        {
+          "x": 495,
+          "y": 70
+        },
+        {
+          "x": 940,
+          "y": 70
+        },
+        {
+          "x": 940,
+          "y": 375
+        },
+        {
+          "x": 495,
+          "y": 375
+        }
+      ],
+      "biome": "bonded_warehouse",
+      "climateZone": "控温仓储工业区",
+      "monsoonPattern": "库门冷气外溢形成白雾",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "抵押质押与分拨仓储带",
+      "architectureNotes": "高围网配双向电子地磅，双份仓单造假高发地",
+      "capitalName": "B2 冷链仓",
+      "tags": [
+        "仓单质押",
+        "验货抓现"
+      ],
+      "deep": {
+        "koppen": "Cfa",
+        "monsoon": "陆风",
+        "currents": "无",
+        "biomes": [
+          "冷库群",
+          "货车待发场"
+        ],
+        "settlement": [
+          "B2冷库",
+          "地磅查验亭"
+        ],
+        "products": [
+          "精密件库存",
+          "生鲜冷链"
+        ],
+        "economy": 79,
+        "military": 30,
+        "population": 3100,
+        "unrest": 26
+      }
+    },
+    {
+      "uid": "sz:region:dlc02_port_corridor",
+      "name": "疏港高速与外围货运站",
+      "color": "#dadce0",
+      "polygon": [
+        {
+          "x": 60,
+          "y": 395
+        },
+        {
+          "x": 940,
+          "y": 395
+        },
+        {
+          "x": 940,
+          "y": 580
+        },
+        {
+          "x": 60,
+          "y": 580
+        }
+      ],
+      "biome": "logistics_corridor",
+      "climateZone": "开放公路带",
+      "monsoonPattern": "横风明显，重卡车队夜间密集",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "民营车队驿站与修车铺",
+      "architectureNotes": "独立于大物流商之外的散户冷链车队常在此接急单",
+      "capitalName": "二号高速卡口",
+      "tags": [
+        "备用运力",
+        "司机情报"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dlc02_port_crane",
+      "name": "三号泊位理货调度台",
+      "kind": "port",
+      "x": 235,
+      "y": 195,
+      "regionUid": "sz:region:dlc02_port_berth",
+      "description": "每一柜卸船时间精确到分钟，查清哪艘船先放行全看这里的原始排班表。",
+      "tags": [
+        "到港实据",
+        "滞港计费"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc02_port_coldstore",
+      "name": "B2 保税冷库三号门",
+      "kind": "building",
+      "x": 710,
+      "y": 205,
+      "regionUid": "sz:region:dlc02_port_bonded",
+      "description": "银行质押货与第三方代管货混存的灰色地带，开柜点货就能让假账现形。",
+      "tags": [
+        "点货核账",
+        "封仓风险"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc02_port_scale",
+      "name": "东湾二号电子地磅卡口",
+      "kind": "landmark",
+      "x": 565,
+      "y": 350,
+      "regionUid": "sz:region:dlc02_port_bonded",
+      "description": "满载货柜与空壳货柜过磅立现二十吨差值，是戳穿虚开提单的铁证点。",
+      "tags": [
+        "称重铁证",
+        "出入监控"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc02_port_truckstop",
+      "name": "老陈散户冷链车队调度站",
+      "kind": "town",
+      "x": 310,
+      "y": 495,
+      "regionUid": "sz:region:dlc02_port_corridor",
+      "description": "只认现结油费与过桥费的十二辆冷藏重卡，是打破巨头锁死运力的奇兵。",
+      "tags": [
+        "现金破局",
+        "替代供应链"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "dlc02-port-main-supply",
+      "layerId": "logistics",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 235,
+          "y": 195
+        },
+        {
+          "x": 565,
+          "y": 350
+        },
+        {
+          "x": 710,
+          "y": 205
+        }
+      ],
+      "label": "正规保税提货主链",
+      "color": "#3d434c",
+      "props": {
+        "controlledByRival": true
+      }
+    },
+    {
+      "id": "dlc02-port-alt-route",
+      "layerId": "logistics",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 235,
+          "y": 195
+        },
+        {
+          "x": 310,
+          "y": 495
+        },
+        {
+          "x": 890,
+          "y": 495
+        }
+      ],
+      "label": "现结备用冷链分流线",
+      "color": "#b88b3b",
+      "props": {
+        "costPremiumPct": 18,
+        "bypassesFreeze": true
+      }
+    }
+  ]
+}

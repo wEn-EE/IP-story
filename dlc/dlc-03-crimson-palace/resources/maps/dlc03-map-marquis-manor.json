@@ -1,0 +1,301 @@
+{
+  "skeletonId": "dlc03-map-marquis-manor",
+  "dlcId": "dlc-03-crimson-palace",
+  "title": "靖安侯府五进宅院礼法平面",
+  "archetype": "五进侯府宅院平面",
+  "description": "严格遵循古代勋贵外院/内宅男女之防与中轴礼制：前院外书房、二进荣寿主堂、三进嫡女与庶女东西跨院、后进佛堂与角门一应俱全。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "垂花二门（内外院礼法分界）",
+    "荣寿堂正厅（请安赏罚中枢）",
+    "东西跨院（各房耳目与院墙隔断）",
+    "后角门与库房（私传消息与中馈查账）"
+  ],
+  "namingRules": [
+    "堂屋按德望雅号命名（荣寿堂/清晖院/海棠轩）",
+    "门径按礼制标明正门、仪门、垂花门与后角门"
+  ],
+  "layerConventions": [
+    "五进院墙与水廊基底层（z=1）",
+    "内外院与各房管辖权层（z=2）",
+    "请安明路与传话暗径层（z=3）",
+    "账房正堂关键点POI层（z=4）"
+  ],
+  "exportRules": [
+    "支持切换主院管辖归属色块导出",
+    "SVG 导出遵循传统中轴俯视院落图例"
+  ],
+  "enabledDeepGeoGroups": [
+    "内外院门禁时辰",
+    "各院婆子眼线覆盖",
+    "库房对牌权限"
+  ],
+  "style": {
+    "palette": "parchment",
+    "seaColor": "#d2ded8",
+    "landColor": "#f4ede0",
+    "gridVisible": true,
+    "paper": "#f4ede0",
+    "ink": "#231a15",
+    "accent": "#b33b2c",
+    "labelFont": "Noto Serif SC",
+    "iconPack": "dlc03-manor"
+  },
+  "layers": [
+    {
+      "id": "walls",
+      "name": "五进院墙与亭台水廊",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "courtyards",
+      "name": "内外院与各房势力范围",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.82,
+      "z": 2
+    },
+    {
+      "id": "paths",
+      "name": "请安动线与私传小径",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.94,
+      "z": 3
+    },
+    {
+      "id": "halls",
+      "name": "堂轩库房关键点",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dlc03_manor_outer",
+      "name": "前两进 · 外院与侯爷书房",
+      "color": "#e5d8c3",
+      "polygon": [
+        {
+          "x": 60,
+          "y": 80
+        },
+        {
+          "x": 315,
+          "y": 80
+        },
+        {
+          "x": 315,
+          "y": 560
+        },
+        {
+          "x": 60,
+          "y": 560
+        }
+      ],
+      "biome": "outer_courtyard",
+      "climateZone": "高墙青砖外院",
+      "monsoonPattern": "正门穿堂风稳重肃静",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "勋贵待客与议政外院",
+      "architectureNotes": "非传召内眷不得越过垂花二门，门房昼夜登记名帖",
+      "capitalName": "前院正书房",
+      "tags": [
+        "外院男客",
+        "门房名帖"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc03_manor_center",
+      "name": "中三进 · 荣寿堂与中馈库房",
+      "color": "#edd7d0",
+      "polygon": [
+        {
+          "x": 340,
+          "y": 80
+        },
+        {
+          "x": 685,
+          "y": 80
+        },
+        {
+          "x": 685,
+          "y": 560
+        },
+        {
+          "x": 340,
+          "y": 560
+        }
+      ],
+      "biome": "inner_authority",
+      "climateZone": "内宅中枢正院",
+      "monsoonPattern": "游廊环绕，晴雨皆可干鞋请安",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "老夫人起居与掌家发令区",
+      "architectureNotes": "每日辰时各房齐聚请安，座次与茶盏皆是风向标",
+      "capitalName": "荣寿堂",
+      "tags": [
+        "权力中心",
+        "赏罚发令",
+        "中馈库房"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc03_manor_rear",
+      "name": "后两进 · 东西跨院与静心佛堂",
+      "color": "#dce4dc",
+      "polygon": [
+        {
+          "x": 710,
+          "y": 80
+        },
+        {
+          "x": 940,
+          "y": 80
+        },
+        {
+          "x": 940,
+          "y": 560
+        },
+        {
+          "x": 710,
+          "y": 560
+        }
+      ],
+      "biome": "rear_garden",
+      "climateZone": "清幽后园竹林带",
+      "monsoonPattern": "雨打芭蕉易掩盖院墙低语",
+      "oceanCurrent": "引泉小溪",
+      "urbanRuralMix": "嫡女清晖院、庶女海棠轩与后角门",
+      "architectureNotes": "东北角门直通夹道小巷，三更落锁由老嬷嬷掌钥",
+      "capitalName": "清晖院",
+      "tags": [
+        "内宅居所",
+        "后角门暗线"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dlc03_manor_gate",
+      "name": "垂花二门与值守婆子房",
+      "kind": "landmark",
+      "x": 328,
+      "y": 320,
+      "regionUid": "sz:region:dlc03_manor_center",
+      "description": "内外院唯一正道，谁送了礼、谁收了信，全逃不过二门婆子的眼睛。",
+      "tags": [
+        "礼法界线",
+        "眼线咽喉"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc03_manor_rongshou",
+      "name": "荣寿堂正厅（晨昏请安处）",
+      "kind": "building",
+      "x": 515,
+      "y": 230,
+      "regionUid": "sz:region:dlc03_manor_center",
+      "description": "掌家对牌易主、赏赐钗环与定夺亲事的核心牌桌。",
+      "tags": [
+        "赏罚中枢",
+        "座次暗战"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc03_manor_vault",
+      "name": "东耳房中馈库房与账案",
+      "kind": "building",
+      "x": 580,
+      "y": 445,
+      "regionUid": "sz:region:dlc03_manor_center",
+      "description": "存放全府四季炭火、采买与田庄总册，凭对牌方可开启铜锁。",
+      "tags": [
+        "账册铁证",
+        "中馈大权"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc03_manor_qinghui",
+      "name": "清晖院（嫡女正院）",
+      "kind": "building",
+      "x": 825,
+      "y": 205,
+      "regionUid": "sz:region:dlc03_manor_rear",
+      "description": "素净清雅，正房东窗可斜望通往佛堂的青石小径。",
+      "tags": [
+        "女主大本营",
+        "静观其变"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc03_manor_backgate",
+      "name": "东北荒园后角门",
+      "kind": "custom",
+      "x": 900,
+      "y": 505,
+      "regionUid": "sz:region:dlc03_manor_rear",
+      "description": "寻常只供采买菜车出入，夜半若有陌生车辙便必有隐情。",
+      "tags": [
+        "夜出暗道",
+        "门房线索"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "dlc03-manor-morning-route",
+      "layerId": "paths",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 825,
+          "y": 205
+        },
+        {
+          "x": 650,
+          "y": 230
+        },
+        {
+          "x": 515,
+          "y": 230
+        }
+      ],
+      "label": "辰时请安抄手游廊",
+      "color": "#b33b2c",
+      "props": {
+        "dailyRitual": true
+      }
+    },
+    {
+      "id": "dlc03-manor-secret-errand",
+      "layerId": "paths",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 580,
+          "y": 445
+        },
+        {
+          "x": 760,
+          "y": 485
+        },
+        {
+          "x": 900,
+          "y": 505
+        }
+      ],
+      "label": "库房至后角门私传小径",
+      "color": "#c89b3c",
+      "props": {
+        "curfewAfter": "亥时"
+      }
+    }
+  ]
+}

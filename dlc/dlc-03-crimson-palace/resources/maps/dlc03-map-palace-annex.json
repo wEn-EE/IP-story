@@ -1,0 +1,295 @@
+{
+  "skeletonId": "dlc03-map-palace-annex",
+  "dlcId": "dlc-03-crimson-palace",
+  "title": "清泉行宫别院与夹墙暗廊",
+  "archetype": "行宫别院与密道",
+  "description": "适配避暑随驾、夜宴搜查、私相授受与密道避祸的高压封闭园林骨架，清晰区分主宴水阁、女眷客院与前朝旧留的假山夹壁暗廊。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "主宴澄心水阁（明面敬酒与失物发作）",
+    "女眷偏殿客厢（搜检与栽赃重灾区）",
+    "假山太湖石暗门（避开侍卫巡逻）",
+    "九曲荷塘木桥（一眼望穿的目击瓶颈）"
+  ],
+  "namingRules": [
+    "水榭亭轩以水木清韵命名（澄心阁/听荷轩/翠微洞）",
+    "暗廊标明机关开启方式与通行时辰"
+  ],
+  "layerConventions": [
+    "荷塘水系与假山轮廓层（z=1）",
+    "男宾女眷礼制隔离区层（z=2）",
+    "巡夜灯笼明线与夹墙暗廊层（z=3）",
+    "证物藏匿与偶遇点POI层（z=4）"
+  ],
+  "exportRules": [
+    "支持单独开关夹墙暗廊真相图层",
+    "SVG 导出保留巡逻视线扇形标注"
+  ],
+  "enabledDeepGeoGroups": [
+    "禁军巡夜间隔",
+    "水面传声距离",
+    "暗门机括状态"
+  ],
+  "style": {
+    "palette": "parchment",
+    "seaColor": "#c9d9d5",
+    "landColor": "#f3ebdd",
+    "gridVisible": true,
+    "paper": "#f4ede0",
+    "ink": "#231a15",
+    "accent": "#4e6b58",
+    "labelFont": "Noto Serif SC",
+    "iconPack": "dlc03-palace"
+  },
+  "layers": [
+    {
+      "id": "garden",
+      "name": "荷塘水岸与假山叠石",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "precincts",
+      "name": "宴饮区与女眷客院",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.8,
+      "z": 2
+    },
+    {
+      "id": "corridors",
+      "name": "巡夜灯路与夹墙暗廊",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.94,
+      "z": 3
+    },
+    {
+      "id": "spots",
+      "name": "水阁假山关键点",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dlc03_annex_pavilion",
+      "name": "中池澄心水阁宴饮区",
+      "color": "#ebd5ce",
+      "polygon": [
+        {
+          "x": 280,
+          "y": 120
+        },
+        {
+          "x": 680,
+          "y": 120
+        },
+        {
+          "x": 680,
+          "y": 350
+        },
+        {
+          "x": 280,
+          "y": 350
+        }
+      ],
+      "biome": "imperial_pavilion",
+      "climateZone": "临水夜宴水榭",
+      "monsoonPattern": "水面夜风清凉，灯火倒映极易暴露衣色",
+      "oceanCurrent": "活泉荷池",
+      "urbanRuralMix": "御赐避暑正宴区",
+      "architectureNotes": "四面雕花落地罩半敞，仅靠东西两座九曲木桥连通陆岸",
+      "capitalName": "澄心水阁",
+      "tags": [
+        "公开宴席",
+        "灯火通明"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc03_annex_guest",
+      "name": "西岸听荷女眷歇息院",
+      "color": "#e7dec9",
+      "polygon": [
+        {
+          "x": 60,
+          "y": 90
+        },
+        {
+          "x": 255,
+          "y": 90
+        },
+        {
+          "x": 255,
+          "y": 550
+        },
+        {
+          "x": 60,
+          "y": 550
+        }
+      ],
+      "biome": "guest_courtyard",
+      "climateZone": "幽静竹影偏院",
+      "monsoonPattern": "离席更衣必经之地，宫婢值守严谨",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "命妇贵女更衣歇息处",
+      "architectureNotes": "厢房后墙紧贴太湖石假山，一处松动青砖后藏旧夹壁",
+      "capitalName": "听荷西厢",
+      "tags": [
+        "更衣换装",
+        "搜检高危点"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc03_annex_rockery",
+      "name": "东坡翠微假山与夹墙暗廊",
+      "color": "#d4dfd6",
+      "polygon": [
+        {
+          "x": 705,
+          "y": 90
+        },
+        {
+          "x": 940,
+          "y": 90
+        },
+        {
+          "x": 940,
+          "y": 550
+        },
+        {
+          "x": 705,
+          "y": 550
+        }
+      ],
+      "biome": "rockery_passage",
+      "climateZone": "阴湿石径密林",
+      "monsoonPattern": "假山回声错杂，半刻钟一队提灯巡卫",
+      "oceanCurrent": "山泉暗渠",
+      "urbanRuralMix": "行宫旧建夹墙通道",
+      "architectureNotes": "原本是前朝冬日送炭避雪的暗廊，仅容一人侧身快行",
+      "capitalName": "翠微石洞",
+      "tags": [
+        "夹墙暗廊",
+        "避祸递信"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dlc03_annex_hall",
+      "name": "澄心水阁赏月主席",
+      "kind": "building",
+      "x": 480,
+      "y": 230,
+      "regionUid": "sz:region:dlc03_annex_pavilion",
+      "description": "太后与长公主居中而坐，谁离席逾了一炷香都会被记在眼里。",
+      "tags": [
+        "时间证人",
+        "大局压场"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc03_annex_dressing",
+      "name": "听荷西厢更衣暖阁",
+      "kind": "building",
+      "x": 165,
+      "y": 265,
+      "regionUid": "sz:region:dlc03_annex_guest",
+      "description": "案几上搁着熏衣铜笼与备用披风，最易被暗中塞入来路不明的私物。",
+      "tags": [
+        "栽赃现场",
+        "验衣查证"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc03_annex_bridge",
+      "name": "九曲残荷木桥中亭",
+      "kind": "landmark",
+      "x": 490,
+      "y": 445,
+      "regionUid": "sz:region:dlc03_annex_pavilion",
+      "description": "无遮无挡的水上窄桥，两盏风灯照得人影分明，是故意“偶遇”的绝佳处。",
+      "tags": [
+        "目击咽喉",
+        "借刀偶遇"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc03_annex_tunnel",
+      "name": "翠微假山送炭夹壁暗门",
+      "kind": "dungeon",
+      "x": 830,
+      "y": 315,
+      "regionUid": "sz:region:dlc03_annex_rockery",
+      "description": "青砖暗槽沾着陈年松烟灰，鞋底若沾上此灰便会暴露行迹。",
+      "tags": [
+        "密道机关",
+        "鞋底物证"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "dlc03-annex-patrol",
+      "layerId": "corridors",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 165,
+          "y": 265
+        },
+        {
+          "x": 320,
+          "y": 445
+        },
+        {
+          "x": 490,
+          "y": 445
+        },
+        {
+          "x": 760,
+          "y": 445
+        }
+      ],
+      "label": "禁军提灯巡夜明道（半刻一巡）",
+      "color": "#b33b2c",
+      "props": {
+        "patrolIntervalMin": 7
+      }
+    },
+    {
+      "id": "dlc03-annex-secret-wall",
+      "layerId": "corridors",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 165,
+          "y": 265
+        },
+        {
+          "x": 165,
+          "y": 520
+        },
+        {
+          "x": 830,
+          "y": 520
+        },
+        {
+          "x": 830,
+          "y": 315
+        }
+      ],
+      "label": "旧送炭夹壁暗廊",
+      "color": "#4e6b58",
+      "props": {
+        "leavesSootTrace": true
+      }
+    }
+  ]
+}

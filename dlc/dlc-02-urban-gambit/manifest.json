@@ -1,0 +1,83 @@
+{
+  "dlcId": "dlc-02-urban-gambit",
+  "name": "DLC-02 都市棋局",
+  "subtitle": "男频 × 精品 × 现代 × 本格｜短句蓄力、信息差交锋、代价可见的硬核都市博弈",
+  "version": "1.0.0",
+  "batch": "P1",
+  "axes": {
+    "audience": "male",
+    "tier": "premium",
+    "era": "modern",
+    "mysteryMode": "orthodox",
+    "crossAxisCompatible": false
+  },
+  "dependencies": [
+    "dlc-00-origin"
+  ],
+  "reviewStatus": "gate-passed",
+  "ageRating": "all-ages-default",
+  "r18OverseasReserved": true,
+  "originalityBase": "original-and-public-domain-only",
+  "paletteLock": {
+    "lockName": "DLC-02 都市棋局 · 黄铜炭灰锁",
+    "tolerancePct": 10,
+    "paperBase": "#f2efe9",
+    "inkLine": "#1f2328",
+    "primary": "#b88b3b",
+    "secondary": "#3d434c",
+    "accent": "#4a6b73",
+    "forbidden": [
+      "#ff00ff",
+      "#00ffcc",
+      "#ff3d00",
+      "#76ff03",
+      "#d500f9"
+    ],
+    "workbenchMode": "light",
+    "cssVars": {
+      "--ip-bg-canvas": "#f2efe9",
+      "--ip-bg-rail": "#e5e2dc",
+      "--ip-bg-surface": "#f9f7f3",
+      "--ip-bg-surface-raised": "#fefdfb",
+      "--ip-text-primary": "#1f2328",
+      "--ip-text-secondary": "#4f5660",
+      "--ip-accent-brass": "#b88b3b",
+      "--ip-accent-cinnabar": "#3d434c",
+      "--ip-accent-jade": "#4a6b73",
+      "--ip-border-subtle": "#d6d2c9",
+      "--ip-border-strong": "#b4afa4"
+    }
+  },
+  "layerStatus": {
+    "art": "slots-and-prompts-ready-raster-pending",
+    "resources": "ready",
+    "assistant": "ready",
+    "tropes": "ready"
+  },
+  "artSlotCount": 15,
+  "mountedArtSlotCount": 0,
+  "pendingArtSlotCount": 15,
+  "mapSkeletonIds": [
+    "dlc02-map-cbd-tower",
+    "dlc02-map-old-port",
+    "dlc02-map-bid-club"
+  ],
+  "personaEmbryoIds": [
+    "dlc02-embryo-strategist",
+    "dlc02-embryo-partner-audit",
+    "dlc02-embryo-rival-tycoon"
+  ],
+  "assistantId": "luozi",
+  "tropePackId": "dlc02-trope-urban-gambit",
+  "pricing": {
+    "isFreeHook": false,
+    "assistantPoints": 30,
+    "artPackPoints": 50,
+    "bundlePoints": 68,
+    "creatorSharePct": 85,
+    "noDarkPatterns": true,
+    "notes": "P1 精品男频现代商战博弈包：风格助手 30 点、美术包 50 点、四层整包 68 点，明码标价无暗箱。"
+  },
+  "aiDisclosureRequired": true,
+  "offlineCapable": true
+}

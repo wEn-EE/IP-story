@@ -1,0 +1,291 @@
+{
+  "skeletonId": "dlc00-map-salon-interior",
+  "dlcId": "dlc-00-origin",
+  "title": "老洋房书房与会客平面",
+  "archetype": "室内会客",
+  "description": "适用于室内的双人博弈、遗产宣读、秘密谈话与线索搜证，精确区分公开厅堂、半私密书房与仆役回廊。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "门厅玄关（入场校验）",
+    "主会客桌（正面交锋）",
+    "书房暗格（隐藏线索）",
+    "偏门茶水间（偷听视角）"
+  ],
+  "namingRules": [
+    "按功能分区命名（前厅/东书房/茶水廊）",
+    "家具点位以材质或方位区分"
+  ],
+  "layerConventions": [
+    "承重墙与动线层（z=1）",
+    "房间隐私权限区层（z=2）",
+    "视线与传声连线层（z=3）",
+    "物件与线索点位层（z=4）"
+  ],
+  "exportRules": [
+    "支持按房间过滤导出局部线索图",
+    "导出 SVG 自动带比例尺与门扇开合方向"
+  ],
+  "enabledDeepGeoGroups": [
+    "声学隔音等级",
+    "视线遮挡范围",
+    "出入口门锁状态"
+  ],
+  "style": {
+    "palette": "parchment",
+    "seaColor": "#e6dfd0",
+    "landColor": "#f6f1e6",
+    "gridVisible": true,
+    "paper": "#f5f0e5",
+    "ink": "#241e19",
+    "accent": "#b33b2c",
+    "labelFont": "Noto Serif SC",
+    "iconPack": "dlc00-interior"
+  },
+  "layers": [
+    {
+      "id": "walls",
+      "name": "墙体与门窗平面",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "zones",
+      "name": "公开与私密分区",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.8,
+      "z": 2
+    },
+    {
+      "id": "sightlines",
+      "name": "动线与窃听路径",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.9,
+      "z": 3
+    },
+    {
+      "id": "pois",
+      "name": "关键家具与证物点",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dlc00_salon_hall",
+      "name": "前厅会客区",
+      "color": "#ebe0cc",
+      "polygon": [
+        {
+          "x": 90,
+          "y": 90
+        },
+        {
+          "x": 540,
+          "y": 90
+        },
+        {
+          "x": 540,
+          "y": 420
+        },
+        {
+          "x": 90,
+          "y": 420
+        }
+      ],
+      "biome": "interior_public",
+      "climateZone": "室内恒温壁炉区",
+      "monsoonPattern": "南向落地窗自然通风",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "公开会客空间",
+      "architectureNotes": "挑高四米木梁，脚步声在硬木地板上极易分辨",
+      "capitalName": "主茶桌",
+      "tags": [
+        "公开场",
+        "多方对峙"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc00_salon_study",
+      "name": "东侧主人书房",
+      "color": "#dfd0b8",
+      "polygon": [
+        {
+          "x": 560,
+          "y": 90
+        },
+        {
+          "x": 910,
+          "y": 90
+        },
+        {
+          "x": 910,
+          "y": 420
+        },
+        {
+          "x": 560,
+          "y": 420
+        }
+      ],
+      "biome": "interior_private",
+      "climateZone": "偏阴静谧书房",
+      "monsoonPattern": "密闭厚帘，隔音良好",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "受控私密空间",
+      "architectureNotes": "整墙胡桃木书架，内侧有黄铜插销",
+      "capitalName": "写字台",
+      "tags": [
+        "密谈",
+        "重要档案"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc00_salon_pantry",
+      "name": "后廊与备茶间",
+      "color": "#d4ddd6",
+      "polygon": [
+        {
+          "x": 90,
+          "y": 440
+        },
+        {
+          "x": 910,
+          "y": 440
+        },
+        {
+          "x": 910,
+          "y": 565
+        },
+        {
+          "x": 90,
+          "y": 565
+        }
+      ],
+      "biome": "interior_service",
+      "climateZone": "背阴通风回廊",
+      "monsoonPattern": "直通后院侧门",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "穿堂服务动线",
+      "architectureNotes": "百叶传菜口与前厅仅隔一道木板，可听清重话",
+      "capitalName": "后院侧门",
+      "tags": [
+        "偷听点",
+        "后门脱身"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dlc00_salon_table",
+      "name": "会客长桌与双人主位",
+      "kind": "building",
+      "x": 315,
+      "y": 255,
+      "regionUid": "sz:region:dlc00_salon_hall",
+      "description": "正对壁炉与玄关，坐于北侧者能最先看见推门入内之人。",
+      "tags": [
+        "交锋中心",
+        "座位次序"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc00_salon_safe",
+      "name": "书架暗格与账册匣",
+      "kind": "landmark",
+      "x": 760,
+      "y": 210,
+      "regionUid": "sz:region:dlc00_salon_study",
+      "description": "位于第三排地方志后方，需核对两枚黄铜小钥方能开启。",
+      "tags": [
+        "线索点",
+        "上锁"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc00_salon_vent",
+      "name": "备茶间百叶传声口",
+      "kind": "custom",
+      "x": 490,
+      "y": 495,
+      "regionUid": "sz:region:dlc00_salon_pantry",
+      "description": "半掩的木质百叶窗，站在此处可辨识会客桌上的语调变化。",
+      "tags": [
+        "信息差",
+        "窃听"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc00_salon_sidedoor",
+      "name": "后廊雨篷侧门",
+      "kind": "custom",
+      "x": 840,
+      "y": 510,
+      "regionUid": "sz:region:dlc00_salon_pantry",
+      "description": "门轴生锈，推开时会发出轻微低响，是绕开前院的唯一出口。",
+      "tags": [
+        "撤离口",
+        "声音线索"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "dlc00-salon-door-route",
+      "layerId": "sightlines",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 140,
+          "y": 255
+        },
+        {
+          "x": 315,
+          "y": 255
+        },
+        {
+          "x": 550,
+          "y": 255
+        },
+        {
+          "x": 760,
+          "y": 210
+        }
+      ],
+      "label": "主客穿行轴线",
+      "color": "#a5793a",
+      "props": {
+        "visibleFromEntry": true
+      }
+    },
+    {
+      "id": "dlc00-salon-eavesdrop",
+      "layerId": "sightlines",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 315,
+          "y": 255
+        },
+        {
+          "x": 490,
+          "y": 495
+        },
+        {
+          "x": 840,
+          "y": 510
+        }
+      ],
+      "label": "传声与后廊退路",
+      "color": "#b33b2c",
+      "props": {
+        "acousticLeak": true
+      }
+    }
+  ]
+}

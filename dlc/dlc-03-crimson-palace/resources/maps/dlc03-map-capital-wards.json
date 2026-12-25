@@ -1,0 +1,287 @@
+{
+  "skeletonId": "dlc03-map-capital-wards",
+  "dlcId": "dlc-03-crimson-palace",
+  "title": "大宁京城坊市与勋贵联姻图",
+  "archetype": "京城坊市权贵分布图",
+  "description": "以中轴朱雀御街分界东西两坊：北靠皇城宫阙，东聚清流文臣与长公主府，西连勋贵侯门与盐商票号，呈现联姻、放债与传言流向。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "皇城宣德门（圣谕与恩典源头）",
+    "东西勋贵府邸（姻亲结盟网络）",
+    "东西市布庄银楼（内眷出府试探场）",
+    "城外护国禅寺（上香偶遇与递信）"
+  ],
+  "namingRules": [
+    "坊名采用雅正双字坊制（崇仁坊/永宁坊）",
+    "铺号沿用古制老字号称谓"
+  ],
+  "layerConventions": [
+    "宫城护城河与坊墙层（z=1）",
+    "清流勋贵势力分区层（z=2）",
+    "御街马车与流言传道层（z=3）",
+    "府邸茶楼商铺POI层（z=4）"
+  ],
+  "exportRules": [
+    "支持按姻亲派系切换着色导出",
+    "SVG 导出附仿古坊市格网"
+  ],
+  "enabledDeepGeoGroups": [
+    "坊门宵禁时辰",
+    "勋贵姻亲阵营",
+    "市井流言扩散半径"
+  ],
+  "style": {
+    "palette": "parchment",
+    "seaColor": "#cdd9d6",
+    "landColor": "#f3ebdc",
+    "gridVisible": true,
+    "paper": "#f4ede0",
+    "ink": "#231a15",
+    "accent": "#c89b3c",
+    "labelFont": "Noto Serif SC",
+    "iconPack": "dlc03-capital"
+  },
+  "layers": [
+    {
+      "id": "grid",
+      "name": "宫墙坊墙与御河水系",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "wards",
+      "name": "勋贵与清流坊区",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.8,
+      "z": 2
+    },
+    {
+      "id": "avenues",
+      "name": "朱雀御街与赴宴车路",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.94,
+      "z": 3
+    },
+    {
+      "id": "estates",
+      "name": "皇城府邸与银楼POI",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:dlc03_cap_palace",
+      "name": "北阙皇城与禁苑",
+      "color": "#e8cfc7",
+      "polygon": [
+        {
+          "x": 260,
+          "y": 50
+        },
+        {
+          "x": 740,
+          "y": 50
+        },
+        {
+          "x": 740,
+          "y": 205
+        },
+        {
+          "x": 260,
+          "y": 205
+        }
+      ],
+      "biome": "imperial_precinct",
+      "climateZone": "重檐丹墀禁苑",
+      "monsoonPattern": "高墙深院，宫门定时启闭",
+      "oceanCurrent": "金水护城河",
+      "urbanRuralMix": "皇权中枢",
+      "architectureNotes": "朱墙黄瓦，凡女官传旨出宣德门，半个时辰内满京皆知",
+      "capitalName": "宣德门",
+      "tags": [
+        "圣意风向",
+        "恩赏源头"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc03_cap_east",
+      "name": "东崇仁坊 · 清流与长公主邸",
+      "color": "#d8e3da",
+      "polygon": [
+        {
+          "x": 525,
+          "y": 230
+        },
+        {
+          "x": 940,
+          "y": 230
+        },
+        {
+          "x": 940,
+          "y": 580
+        },
+        {
+          "x": 525,
+          "y": 580
+        }
+      ],
+      "biome": "noble_east_ward",
+      "climateZone": "静谧槐荫官邸坊",
+      "monsoonPattern": "诗会赏梅宴频密，舆论发源地",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "宗室与内阁清流宅邸",
+      "architectureNotes": "门庭肃穆重清望，最忌家中传出宠妾灭妻丑闻",
+      "capitalName": "昭宁长公主府",
+      "tags": [
+        "清望舆论",
+        "赏花宴场"
+      ]
+    },
+    {
+      "uid": "sz:region:dlc03_cap_west",
+      "name": "西永宁坊 · 勋贵侯门与西市银楼",
+      "color": "#e8dec9",
+      "polygon": [
+        {
+          "x": 60,
+          "y": 230
+        },
+        {
+          "x": 475,
+          "y": 230
+        },
+        {
+          "x": 475,
+          "y": 580
+        },
+        {
+          "x": 60,
+          "y": 580
+        }
+      ],
+      "biome": "noble_west_ward",
+      "climateZone": "繁华勋贵商市坊",
+      "monsoonPattern": "白日车马喧腾，戌时击鼓落坊门",
+      "oceanCurrent": "漕运支渠",
+      "urbanRuralMix": "世袭侯府、陪嫁铺面与典当票号",
+      "architectureNotes": "靖安侯府与各大陪嫁绸缎庄同在坊内，一查账册便知虚实",
+      "capitalName": "靖安侯府",
+      "tags": [
+        "世袭侯门",
+        "嫁妆商铺"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:dlc03_cap_gate",
+      "name": "皇城宣德门",
+      "kind": "capital",
+      "x": 500,
+      "y": 185,
+      "regionUid": "sz:region:dlc03_cap_palace",
+      "description": "宫中赏赐与传召女眷入宫的必经正门，车驾仪仗停靠次序极讲尊卑。",
+      "tags": [
+        "宫廷赏赐",
+        "圣旨动向"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc03_cap_princess",
+      "name": "昭宁长公主府梅园",
+      "kind": "building",
+      "x": 755,
+      "y": 345,
+      "regionUid": "sz:region:dlc03_cap_east",
+      "description": "京城贵女递投名帖与探听京中亲事风向的头等雅集之地。",
+      "tags": [
+        "贵女社交",
+        "名望试炼"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc03_cap_marquis",
+      "name": "靖安侯府正门",
+      "kind": "building",
+      "x": 245,
+      "y": 350,
+      "regionUid": "sz:region:dlc03_cap_west",
+      "description": "三代世袭爵位，如今正值中馈交替与外院爵位承袭的微妙节点。",
+      "tags": [
+        "宅斗主场",
+        "门庭兴衰"
+      ]
+    },
+    {
+      "uid": "sz:poi:dlc03_cap_silkshop",
+      "name": "西市「锦云阁」陪嫁绸庄",
+      "kind": "landmark",
+      "x": 185,
+      "y": 505,
+      "regionUid": "sz:region:dlc03_cap_west",
+      "description": "原配夫人留下的陪嫁产业之一，掌柜的旧账本里藏着侯府外债真数。",
+      "tags": [
+        "嫁妆实权",
+        "外部财源"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "dlc03-cap-zhuque",
+      "layerId": "avenues",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 500,
+          "y": 185
+        },
+        {
+          "x": 500,
+          "y": 380
+        },
+        {
+          "x": 500,
+          "y": 580
+        }
+      ],
+      "label": "朱雀中轴御街",
+      "color": "#b33b2c",
+      "props": {
+        "curfew": "戌时三刻"
+      }
+    },
+    {
+      "id": "dlc03-cap-banquet-road",
+      "layerId": "avenues",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 245,
+          "y": 350
+        },
+        {
+          "x": 500,
+          "y": 350
+        },
+        {
+          "x": 755,
+          "y": 345
+        }
+      ],
+      "label": "赴宴青幔马车官道",
+      "color": "#c89b3c",
+      "props": {
+        "carriageMinutes": 25
+      }
+    }
+  ]
+}

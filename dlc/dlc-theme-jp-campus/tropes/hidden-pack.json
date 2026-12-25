@@ -1,0 +1,265 @@
+{
+  "tropePackId": "trope-jp-campus",
+  "dlcId": "dlc-theme-jp-campus",
+  "exposurePolicy": "four-modules-only-sealed-internals",
+  "targetFirstFinishMinutes": 20,
+  "publicModules": [
+    {
+      "key": "定人",
+      "title": "选定校园视角",
+      "subtitle": "明确社团身份、职责边界与彼此的距离感",
+      "options": [
+        {
+          "optionId": "ren-vice",
+          "label": "周全守界的社团副部长",
+          "hint": "总在最后锁门善后，习惯用礼貌藏住疲惫"
+        },
+        {
+          "optionId": "ren-transfer",
+          "label": "冷静敏锐的转校观察者",
+          "hint": "手握记事本与时刻表，看穿被大家习惯性忽略的错位"
+        },
+        {
+          "optionId": "ren-librarian",
+          "label": "守密温柔的图书室整理员",
+          "hint": "凭日期章、纸痕与旧校史拼接安静谜题"
+        },
+        {
+          "optionId": "ren-senior",
+          "label": "即将退任的高三前辈",
+          "hint": "站在告别与交接前夜，留下一段体面无声的余韵"
+        }
+      ]
+    },
+    {
+      "key": "定场",
+      "title": "锚定季节场景",
+      "subtitle": "挑选光影、声音与空间气味鲜明的校园坐标",
+      "options": [
+        {
+          "optionId": "chang-classroom",
+          "label": "放学后的靠窗教室与玄关",
+          "hint": "白棉布窗帘、粉笔微灰、百格木鞋柜与晚蝉"
+        },
+        {
+          "optionId": "chang-club",
+          "label": "旧社团木楼与海景天台",
+          "hint": "嘎吱木廊、暗房红灯、铁丝网与远海积云"
+        },
+        {
+          "optionId": "chang-library",
+          "label": "红砖旧图书别馆",
+          "hint": "百叶窗光条、手写纸质借阅卡盒与旧社刊架"
+        },
+        {
+          "optionId": "chang-station",
+          "label": "通学坡道与汐见海边站",
+          "hint": "转角凸面镜、老文具店、平交道铃声与单线电车"
+        }
+      ]
+    },
+    {
+      "key": "定局",
+      "title": "锁定日常谜面",
+      "subtitle": "用微小真实的生活反常牵出人际边界与温柔真相",
+      "options": [
+        {
+          "optionId": "ju-lost",
+          "label": "无名失物与错位时间章",
+          "hint": "一张旧车票、半截粉笔或去年日期章牵出未完心事"
+        },
+        {
+          "optionId": "ju-budget",
+          "label": "社团账目或器材的微小差额",
+          "hint": "多出的一千元或失踪节拍器背后藏着不愿言明的善意"
+        },
+        {
+          "optionId": "ju-handover",
+          "label": "换届、翻修与克制拒绝",
+          "hint": "在照顾大家体面与忠于自我之间守住恰当边界"
+        },
+        {
+          "optionId": "ju-missed",
+          "label": "错过的一班电车与半句未尽之言",
+          "hint": "多出来的三十分钟黄昏让两人跨出克制半步"
+        }
+      ]
+    },
+    {
+      "key": "定钩",
+      "title": "埋下清朗余钩",
+      "subtitle": "在章节尾声留下一份可继续追查或赴约的轻量牵引",
+      "options": [
+        {
+          "optionId": "gou-card",
+          "label": "夹回书页的浅樱便签或旧卡",
+          "hint": "点到为止的提醒，约定下一次午休或换季再核对"
+        },
+        {
+          "optionId": "gou-train",
+          "label": "下一班十七点十二分海边电车",
+          "hint": "以准点发车时刻自然收束当下，留出同行约定"
+        },
+        {
+          "optionId": "gou-photo",
+          "label": "暗房最后一张未署名的清晨底片",
+          "hint": "光线角度指向另一个尚未露面的温柔证人"
+        },
+        {
+          "optionId": "gou-stair",
+          "label": "记错级数的旧楼楼梯线索",
+          "hint": "微小的数字破绽引出下一段日常本格核验"
+        }
+      ]
+    }
+  ],
+  "internalRecipes": [
+    {
+      "recipeId": "jc-recipe-daily-clue",
+      "matchAxes": {
+        "dingRen": "ren-transfer",
+        "dingChang": "chang-classroom",
+        "dingJu": "ju-lost",
+        "dingGou": "gou-card",
+        "keywords": [
+          "借书卡",
+          "鞋柜",
+          "粉笔",
+          "失物",
+          "线索"
+        ]
+      },
+      "internalWeight": 10,
+      "openingBeatTemplate": "顺着「{{seed_sentence}}」的细小声响，{{role_a}}在{{place}}停下脚步，晚风把窗帘与手边的{{prop}}轻轻吹偏了一寸。",
+      "escalationBeatTemplate": "围绕「{{conflict}}」，两人在礼貌保持距离的对话里逐一核对印泥色、折痕与时间差；沿着「{{direction}}」拆解下去，原本看似巧合的小事显出了安静的逻辑链。",
+      "twistBeatTemplate": "可当线索终于指向{{alt_place}}时，两人却同时意识到当事人宁可守口如瓶的体面缘由，于是默契地把最后半层窗户纸留在了光照之外。",
+      "hookBeatTemplate": "蝉声渐歇之际，{{hook}}安静地落在桌角或掌心，没有多余追问，却自然牵出了下一个放学后的照面。",
+      "candidateDirections": [
+        "以物证点到为止替对方留足台阶",
+        "借归还物件为由约定午休共查旧档",
+        "不拆穿秘密只悄悄把错位物件归回原处"
+      ],
+      "originalityAssertion": "100% 原创日式校园日常本格推理与分寸感结构骨架，零版权桥段。"
+    },
+    {
+      "recipeId": "jc-recipe-club-boundary",
+      "matchAxes": {
+        "dingRen": "ren-vice",
+        "dingChang": "chang-club",
+        "dingJu": "ju-budget",
+        "dingGou": "gou-stair",
+        "keywords": [
+          "社团",
+          "预算",
+          "钥匙",
+          "排练",
+          "天台"
+        ]
+      },
+      "internalWeight": 9,
+      "openingBeatTemplate": "紧接「{{seed_sentence}}」，{{role_a}}在{{place}}清点门锁与{{prop}}，旧木楼在放学后的安静里只剩风过栏杆的低响。",
+      "escalationBeatTemplate": "面对「{{conflict}}」，职责与体面让双方都习惯先替别人收拾残局；沿着「{{direction}}」核查细节，一件被误解的社团小风波慢慢露出善意底色。",
+      "twistBeatTemplate": "直到确认{{alt_place}}留下的细微时间痕，{{role_a}}才发现真正硬撑到最后的，恰恰是那个从不抱怨的人。",
+      "hookBeatTemplate": "临近五点半锁门铃响，{{hook}}留在昏暖的走廊光影里，成为两人打破纯粹公事客套的第一道缝隙。",
+      "candidateDirections": [
+        "私下化解账务差额保住低年级自尊",
+        "借分工协作让习惯硬撑的人第一次松手",
+        "将异常线索折成便签静待当事人在例会前自陈"
+      ],
+      "originalityAssertion": "100% 原创社团职责边界与微小善意推理配方。"
+    },
+    {
+      "recipeId": "jc-recipe-library-echo",
+      "matchAxes": {
+        "dingRen": "ren-librarian",
+        "dingChang": "chang-library",
+        "dingJu": "ju-lost",
+        "dingGou": "gou-photo",
+        "keywords": [
+          "图书室",
+          "旧书",
+          "车票",
+          "校史",
+          "底片"
+        ]
+      },
+      "internalWeight": 9,
+      "openingBeatTemplate": "由「{{seed_sentence}}」落笔，{{role_a}}在{{place}}的百叶窗光条间拂过{{prop}}，旧纸张与季节潮气安静散开。",
+      "escalationBeatTemplate": "针对「{{conflict}}」，借阅隐私规则划定了不能逾越的线；循着「{{direction}}」，两人只靠公开的年代印章、纸张规格与阴影角度拼出跨越数年的日常轨迹。",
+      "twistBeatTemplate": "线索最终折回{{alt_place}}的某个旧角落，证明被时间带走的并非冰冷秘闻，而是一份郑重留给后来者的季节问候。",
+      "hookBeatTemplate": "合上牛皮纸封皮时，{{hook}}被妥帖收进硫酸纸袋，静候下一个换季的午后再度翻开。",
+      "candidateDirections": [
+        "严守隐私仅以分类号与印泥年份侧面提示",
+        "将拾获旧物妥善封存等待换季约定再启封",
+        "把查证所得静静补录进新学期旧楼纪念合刊"
+      ],
+      "originalityAssertion": "100% 原创校园档案与时间错位物语骨架。"
+    },
+    {
+      "recipeId": "jc-recipe-coastal-train",
+      "matchAxes": {
+        "dingRen": "ren-transfer",
+        "dingChang": "chang-station",
+        "dingJu": "ju-missed",
+        "dingGou": "gou-train",
+        "keywords": [
+          "电车",
+          "站台",
+          "坡道",
+          "海边",
+          "平交道",
+          "伞"
+        ]
+      },
+      "internalWeight": 8,
+      "openingBeatTemplate": "承接「{{seed_sentence}}」，{{role_a}}停在{{place}}的咸湿海风里，手边的{{prop}}在落日斜光下泛出克制微亮。",
+      "escalationBeatTemplate": "围绕「{{conflict}}」，三十五秒的道口铃声或三十分钟的候车空档恰巧切出一段无须赶路的空白；沿着「{{direction}}」轻声交谈，平时藏在客气寒暄后的真心缓缓显露一角。",
+      "twistBeatTemplate": "当远处{{alt_place}}的灯火陆续亮起，一阵穿海风掀开了一段原本谁也没打算主动提起的细微往事。",
+      "hookBeatTemplate": "列车驶过的余风尚未散尽，{{hook}}已经安静定下了考试周或放晴周末的下一个同行坐标。",
+      "candidateDirections": [
+        "借错拿物件自然引出下次午休归还之约",
+        "在列车轰鸣掩护下半真半假抛出周末邀请",
+        "不急着索要答案只留出并肩等下一班车的安静余白"
+      ],
+      "originalityAssertion": "100% 原创滨海通学路与时刻表留白青春配方。"
+    },
+    {
+      "recipeId": "jc-recipe-seasonal-handover",
+      "matchAxes": {
+        "dingRen": "ren-senior",
+        "dingChang": "chang-club",
+        "dingJu": "ju-handover",
+        "dingGou": "gou-card",
+        "keywords": [
+          "换届",
+          "毕业",
+          "纪念册",
+          "台风",
+          "告别"
+        ]
+      },
+      "internalWeight": 8,
+      "openingBeatTemplate": "起于「{{seed_sentence}}」，{{role_a}}在{{place}}看见换季光影落在{{prop}}上，提醒着一个熟悉学年正在悄悄翻页。",
+      "escalationBeatTemplate": "面对「{{conflict}}」，不舍与成长都不必用高声告别来证明；照「{{direction}}」推进，每一次交接钥匙、递出干毛巾或写下两行短语，都在不逾矩的分寸里沉淀出重量。",
+      "twistBeatTemplate": "直到路过{{alt_place}}时听见熟悉的环境声，两人才明白真正的告别不是切断联系，而是允许彼此更轻松地往前走一步。",
+      "hookBeatTemplate": "暮色落定之际，{{hook}}像一枚夹进文库本的浅樱书签，安稳留住了此刻清澈的温度。",
+      "candidateDirections": [
+        "以学会温和拒绝完成职责交接的真正成长",
+        "在突发暴雨抢收中把遗憾转化为并肩默契",
+        "用极简两行短语和旧物件替漫长告别留白"
+      ],
+      "originalityAssertion": "100% 原创季节换届与体面告别校园配方。"
+    }
+  ],
+  "observability": {
+    "anonymousAggregationDefaultOn": false,
+    "trackedMetrics": [
+      "trope_hit_rate",
+      "first_playable_completion_rate",
+      "minutes_to_first_finish",
+      "candidate_adoption_rate",
+      "branch_revision_rate",
+      "export_success_rate"
+    ]
+  }
+}

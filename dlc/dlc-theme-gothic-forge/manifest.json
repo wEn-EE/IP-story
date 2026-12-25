@@ -1,0 +1,84 @@
+{
+  "dlcId": "dlc-theme-gothic-forge",
+  "name": "铁穹圣铸",
+  "subtitle": "哥特重工专题包：巨型熔炉、哥特尖拱、锈蚀黄铜、战旗与神龛意象下的铁誓、阶层与可见代价",
+  "version": "1.0.0",
+  "batch": "P4",
+  "axes": {
+    "audience": "male",
+    "tier": "premium",
+    "era": "future",
+    "mysteryMode": "unorthodox",
+    "specialTheme": "哥特重工",
+    "crossAxisCompatible": true
+  },
+  "dependencies": [
+    "dlc-00-origin"
+  ],
+  "reviewStatus": "gate-passed",
+  "ageRating": "all-ages-default",
+  "r18OverseasReserved": true,
+  "originalityBase": "original-and-public-domain-only",
+  "paletteLock": {
+    "lockName": "铁穹圣铸·锈铜玄铁炉红锁",
+    "tolerancePct": 10,
+    "paperBase": "#191c22",
+    "inkLine": "#ddd4c4",
+    "primary": "#b87c38",
+    "secondary": "#2a2f36",
+    "accent": "#a8382b",
+    "forbidden": [
+      "#000000",
+      "#00ffff",
+      "#ff00ff",
+      "#39ff14",
+      "#ff69b4"
+    ],
+    "workbenchMode": "dark",
+    "cssVars": {
+      "--ip-bg-canvas": "#111317",
+      "--ip-bg-rail": "#171a20",
+      "--ip-bg-surface": "#1e2229",
+      "--ip-bg-surface-raised": "#262b33",
+      "--ip-text-primary": "#e6dfd1",
+      "--ip-text-secondary": "#a39c8e",
+      "--ip-accent-brass": "#b87c38",
+      "--ip-accent-cinnabar": "#a8382b",
+      "--ip-accent-jade": "#5d7b74",
+      "--ip-border-subtle": "#2f3540",
+      "--ip-border-strong": "#564734"
+    }
+  },
+  "layerStatus": {
+    "art": "slots-and-prompts-ready-raster-pending",
+    "resources": "ready",
+    "assistant": "ready",
+    "tropes": "ready"
+  },
+  "artSlotCount": 15,
+  "mountedArtSlotCount": 0,
+  "pendingArtSlotCount": 15,
+  "mapSkeletonIds": [
+    "skel-gothic-furnace-ward",
+    "skel-gothic-belfry-shrine",
+    "skel-gothic-orbital-lanes"
+  ],
+  "personaEmbryoIds": [
+    "embryo-gothic-oathguard",
+    "embryo-gothic-scribe",
+    "embryo-gothic-smuggler"
+  ],
+  "assistantId": "tieming",
+  "tropePackId": "trope-gothic-forge",
+  "pricing": {
+    "isFreeHook": false,
+    "assistantPoints": 180,
+    "artPackPoints": 240,
+    "bundlePoints": 360,
+    "creatorSharePct": 85,
+    "noDarkPatterns": true,
+    "notes": "P4 特殊主题精品包，四层打包一次性解锁，无盲盒与自动续费；离线程序性能力永久保留。"
+  },
+  "aiDisclosureRequired": true,
+  "offlineCapable": true
+}

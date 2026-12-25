@@ -17,3 +17,8 @@ export * from './capsule-host.js';
 export * from './screenplay-engine.js';
 export * from './solvability-solver.js';
 export * from './ui-profiles.js';
+export * from './persona-card.js';
+export * from './dice-universe.js';
+export * from './map-draw.js';
+export * from './dlc-engine.js';
+export * from './dlc-catalog.js';

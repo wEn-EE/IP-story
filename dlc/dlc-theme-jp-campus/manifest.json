@@ -1,0 +1,84 @@
+{
+  "dlcId": "dlc-theme-jp-campus",
+  "name": "蝉鸣放学后",
+  "subtitle": "日式校园物语专题包：制服、社团、季节光影、教室与滨海通学路下的克制青春与日常本格推理",
+  "version": "1.0.0",
+  "batch": "P4",
+  "axes": {
+    "audience": "female",
+    "tier": "premium",
+    "era": "modern",
+    "mysteryMode": "orthodox",
+    "specialTheme": "日式校园",
+    "crossAxisCompatible": true
+  },
+  "dependencies": [
+    "dlc-00-origin"
+  ],
+  "reviewStatus": "gate-passed",
+  "ageRating": "all-ages-default",
+  "r18OverseasReserved": true,
+  "originalityBase": "original-and-public-domain-only",
+  "paletteLock": {
+    "lockName": "蝉鸣放学后·绀青樱粉粉笔白锁",
+    "tolerancePct": 10,
+    "paperBase": "#f6f2ea",
+    "inkLine": "#232d3b",
+    "primary": "#3b4f6b",
+    "secondary": "#c98f96",
+    "accent": "#ede6d8",
+    "forbidden": [
+      "#000000",
+      "#ff00ff",
+      "#00ffff",
+      "#ff1493",
+      "#39ff14"
+    ],
+    "workbenchMode": "light",
+    "cssVars": {
+      "--ip-bg-canvas": "#f6f2ea",
+      "--ip-bg-rail": "#ede6d8",
+      "--ip-bg-surface": "#fbf8f2",
+      "--ip-bg-surface-raised": "#ffffff",
+      "--ip-text-primary": "#222b38",
+      "--ip-text-secondary": "#5b6778",
+      "--ip-accent-brass": "#3b4f6b",
+      "--ip-accent-cinnabar": "#c98f96",
+      "--ip-accent-jade": "#6e8c83",
+      "--ip-border-subtle": "#ddd4c4",
+      "--ip-border-strong": "#b8ae9c"
+    }
+  },
+  "layerStatus": {
+    "art": "slots-and-prompts-ready-raster-pending",
+    "resources": "ready",
+    "assistant": "ready",
+    "tropes": "ready"
+  },
+  "artSlotCount": 15,
+  "mountedArtSlotCount": 0,
+  "pendingArtSlotCount": 15,
+  "mapSkeletonIds": [
+    "skel-campus-private-academy",
+    "skel-campus-club-rooftop",
+    "skel-campus-slope-station"
+  ],
+  "personaEmbryoIds": [
+    "embryo-campus-vice-president",
+    "embryo-campus-transfer-observer",
+    "embryo-campus-librarian"
+  ],
+  "assistantId": "xiachan",
+  "tropePackId": "trope-jp-campus",
+  "pricing": {
+    "isFreeHook": false,
+    "assistantPoints": 160,
+    "artPackPoints": 220,
+    "bundlePoints": 320,
+    "creatorSharePct": 85,
+    "noDarkPatterns": true,
+    "notes": "P4 日式校园物语专题包，四层完整交付，支持与古今未来及其他推理口径跨轴混搭。"
+  },
+  "aiDisclosureRequired": true,
+  "offlineCapable": true
+}

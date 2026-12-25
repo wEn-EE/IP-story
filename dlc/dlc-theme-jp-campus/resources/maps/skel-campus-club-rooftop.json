@@ -1,0 +1,236 @@
+{
+  "skeletonId": "skel-campus-club-rooftop",
+  "dlcId": "dlc-theme-jp-campus",
+  "title": "社团旧楼与天台",
+  "archetype": "多层旧校舍与天台剖面",
+  "description": "聚集吹奏部、摄影暗房、文艺部与半锁铁丝网天台的旧木楼平面，天然适合社团身份冲突、器材失踪与放学后私谈。",
+  "width": 1000,
+  "height": 640,
+  "poiSemantics": [
+    "吹奏部合奏室",
+    "摄影暗房隔间",
+    "天台铁丝网栏",
+    "器材储藏楼梯间"
+  ],
+  "namingRules": [
+    "旧楼活动室沿用「旧教室编号 + 社团名」命名（如旧203文艺部室）",
+    "共用空间以「器材或禁令」命名（如备钥箱墙角、上锁铁门阶）"
+  ],
+  "layerConventions": [
+    "terrain：旧木楼隔墙、阳台与天台水泥面",
+    "political：各社团领地与公共钥匙管理区",
+    "routes：木楼梯、消防外梯与天台通道",
+    "poi：合奏室、暗房、天台铁门与储物间"
+  ],
+  "exportRules": [
+    "支持高亮门锁状态与备用钥匙流向",
+    "SVG 导出自带标尺，便于测算脚步声与关门时间差"
+  ],
+  "enabledDeepGeoGroups": [
+    "隔音与传声规律",
+    "钥匙借还台账",
+    "放学清楼时限"
+  ],
+  "style": {
+    "palette": "parchment",
+    "seaColor": "#d9e3ea",
+    "landColor": "#f2ece0",
+    "gridVisible": true,
+    "paper": "#f6f2ea",
+    "ink": "#232d3b",
+    "accent": "#c98f96",
+    "labelFont": "Noto Serif SC",
+    "textureRef": "dlc-theme-jp-campus/wood-blueprint",
+    "iconPack": "jc-icon-set-24px"
+  },
+  "layers": [
+    {
+      "id": "layer-struct",
+      "name": "旧楼墙体与楼梯间",
+      "kind": "terrain",
+      "visible": true,
+      "opacity": 1,
+      "z": 1
+    },
+    {
+      "id": "layer-clubs",
+      "name": "社团分配区域",
+      "kind": "political",
+      "visible": true,
+      "opacity": 0.45,
+      "z": 2
+    },
+    {
+      "id": "layer-stairs",
+      "name": "走廊与天台动线",
+      "kind": "routes",
+      "visible": true,
+      "opacity": 0.85,
+      "z": 3
+    },
+    {
+      "id": "layer-club-pois",
+      "name": "活动室与暗门地标",
+      "kind": "poi",
+      "visible": true,
+      "opacity": 1,
+      "z": 4
+    }
+  ],
+  "regions": [
+    {
+      "uid": "sz:region:jc_old_club_floors",
+      "name": "旧楼二层社团长廊",
+      "color": "#e3e8ee",
+      "polygon": [
+        {
+          "x": 110,
+          "y": 120
+        },
+        {
+          "x": 580,
+          "y": 120
+        },
+        {
+          "x": 580,
+          "y": 500
+        },
+        {
+          "x": 110,
+          "y": 500
+        }
+      ],
+      "biome": "wooden_corridor",
+      "climateZone": "梅雨微潮木香走廊",
+      "monsoonPattern": "傍晚凉风穿门缝",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "即将翻修的旧木社团楼",
+      "architectureNotes": "踩上去会轻微嘎吱作响的老柚木地板，隔音普通。",
+      "tags": [
+        "社团主场",
+        "声音线索"
+      ]
+    },
+    {
+      "uid": "sz:region:jc_rooftop_deck",
+      "name": "海景铁丝网天台",
+      "color": "#efe1e3",
+      "polygon": [
+        {
+          "x": 610,
+          "y": 120
+        },
+        {
+          "x": 900,
+          "y": 120
+        },
+        {
+          "x": 900,
+          "y": 500
+        },
+        {
+          "x": 610,
+          "y": 500
+        }
+      ],
+      "biome": "school_rooftop",
+      "climateZone": "开阔海风强光区",
+      "monsoonPattern": "持续咸湿海风",
+      "oceanCurrent": "无",
+      "urbanRuralMix": "原则禁入但门锁老化的观海天台",
+      "architectureNotes": "四周立着两米半灰绿铁丝网，角落放着一台早已停转的旧排风扇罩。",
+      "tags": [
+        "隐秘谈话",
+        "季节意象"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "uid": "sz:poi:jc_brass_rehearsal",
+      "name": "吹奏部合奏旧室",
+      "kind": "building",
+      "x": 240,
+      "y": 230,
+      "regionUid": "sz:region:jc_old_club_floors",
+      "description": "墙面贴着发黄吸音棉，窗边常年摆着一只借来的木质机械节拍器与谱架。",
+      "architectureStyle": "吸音板旧教室",
+      "tags": [
+        "社团重心",
+        "器材管理"
+      ]
+    },
+    {
+      "uid": "sz:poi:jc_darkroom_closet",
+      "name": "摄影部暗房隔间",
+      "kind": "building",
+      "x": 420,
+      "y": 230,
+      "regionUid": "sz:region:jc_old_club_floors",
+      "description": "挂着厚重黑布帘的狭小冲洗室，显影液淡淡的酸味在梅雨季格外分明。",
+      "architectureStyle": "遮光改装小室",
+      "tags": [
+        "影像线索",
+        "单人空间"
+      ]
+    },
+    {
+      "uid": "sz:poi:jc_storage_stairwell",
+      "name": "西侧器材楼梯间",
+      "kind": "building",
+      "x": 470,
+      "y": 420,
+      "regionUid": "sz:region:jc_old_club_floors",
+      "description": "堆着文化祭旧展板与备用钥匙挂盒的转角平台，傍晚五点半由值日部员落锁。",
+      "architectureStyle": "水泥转角楼梯",
+      "tags": [
+        "门禁节点",
+        "时间差"
+      ]
+    },
+    {
+      "uid": "sz:poi:jc_rooftop_fence",
+      "name": "南侧铁丝网望海角",
+      "kind": "landmark",
+      "x": 780,
+      "y": 310,
+      "regionUid": "sz:region:jc_rooftop_deck",
+      "description": "正好能看见海边单线电车每十二分钟驶过防波堤的安静角落，两人并肩而立仍留半臂分寸。",
+      "architectureStyle": "高栏混凝土平台",
+      "tags": [
+        "名场景",
+        "情感留白"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat-jc-club-route",
+      "layerId": "layer-stairs",
+      "geometryType": "polyline",
+      "points": [
+        {
+          "x": 240,
+          "y": 230
+        },
+        {
+          "x": 420,
+          "y": 230
+        },
+        {
+          "x": 470,
+          "y": 420
+        },
+        {
+          "x": 780,
+          "y": 310
+        }
+      ],
+      "label": "旧楼至天台静默路径",
+      "color": "#c98f96",
+      "props": {
+        "width": 2
+      }
+    }
+  ]
+}
